@@ -1,0 +1,42 @@
+--- a/include/posixwait.h
++++ b/include/posixwait.h
+@@ -34,7 +34,7 @@
+ 
+ /* How to get the status of a job.  For Posix, this is just an
+    int, but for other systems we have to crack the union wait. */
+-#if !defined (_POSIX_VERSION)
++#if !defined (_POSIX_VERSION) && !defined (HAVE_WAITPID)
+ typedef union wait WAIT;
+ #  define WSTATUS(t)  (t.w_status)
+ #else /* _POSIX_VERSION */
+@@ -50,7 +50,7 @@
+ 
+ /* More Posix P1003.1 definitions.  In the POSIX versions, the parameter is
+    passed as an `int', in the non-POSIX version, as `union wait'. */
+-#if defined (_POSIX_VERSION)
++#if defined (_POSIX_VERSION) || defined (HAVE_WAITPID)
+ 
+ #  if !defined (WSTOPSIG)
+ #    define WSTOPSIG(s)       ((s) >> 8)
+--- a/jobs.c
++++ b/jobs.c
+@@ -355,7 +355,7 @@
+ 
+ static char retcode_name_buffer[64];
+ 
+-#if !defined (_POSIX_VERSION)
++#if !defined (_POSIX_VERSION) && !defined (HAVE_TCGETPGRP)
+ 
+ /* These are definitions to map POSIX 1003.1 functions onto existing BSD
+    library functions and system calls. */
+--- a/nojobs.c
++++ b/nojobs.c
+@@ -825,7 +825,7 @@
+       CHECK_WAIT_INTR;
+       if (got_pid < 0 && errno == ECHILD)
+ 	{
+-#if !defined (_POSIX_VERSION)
++#if !defined (_POSIX_VERSION) && !defined (HAVE_WAITPID)
+ 	  status.w_termsig = status.w_retcode = 0;
+ #else
+ 	  status = 0;
