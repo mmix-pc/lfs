@@ -8,6 +8,15 @@ fail() {
     exit 1
 }
 
+check_executable() {
+    local elf
+    elf=$(LC_ALL=C "$LLVM_PREFIX/bin/llvm-readobj" --file-headers --program-headers "$1")
+    [[ "$elf" == *'Machine: EM_MMIX '* && "$elf" == *'DataEncoding: BigEndian '* &&
+        "$elf" == *'Class: 64-bit '* && "$elf" == *'Type: Executable '* && "$elf" == *'Type: PT_LOAD '* &&
+        "$elf" != *'Type: PT_INTERP '* && "$elf" != *'Type: PT_DYNAMIC '* ]] ||
+        fail "expected a static MMIX executable: $1"
+}
+
 mkdir -p "$BUILD_DIR"
 exec {lock}<"$BUILD_DIR"
 flock --exclusive "$lock"
@@ -50,6 +59,9 @@ while read -r type path mode input extra; do
             source_file="$BUILD_DIR/$input"
             [[ -f "$source_file" && ! -L "$source_file" ]] || fail "missing regular file: $source_file"
             install -m "$mode" -T -- "$source_file" "$dest"
+            if [[ -x "$dest" ]]; then
+                check_executable "$dest"
+            fi
             ;;
         char)
             # The packager emits this device directly into the archive.
@@ -69,13 +81,7 @@ for link in "${links[@]}"; do
     [[ "$resolved" == "$work" || "$resolved" == "$work/"* ]] || fail "link escapes guest root: $link"
 done
 
-# Bash is currently the only ELF payload and its runtime contract is static MMIX.
 [[ -x "$work/bin/sh" && "$work/bin/sh" -ef "$work/usr/bin/bash" ]] || fail "unresolved shell: /bin/sh"
-elf=$(LC_ALL=C "$LLVM_PREFIX/bin/llvm-readobj" --file-headers --program-headers "$work/usr/bin/bash")
-[[ "$elf" == *'Machine: EM_MMIX '* && "$elf" == *'DataEncoding: BigEndian '* &&
-    "$elf" == *'Class: 64-bit '* && "$elf" == *'Type: Executable '* && "$elf" == *'Type: PT_LOAD '* &&
-    "$elf" != *'Type: PT_INTERP '* && "$elf" != *'Type: PT_DYNAMIC '* ]] ||
-    fail "expected a static MMIX Bash executable"
 
 if [[ -d "$rootfs" ]]; then
     mv -T --exchange --no-copy -- "$work" "$rootfs"

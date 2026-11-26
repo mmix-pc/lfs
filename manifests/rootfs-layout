@@ -3,6 +3,14 @@ dir     .            0755
 dir     usr          0755
 dir     usr/bin      0755
 file    usr/bin/bash 0755  lfs/bash/stage/usr/bin/bash
+file    usr/bin/mkdir 0755  lfs/coreutils/stage/usr/bin/mkdir
+file    usr/bin/cp    0755  lfs/coreutils/stage/usr/bin/cp
+file    usr/bin/rm    0755  lfs/coreutils/stage/usr/bin/rm
+file    usr/bin/cmp   0755  lfs/diffutils/stage/usr/bin/cmp
+file    usr/bin/diff  0755  lfs/diffutils/stage/usr/bin/diff
+file    usr/bin/find  0755  lfs/findutils/stage/usr/bin/find
+file    usr/bin/grep  0755  lfs/grep/stage/usr/bin/grep
+file    usr/bin/sed   0755  lfs/sed/stage/usr/bin/sed
 link    usr/bin/sh   0777  bash
 link    bin          0777  usr/bin
 dir     dev          0755
