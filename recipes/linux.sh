@@ -12,7 +12,11 @@ case "${1:-}" in
         ;;
 
     kernel)
-        args=(-C "$src" ARCH=mmix O="$BUILD_DIR/lfs/linux" LLVM="$prefix/bin/" HOSTCC=cc HOSTCXX=c++ CROSS_COMPILE=mmix-unknown-linux-)
+        # Host compiler drivers locate ld.lld through PATH during an LLVM build.
+        export PATH="$PATH:$prefix/bin"
+        args=(-C "$src" ARCH=mmix O="$BUILD_DIR/lfs/linux" LLVM="$prefix/bin/"
+            CC="$prefix/bin/clang --no-default-config --target=mmix-unknown-linux"
+            HOSTCC=cc HOSTCXX=c++ CROSS_COMPILE=mmix-unknown-linux-)
         make "${args[@]}" mmix_userspace_defconfig
         make "${args[@]}" -j "${JOBS:-4}" vmlinux
 
