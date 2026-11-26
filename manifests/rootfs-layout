@@ -1,4 +1,4 @@
-# Type, guest path, mode, and source or link target. Paths are relative to the guest root.
+# Type, guest path, mode, and file source, link target or major:minor. Guest paths are relative to /.
 dir     .            0755
 dir     usr          0755
 dir     usr/bin      0755
@@ -6,6 +6,7 @@ file    usr/bin/bash 0755  lfs/bash/stage/usr/bin/bash
 link    usr/bin/sh   0777  bash
 link    bin          0777  usr/bin
 dir     dev          0755
+char    dev/console  0600  5:1
 dir     proc         0555
 dir     sys          0555
 dir     tmp          1777

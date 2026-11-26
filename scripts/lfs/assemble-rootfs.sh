@@ -51,6 +51,10 @@ while read -r type path mode input extra; do
             [[ -f "$source_file" && ! -L "$source_file" ]] || fail "missing regular file: $source_file"
             install -m "$mode" -T -- "$source_file" "$dest"
             ;;
+        char)
+            # The packager emits this device directly into the archive.
+            [[ "$input" =~ ^[0-9]+:[0-9]+$ ]] || fail "invalid device numbers: $input"
+            ;;
         link)
             [[ "$mode" == 0777 && -n "$input" && "$input" != /* ]] || fail "invalid link: $path"
             ln -sT -- "$input" "$dest"
