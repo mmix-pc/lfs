@@ -1,6 +1,8 @@
 # MMIX porting notes
 
-Use [LFS 13.1-systemd](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/) as the package baseline. Track each package's upstream version, source, local changes and observed build result when adding its recipe. The initial manifest covers Linux and Bash. The complete LFS inventory is pending.
+The [LFS 13.1-systemd source inventory](../manifests/lfs-baseline.tsv) records the book's package and documentation archives and all published patches. Each patch row gives the version of the package it applies to. The URLs and MD5 values match the book's [package list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/packages.html), [patch list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/patches.html), [download list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/wget-list-systemd) and [checksums](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/md5sums).
+
+The fetch script uses the [selected package sources](../manifests/lfs-packages.tsv) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
 
 | Component | MMIX selection | Status |
 | --- | --- | --- |
