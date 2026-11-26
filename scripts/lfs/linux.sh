@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../scripts/paths.sh"
+source "$(dirname "$0")/../paths.sh"
 src=$LINUX_SOURCE
 prefix=$LLVM_PREFIX
 

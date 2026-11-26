@@ -23,10 +23,19 @@ JOBS ?= 4
 export BUILD_DIR OUT_DIR TMP_DIR DOWNLOADS_DIR
 export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS
 
-.PHONY: help fetch tools llvm qemu headers kernel image run
+PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel image run
+PACKAGE_TARGETS := $(sort $(patsubst recipes/%.sh,%,$(wildcard recipes/*.sh)))
+TARGET_CONFLICTS := $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS))
+
+ifneq ($(TARGET_CONFLICTS),)
+$(error Package recipes use reserved project target names: $(TARGET_CONFLICTS))
+endif
+
+.PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS)
 
 help:
-	@echo 'Targets: fetch tools llvm qemu headers kernel image run'
+	@printf 'Project targets: %s\n' '$(PROJECT_TARGETS)'
+	@printf 'Package targets: %s\n' '$(PACKAGE_TARGETS)'
 
 fetch:
 	bash scripts/fetch.sh
@@ -39,14 +48,21 @@ llvm:
 qemu:
 	bash scripts/tools/build-qemu.sh
 
-headers:
-	bash recipes/linux.sh headers
+linux-headers:
+	bash scripts/lfs/linux.sh headers
 
 kernel:
-	bash recipes/linux.sh kernel
+	bash scripts/lfs/linux.sh kernel
 
 image:
 	bash scripts/lfs/make-initramfs.sh
 
 run:
 	bash scripts/lfs/run-qemu.sh
+
+ifneq ($(PACKAGE_TARGETS),)
+$(PACKAGE_TARGETS): %: recipes/%.sh
+	bash "recipes/$@.sh"
+endif
+
+include $(wildcard recipes/*.mk)
