@@ -22,4 +22,6 @@ make kernel
 
 The fetch step requires network access to populate a fresh cache. Package targets can then use the cached sources and the MMIX toolchain.
 
-Run `make image` to package the files staged in `$(BUILD_DIR)/rootfs/` as an initramfs. Run `make run` with a bootable kernel and initramfs in `$(OUT_DIR)`. The target LFS system uses systemd as PID 1. Production boot support is still in development.
+Run `make image` to build the selected packages, assemble the production root filesystem and write `$(OUT_DIR)/rootfs.cpio.gz`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/rootfs/`.
+
+Run `make run` to launch an existing bootable kernel and initramfs from `$(OUT_DIR)`. The target LFS system uses systemd as PID 1. Production boot support is still in development.

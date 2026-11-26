@@ -23,7 +23,7 @@ JOBS ?= 4
 export BUILD_DIR OUT_DIR TMP_DIR DOWNLOADS_DIR
 export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS
 
-PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel image run
+PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs image run
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%.sh,%,$(wildcard recipes/*.sh)))
 TARGET_CONFLICTS := $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS))
 
@@ -54,7 +54,9 @@ linux-headers:
 kernel:
 	bash scripts/lfs/linux.sh kernel
 
-image:
+include rootfs.mk
+
+image: rootfs
 	bash scripts/lfs/make-initramfs.sh
 
 run:
