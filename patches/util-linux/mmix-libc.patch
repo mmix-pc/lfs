@@ -1,0 +1,86 @@
+--- a/lib/monotonic.c
++++ b/lib/monotonic.c
+@@ -30,7 +30,8 @@
+ 		return -errno;
+ #ifdef CLOCK_BOOTTIME
+ 	if (clock_gettime(CLOCK_BOOTTIME, &hires_uptime) == 0) {
+-		TIMESPEC_TO_TIMEVAL(&lores_uptime, &hires_uptime);
++		lores_uptime.tv_sec = hires_uptime.tv_sec;
++		lores_uptime.tv_usec = hires_uptime.tv_nsec / 1000;
+ 		timersub(&now, &lores_uptime, boot_time);
+ 		return 0;
+ 	}
+--- a/libmount/src/hook_idmap.c
++++ b/libmount/src/hook_idmap.c
+@@ -25,6 +25,7 @@
+ #include "all-io.h"
+ #include "namespace.h"
+ 
++#include <signal.h>
+ #include "mountP.h"
+ 
+ #ifdef HAVE_LINUX_NSFS_H
+--- a/include/ttyutils.h
++++ b/include/ttyutils.h
+@@ -16,6 +16,22 @@
+ #endif
+ #ifdef HAVE_SYS_TTYDEFAULTS_H
+ #include <sys/ttydefaults.h>
++#endif
++
++/* The MMIX SDK exposes termios without the BSD ttydefaults header. */
++#if defined(__mmix__) && !defined(HAVE_SYS_TTYDEFAULTS_H)
++# define ECHOPRT 0x00400
++# define TTYDEF_SPEED B9600
++# define CINTR 003
++# define CQUIT 034
++# define CERASE 0177
++# define CKILL 025
++# define CEOF 004
++# define CSTART 021
++# define CSTOP 023
++# define CSUSP 032
++# define CWERASE 027
++# define CLNEXT 026
+ #endif
+ 
+ #ifdef USE_TTY_GROUP
+--- a/term-utils/agetty.c
++++ b/term-utils/agetty.c
+@@ -12,6 +12,7 @@
+  */
+ 
+ #include <stdio.h>
++#include <sys/select.h>
+ #include <unistd.h>
+ #include <stdlib.h>
+ #include <string.h>
+--- a/include/c.h
++++ b/include/c.h
+@@ -315,7 +315,7 @@
+ #endif
+ 
+ 
+-#ifndef HAVE_ERR_H
++#if !defined(HAVE_ERR) || !defined(HAVE_ERRX) || !defined(HAVE_WARN) || !defined(HAVE_WARNX)
+ static inline void __attribute__ ((__format__ (__printf__, 4, 5)))
+ errmsg(char doexit, int excode, char adderr, const char *fmt, ...)
+ {
+--- a/include/cpuset.h
++++ b/include/cpuset.h
+@@ -8,6 +8,15 @@
+ #define UTIL_LINUX_CPUSET_H
+ 
+ #include <sched.h>
++
++#ifdef __mmix__
++/* The SDK provides the mask layout but lacks the allocation helpers. */
++# include <stdlib.h>
++# undef CPU_ALLOC
++# undef CPU_FREE
++# define CPU_ALLOC(count) malloc(CPU_ALLOC_SIZE(count))
++# define CPU_FREE(set) free(set)
++#endif
+ 
+ /*
+  * Fallback for old or obscure libcs without dynamically allocated cpusets

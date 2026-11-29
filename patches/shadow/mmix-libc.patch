@@ -1,0 +1,58 @@
+--- a/lib/age.c
++++ b/lib/age.c
+@@ -84,7 +84,9 @@
+ 	 * might become stale after "passwd" is executed.
+ 	 */
+ 
++#ifndef __mmix__ /* The MMIX SDK opens and closes the file for each lookup. */
+ 	endspent ();
++#endif
+ 	endpwent ();
+ #ifdef SHADOWGRP
+ 	endsgent ();
+--- a/src/login.c
++++ b/src/login.c
+@@ -1017,7 +1017,10 @@
+ 		subroot = true;	/* say I was here again */
+ 		endpwent ();	/* close all of the file which were */
+ 		endgrent ();	/* open in the original rooted file */
++
++#ifndef __mmix__ /* The MMIX SDK opens and closes the file for each lookup. */
+ 		endspent ();	/* system. they will be re-opened */
++#endif
+ #ifdef	SHADOWGRP
+ 		endsgent ();	/* in the new rooted file system */
+ #endif
+@@ -1129,7 +1132,10 @@
+ 	 */
+ 	endpwent ();		/* stop access to password file */
+ 	endgrent ();		/* stop access to group file */
++
++#ifndef __mmix__ /* The MMIX SDK opens and closes the file for each lookup. */
+ 	endspent ();		/* stop access to shadow passwd file */
++#endif
+ #ifdef	SHADOWGRP
+ 	endsgent ();		/* stop access to shadow group file */
+ #endif
+--- a/src/login_nopam.c
++++ b/src/login_nopam.c
+@@ -42,6 +42,9 @@
+ #include <errno.h>
+ #include <grp.h>
+ #include <netdb.h>
++#ifndef NI_MAXHOST
++# define NI_MAXHOST 1025
++#endif
+ #include <netinet/in.h>
+ #ifdef PRIMARY_GROUP_MATCH
+ #include <pwd.h>
+--- a/lib/utmp.c
++++ b/lib/utmp.c
+@@ -20,6 +20,7 @@
+ #include <sys/types.h>
+ #include <sys/socket.h>
+ #include <netdb.h>
++#include <netinet/in.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
