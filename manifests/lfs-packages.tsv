@@ -8,4 +8,7 @@ grep	archive	https://ftpmirror.gnu.org/grep/grep-3.12.tar.xz	5d9301ed9d209c4a88c
 sed	archive	https://ftpmirror.gnu.org/sed/sed-4.10.tar.xz	c70dc5372db95c816442ffedf77a0d0f
 coreutils-i18n	archive	https://www.linuxfromscratch.org/patches/lfs/13.1/coreutils-9.11-i18n-1.patch	900d64d9936516b68613271c9ebc0059
 expat	archive	https://github.com/libexpat/libexpat/releases/download/R_2_8_3/expat-2.8.3.tar.xz	1747f5a57b191f0373baeb5adc8078ca
+gperf	archive	https://ftpmirror.gnu.org/gperf/gperf-3.3.tar.gz	31753b021ea78a21f154bf9eecb8b079
+jinja2	archive	https://pypi.org/packages/source/J/Jinja2/jinja2-3.1.6.tar.gz	66d4c25ff43d1deaf9637ccda523dec8
 libxcrypt	archive	https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz	25e888919ddcd153a07daa95224fa436
+markupsafe	archive	https://pypi.org/packages/source/M/MarkupSafe/markupsafe-3.0.3.tar.gz	13a73126d25afa72a1ff0daed072f5fe
