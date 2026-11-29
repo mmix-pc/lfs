@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Common build steps for GNU utilities with a private Autoconf build and stage.
 source "$(dirname "${BASH_SOURCE[0]}")/../paths.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
 
 cached_archive() {
     local url checksum archive
@@ -17,7 +18,7 @@ cached_archive() {
 
 prepare_package() {
     package=$1
-    local archive change
+    local archive
     archive=$(cached_archive "$package")
     mkdir -p "$BUILD_DIR/lfs"
     work=$(mktemp -d "$BUILD_DIR/lfs/$package-build.XXXXXX")
@@ -29,10 +30,7 @@ prepare_package() {
         i18n=$(cached_archive coreutils-i18n)
         patch -d "$work/src" -p1 < "$i18n"
     fi
-    for change in "$project_root/patches/$package/"*.patch; do
-        [[ -f "$change" ]] || continue
-        patch -d "$work/src" -p1 < "$change"
-    done
+    apply_package_patches "$package" "$work/src"
 }
 
 configure_package() {

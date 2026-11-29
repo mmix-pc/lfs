@@ -12,9 +12,8 @@ work=$(mktemp -d "$BUILD_DIR/lfs/bash-build.XXXXXX")
 printf 'Building Bash in %s\n' "$work"
 mkdir "$work/src" "$work/obj" "$work/stage"
 tar -xf "$archive" --strip-components=1 -C "$work/src"
-for change in "$project_root"/patches/bash/*.patch; do
-    patch -d "$work/src" -p1 < "$change"
-done
+source "$project_root/scripts/lfs/patches.sh"
+apply_package_patches bash "$work/src"
 
 cd "$work/obj"
 unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH COMPILER_PATH
