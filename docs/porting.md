@@ -57,7 +57,7 @@ D-Bus 1.16.2 links against target Expat and libsystemd. Its system service uses 
 
 Boot account and configuration templates live under rootfs-overlay. The boot-files recipe copies only the declared files and the configured SDK's loader, libc, libc++abi and libunwind. Root and service accounts are locked by default, with no embedded password. Local authentication credentials must be supplied before login acceptance. The image contains an empty machine-id for guest initialization and a procfs mtab link. Runtime and udev directories are provided by PID 1 and the selected tmpfiles configuration.
 
-The ELF audit resolves each executable's dependency graph and reuses already loaded SONAMEs. This permits systemd's core library to reference the shared library already loaded directly by the manager without adding a redundant RUNPATH to the core library. Libraries intended for dlopen are checked as well. Missing loaders or libraries and host ELF payloads are rejected. Guest boot and authenticated serial login remain separate runtime checks.
+The LLVM loader resolves dependency paths before reusing an already loaded file identity. The LLVM libc profile therefore gives libsystemd-core its own private-library RUNPATH. The ELF audit follows this lookup order and checks libraries intended for dlopen as well. Missing loaders or libraries and host ELF payloads are rejected. Guest boot and authenticated serial login remain separate runtime checks.
 
 ### Sources and image assembly
 

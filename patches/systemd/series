@@ -6,3 +6,4 @@ public-stream-types.patch
 llvm-malloc-fallback.patch
 direct-libc-includes.patch
 llvm-libcrypt.patch
+core-library-runpath.patch

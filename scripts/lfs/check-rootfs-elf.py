@@ -46,7 +46,6 @@ executables = []
 for path, (kind, info, entry) in objects.items():
     interp = re.search(r"\[Requesting program interpreter: ([^\]]+)\]", info)
     needed = re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", info)
-    soname = re.search(r"\(SONAME\).*?\[([^\]]+)\]", info)
     if path.parent in (root / "usr/bin", root / "usr/sbin") or path == in_guest(root / "init"):
         if not entry or (needed and not interp):
             fail(path, "expected an executable entry point and its required interpreter")
@@ -71,41 +70,32 @@ for path, (kind, info, entry) in objects.items():
                     fail(path, f"unsupported library search directory {item!r}")
                 directories.append(in_guest(root / item.lstrip("/")))
             break
-    metadata[path] = needed, soname[1] if soname else None, tag, directories
+    metadata[path] = needed, tag, directories
 
 
 visited = set()
 
 
 def check_closure(start):
-    # Load each object's direct dependencies before visiting their dependencies.
-    # A sibling already loaded by the executable satisfies a child's SONAME even
-    # when the child has no RUNPATH of its own (systemd's core/shared libraries).
-    loaded = {}
+    # LLVM resolves the pathname before reusing an already mapped file identity.
+    # Each dependency therefore needs a valid search path even if a sibling
+    # has already loaded an object with the same SONAME.
     queue = [(start, [])]
     seen = {start}
     for path, ancestors in queue:
         visited.add(path)
-        needed, soname, tag, directories = metadata[path]
-        if soname:
-            loaded.setdefault(soname, path)
+        needed, tag, directories = metadata[path]
         search = directories + ancestors + [root / "lib", root / "usr/lib"]
         inherited = (directories if tag == "RPATH" else []) + ancestors
         for name in needed:
             if "/" in name:
                 fail(path, f"expected a library name, got {name}")
-            if name in loaded:
-                continue
             candidate = next((d / name for d in search if (d / name).is_file()), None)
             if candidate is None:
                 fail(path, f"missing MMIX shared library {name}")
             target = in_guest(candidate)
             if objects.get(target, (None,))[0] != 3:
                 fail(path, f"invalid MMIX shared library {name}")
-            loaded[name] = target
-            target_soname = metadata[target][1]
-            if target_soname:
-                loaded.setdefault(target_soname, target)
             if target not in seen:
                 seen.add(target)
                 queue.append((target, inherited))

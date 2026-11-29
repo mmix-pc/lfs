@@ -1,0 +1,19 @@
+Subject: [PATCH] core: provide a private library RUNPATH for LLVM libc
+
+The LLVM loader searches each dependency pathname before checking whether
+its file identity is already loaded. Give libsystemd-core its own search
+path for libsystemd-shared, rather than relying on the executable's direct
+dependency to make that SONAME available.
+
+diff --git a/src/core/meson.build b/src/core/meson.build
+index af50a2a4fa..b3d58c2a4c 100644
+--- a/src/core/meson.build
++++ b/src/core/meson.build
+@@ -187,6 +187,7 @@ libcore = shared_library(
+         link_whole: libcore_static,
+         link_with : libshared,
+         install : true,
++        install_rpath : get_option('libc') == 'llvm' ? pkglibdir : '',
+         install_dir : pkglibdir)
+ 
+ executor_libs = get_option('link-executor-shared') ? \
