@@ -1,0 +1,14 @@
+Subject: [PATCH] test: include sys/select.h for fd_set
+
+LLVM libc does not expose the select types through sys/types.h.
+
+--- a/test/test-utils.c
++++ b/test/test-utils.c
+@@ -39,6 +39,7 @@
+ #include <dbus/dbus-sysdeps.h>
+ 
+ #ifdef DBUS_UNIX
++# include <sys/select.h>
+ # include <sys/types.h>
+ # include <unistd.h>
+ 
