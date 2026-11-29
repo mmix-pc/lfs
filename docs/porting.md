@@ -57,7 +57,9 @@ D-Bus 1.16.2 links against target Expat and libsystemd. Its system service uses 
 
 Boot account and configuration templates live under rootfs-overlay. The boot-files recipe copies only the declared files and the configured SDK's loader, libc, libc++abi and libunwind. Root and service accounts are locked by default, with no embedded password. Local authentication credentials must be supplied before login acceptance. The image contains an empty machine-id for guest initialization and a procfs mtab link. Runtime and udev directories are provided by PID 1 and the selected tmpfiles configuration.
 
-The LLVM loader resolves dependency paths before reusing an already loaded file identity. The LLVM libc profile therefore gives libsystemd-core its own private-library RUNPATH. The ELF audit follows this lookup order and checks libraries intended for dlopen as well. Missing loaders or libraries and host ELF payloads are rejected. Guest boot and authenticated serial login remain separate runtime checks.
+The LLVM loader resolves dependency paths before reusing an already loaded file identity. The LLVM libc profile therefore gives libsystemd-core its own private-library RUNPATH. The ELF audit follows this lookup order and checks libraries intended for dlopen as well. Missing loaders or libraries and host ELF payloads are rejected. Systemd's user-name validation also accepts an indeterminate sysconf(_SC_LOGIN_NAME_MAX) result without aborting, while retaining its filename and utmp length limits.
+
+The manager starts as PID 1 under QEMU, but service startup and serial-device readiness timeouts still block boot acceptance. The default target and authenticated serial login remain unverified.
 
 ### Sources and image assembly
 

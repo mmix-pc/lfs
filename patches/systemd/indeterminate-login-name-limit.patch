@@ -1,0 +1,26 @@
+Subject: [PATCH] user-util: handle an indeterminate login name limit
+
+LLVM libc reports no fixed _SC_LOGIN_NAME_MAX limit with -1 and no errno.
+Do not abort in this case. Preserve the filename and utmp limits, and reject
+names if sysconf reports an actual error.
+
+diff --git a/src/basic/user-util.c b/src/basic/user-util.c
+index a665a2d780..ddf7752665 100644
+--- a/src/basic/user-util.c
++++ b/src/basic/user-util.c
+@@ -817,10 +817,13 @@ bool valid_user_group_name(const char *u, ValidUserFlags flags) {
+ 
+                 l = i - u;
+ 
++                errno = 0;
+                 sz = sysconf(_SC_LOGIN_NAME_MAX);
+-                assert_se(sz > 0);
++                if (sz < 0 && errno != 0)
++                        return false;
+ 
+-                if (l > (size_t) sz) /* glibc: 256 */
++                /* A negative result without errno means there is no fixed limit. */
++                if (sz >= 0 && l > (size_t) sz) /* glibc: 256 */
+                         return false;
+                 if (l > NAME_MAX) /* must fit in a filename: 255 */
+                         return false;

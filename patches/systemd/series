@@ -7,3 +7,4 @@ llvm-malloc-fallback.patch
 direct-libc-includes.patch
 llvm-libcrypt.patch
 core-library-runpath.patch
+indeterminate-login-name-limit.patch
