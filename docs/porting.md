@@ -6,9 +6,9 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 
 | Component | MMIX selection | Status |
 | --- | --- | --- |
-| Compiler and libc | MMIX LLVM with Clang, LLD, compiler-rt and LLVM libc | The LLVM fork’s build-linux-toolchain.py packages the relocatable SDK, including libc and its sysroot. An existing SDK can be selected with LLVM_PREFIX. |
+| Compiler and libc | MMIX LLVM with Clang, LLD, compiler-rt and LLVM libc | The LLVM fork’s build-linux-toolchain.py packages the relocatable SDK, including libc and its sysroot. The recipe reuses an installed SDK. Use a fresh BUILD_DIR with the default LLVM_PREFIX to rebuild after a pin change. |
 | QEMU | MMIX system emulator | Built and installed offline from the pinned commit with the internal libfdt. The installed emulator reported version 11.1.50 and answered a QMP status query on the MMIX virt machine. |
-| Linux | MMIX fork supplying both installed UAPI headers and the kernel | The SDK builder exports its own UAPI headers from this same checkout. Built the fork's userspace defconfig with the installed SDK. The kernel uses Clang with the MMIX Linux target and default driver configuration disabled to avoid the SDK's userspace pthread flags. Host build tools use the native compiler with ld.lld available on PATH. |
+| Linux | MMIX fork supplying both installed UAPI headers and the kernel | The SDK builder exports its own UAPI headers from this same checkout. The kernel recipe selects the fork’s mmix_virt_defconfig. The kernel uses Clang with the MMIX Linux target and default driver configuration disabled to avoid the SDK's userspace pthread flags. Host build tools use the native compiler with ld.lld available on PATH. |
 | Bash | GNU Bash 5.3 | Cross-built and staged as a static executable. Verified interactive use and external command execution on MMIX Linux under QEMU. |
 | Coreutils | GNU Coreutils 9.11 | Static mkdir, cp and rm. The recipe applies the LFS i18n patch and regenerates the build system. ACL support is disabled. |
 | Diffutils | GNU Diffutils 3.12 | Static cmp and diff. The recipe selects gnulib case-comparison replacements for the cross-locale probes. |
@@ -20,6 +20,47 @@ The [Bash recipe](../recipes/bash.sh) builds host tools in GNU C17 mode and uses
 
 Coreutils regeneration requires the host Autoconf and Automake tools. The shell utilities use LLVM libc with translations disabled. They select gnulib’s zero-size malloc replacement because the SDK can return a null pointer for an empty regex node set. A guest run of gnulib's input-stream probe verified the SDK's `fflush` behavior. Coreutils and Findutils synchronize seekable standard input using public stdio calls. Their selected programs and Sed omit unused gnulib objects that require private libc internals. Coreutils implements the missing `utime` interface through `utimensat`.
 
-The Git pins in the manifests identify local fork checkout revisions at project creation. Remote availability and correspondence to existing installed binaries have yet to be verified. Archive rows use the upstream LFS MD5 value for download integrity. Patch files maintained here belong under `patches/<package>/`.
+### systemd platform requirements
+
+Upstream systemd 261.2 provides Meson profiles for glibc and musl. The MMIX patch adds an LLVM libc profile with dedicated src/include/llvm and src/libc/llvm directories selected by Meson. The systemd native architecture and uname tables recognize MMIX. The port uses public stdio and directory stream types from the SDK. The pinned MMIX SDK provides epoll, signalfd, timerfd, eventfd and the libc file-handle interfaces used by systemd.
+
+The current SDK exports getcontext, makecontext, swapcontext and setcontext. Earlier SDK guest probes passed a simple swapcontext round trip but failed the systemd fiber bootstrap at its first siglongjmp between register stacks. That runtime result must be rechecked against the updated SDK; exported symbols and successful compilation alone do not establish fiber correctness.
+
+The MMIX virt defconfig enables CGROUPS, NET and UNIX. The default kernel mounted cgroup v2 and created Unix sockets in the guest. Static and PIE probes delivered a signal and consumed a timer expiration through the public epoll APIs. The kernel also provides the register-stack context UAPI required by the optional libc implementation.
+
+A target PIE executed under QEMU using /lib/ld-llvm-mmix.so.1 and called a separately linked shared object. Its SDK dependencies included libc.so.1, libc++abi.so.1 and libunwind.so.1. The production assembler validates MMIX ELF headers, the interpreter and direct shared library dependencies throughout the staged tree before publishing it.
+
+### systemd build dependencies
+
+With the SDK and source cache ready, run `make systemd-prereqs` to build the dependencies and configure systemd. Each package records its installed paths in `$(BUILD_DIR)/lfs/<package>/inventory.txt`. The configured Meson tree is at `$(BUILD_DIR)/lfs/systemd-prereqs/obj`.
+
+| Provider | Installed output and MMIX adaptation |
+| --- | --- |
+| Gperf 3.3, Jinja2 3.1.6, MarkupSafe 3.0.3 | Gperf runs on the build host. The recipe installs the Python modules in a private native venv and uses MarkupSafe's pure-Python implementation. The systemd template rule uses the interpreter selected by Meson. Its address-family generator accepts numeric constants from the SDK. |
+| Util-linux 2.42.2 | Shared libmount, libblkid and libuuid, plus mount, umount, agetty, nologin and sulogin. The build uses the SDK's termios and CPU mask layout and the upstream error-reporting fallback. Optional udev and systemd integration are disabled for bootstrap. |
+| Libxcrypt 4.5.2 and Shadow 4.20.2 | Shadow login links to libcrypt.so.2 and uses local password authentication with PAM disabled. The recipe builds the login program and omits account-editing tools. LLVM libc performs individual shadow lookups without holding an enumeration stream open. |
+| Expat 2.8.3 | The CMake build installs shared libexpat and its development files for D-Bus. |
+
+The host supplies Python 3 with venv, native C and C++ compilers, GNU Make, CMake, Meson, Ninja and pkg-config. Target compilation uses the SDK's headers, runtime and loader. Meson resolves libmount, libblkid and libcrypt through pkg-config in the private MMIX development tree. The reduced configuration disables automatic optional features. Meson 1.11.2 reports MMIX as an unknown CPU family in its machine metadata. The compiler's size probe reports an eight-byte long, and the libraries and executables are big-endian ELF64 for MMIX.
+
+A private QEMU guest parsed mount information with libmount, decoded a block-device tag with libblkid, round-tripped a UUID, parsed XML with Expat and checked a SHA512-crypt vector. The staged mount, umount, agetty and login executables loaded with the SDK interpreter. Authenticated serial login under systemd remains part of boot integration.
+
+### systemd manager build
+
+`make systemd` configures the pinned source, builds the enabled upstream profile and installs it into a private package stage. The manager, executor, client, journald, udev and tmpfiles build successfully with LLVM 7126940ca866. This SDK provides the CPU-set helpers and pthread_setname_np previously missing at link time.
+
+The LLVM profile supplies printf, gshadow and gnu/libc-version compatibility headers and reuses systemd's existing printf parser. The version query returns an empty string, and getsgnam_r returns EOPNOTSUPP. Meson disables gshadow handling and GNU NSS modules for this profile. Allocator reporting uses conservative fallbacks, while malloc_usable_size comes from the SDK. Password hashing uses the external Libxcrypt compatibility path. Direct header includes make the required declarations explicit. The updated SDK also passes the independent offset-type, device-macro and floating-point pow compilation checks.
+
+The production layout places the manager and executor in `/usr/lib/systemd/`, with `/init` pointing directly to the manager. The default target is multi-user.target, with serial-getty@ttyS0.service invoking `/usr/sbin/agetty` and Shadow login. The PAM-disabled configuration omits systemd-user-sessions. The selected profile includes journald, udev, tmpfiles, sysctl, random-seed handling, machine identity, login accounting and D-Bus. It installs explicit enablement links rather than the full upstream preset set. Generators, network management and disk discovery are deferred; the current image is a RAM-root filesystem with an empty fstab.
+
+D-Bus 1.16.2 links against target Expat and libsystemd. Its system service uses socket and systemd activation; traditional setuid-helper activation is disabled. Its test utility includes sys/select.h directly for LLVM libc. Target test programs and development files are omitted from the rootfs. Util-linux additionally supplies nologin and sulogin; sulogin uses Libxcrypt.
+
+Boot account and configuration templates live under rootfs-overlay. The boot-files recipe copies only the declared files and the configured SDK's loader, libc, libc++abi and libunwind. Root and service accounts are locked by default, with no embedded password. Local authentication credentials must be supplied before login acceptance. The image contains an empty machine-id for guest initialization and a procfs mtab link. Runtime and udev directories are provided by PID 1 and the selected tmpfiles configuration.
+
+The ELF audit resolves each executable's dependency graph and reuses already loaded SONAMEs. This permits systemd's core library to reference the shared library already loaded directly by the manager without adding a redundant RUNPATH to the core library. Libraries intended for dlopen are checked as well. Missing loaders or libraries and host ELF payloads are rejected. Guest boot and authenticated serial login remain separate runtime checks.
+
+### Sources and image assembly
+
+The Linux and LLVM pins were verified against the MMIX forks’ default branches. The QEMU pin records the fork revision selected at project creation. Archive rows use the upstream LFS MD5 value for download integrity. Patch files maintained here belong under `patches/<package>/`. Each directory declares application order in its `series` file, with one patch filename per line. Blank lines and lines beginning with # are ignored. The build validates missing files, duplicates and unlisted patches before applying the series.
 
 Image assembly reads file payloads from `$(BUILD_DIR)/rootfs/`. The packager writes character devices from the layout directly into the archive using the kernel’s host tool `gen_init_cpio`. If the kernel build has not produced the tool yet, it is compiled from the configured Linux source. Package recipes install into private stages. The assembler copies the selected payloads and creates the directories and links declared in `manifests/rootfs-layout`. Replacing an existing staging tree uses GNU mv with atomic exchange support. Install reviewed static files from `rootfs-overlay/` individually. Use a separate staging tree and image for development fixtures.
