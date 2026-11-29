@@ -17,7 +17,7 @@ case "${1:-}" in
         args=(-C "$src" ARCH=mmix O="$BUILD_DIR/lfs/linux" LLVM="$prefix/bin/"
             CC="$prefix/bin/clang --no-default-config --target=mmix-unknown-linux"
             HOSTCC=cc HOSTCXX=c++ CROSS_COMPILE=mmix-unknown-linux-)
-        make "${args[@]}" mmix_userspace_defconfig
+        make "${args[@]}" mmix_virt_defconfig
         make "${args[@]}" -j "${JOBS:-4}" vmlinux
 
         install -D -m 0644 "$BUILD_DIR/lfs/linux/vmlinux" "$OUT_DIR/vmlinux"
