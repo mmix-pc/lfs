@@ -7,3 +7,5 @@ findutils	archive	https://ftpmirror.gnu.org/findutils/findutils-4.11.0.tar.xz	51
 grep	archive	https://ftpmirror.gnu.org/grep/grep-3.12.tar.xz	5d9301ed9d209c4a88c8d3a6fd08b9ac
 sed	archive	https://ftpmirror.gnu.org/sed/sed-4.10.tar.xz	c70dc5372db95c816442ffedf77a0d0f
 coreutils-i18n	archive	https://www.linuxfromscratch.org/patches/lfs/13.1/coreutils-9.11-i18n-1.patch	900d64d9936516b68613271c9ebc0059
+expat	archive	https://github.com/libexpat/libexpat/releases/download/R_2_8_3/expat-2.8.3.tar.xz	1747f5a57b191f0373baeb5adc8078ca
+libxcrypt	archive	https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz	25e888919ddcd153a07daa95224fa436
