@@ -1,0 +1,54 @@
+From ec557bd84066ceee42bb2495f4fa9222cceb6b83 Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 11:10:51 +0800
+Subject: [PATCH] feat(architecture): recognize MMIX Linux
+
+---
+ src/basic/architecture.c | 4 ++++
+ src/basic/architecture.h | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/src/basic/architecture.c b/src/basic/architecture.c
+index a711e8bef4..1cf2f492f6 100644
+--- a/src/basic/architecture.c
++++ b/src/basic/architecture.c
+@@ -72,6 +72,9 @@ Architecture uname_architecture(void) {
+ #elif defined(__loongarch_lp64)
+                 { "loongarch64", ARCHITECTURE_LOONGARCH64 },
+ 
++#elif defined(__mmix__)
++                { "mmix", ARCHITECTURE_MMIX },
++
+ #elif defined(__m68k__)
+                 { "m68k",       ARCHITECTURE_M68K     },
+ 
+@@ -150,6 +153,7 @@ static const char *const architecture_table[_ARCHITECTURE_MAX] = {
+         [ARCHITECTURE_X86_64]      = "x86-64",
+         [ARCHITECTURE_X86]         = "x86",
+         [ARCHITECTURE_IA64]        = "ia64",
++        [ARCHITECTURE_MMIX] = "mmix",
+         [ARCHITECTURE_LOONGARCH64] = "loongarch64",
+         [ARCHITECTURE_M68K]        = "m68k",
+         [ARCHITECTURE_MIPS64_LE]   = "mips64-le",
+diff --git a/src/basic/architecture.h b/src/basic/architecture.h
+index 350a72d087..43a6dbd0c8 100644
+--- a/src/basic/architecture.h
++++ b/src/basic/architecture.h
+@@ -43,6 +43,7 @@ typedef enum Architecture {
+         ARCHITECTURE_TILEGX,
+         ARCHITECTURE_X86,
+         ARCHITECTURE_X86_64,
++        ARCHITECTURE_MMIX,
+         _ARCHITECTURE_MAX,
+         _ARCHITECTURE_INVALID = -EINVAL,
+ } Architecture;
+@@ -197,6 +198,9 @@ Architecture uname_architecture(void);
+ #  elif defined(__SH4A__)
+ #    define LIB_ARCH_TUPLE "sh4a-linux-gnu"
+ #  endif
++#elif defined(__mmix__)
++#  define native_architecture() ARCHITECTURE_MMIX
++#  define LIB_ARCH_TUPLE "mmix-unknown-linux"
+ #elif defined(__loongarch_lp64)
+ #  define native_architecture() ARCHITECTURE_LOONGARCH64
+ #  if defined(__loongarch_double_float)

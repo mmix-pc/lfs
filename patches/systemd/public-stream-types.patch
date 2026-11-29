@@ -1,0 +1,34 @@
+From a190e5b5825df345a8f6409f9875b58d2e253a2d Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 11:10:51 +0800
+Subject: [PATCH] fix(basic): use public libc stream types
+
+---
+ src/basic/basic-forward.h | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/src/basic/basic-forward.h b/src/basic/basic-forward.h
+index 5f1bef4a3f..4522ea14f1 100644
+--- a/src/basic/basic-forward.h
++++ b/src/basic/basic-forward.h
+@@ -3,6 +3,8 @@
+ 
+ /* IWYU pragma: always_keep */
+ 
++#include <dirent.h>                     /* IWYU pragma: export */
++#include <stdio.h>                      /* IWYU pragma: export */
+ #include <errno.h>                      /* IWYU pragma: export */
+ #include <inttypes.h>                   /* IWYU pragma: export */
+ #include <limits.h>                     /* IWYU pragma: export */
+@@ -57,11 +59,6 @@ struct termios;
+ struct tm;
+ struct ucred;
+ 
+-/* To forward declare FILE and DIR, we have to declare the internal struct names for them. Since these are
+- * used for C++ symbol name mangling, they're effectively part of the ABI and won't actually change. */
+-typedef struct _IO_FILE FILE;
+-typedef struct __dirstream DIR;
+-
+ /* 3rd-party library forward declarations */
+ 
+ enum bpf_map_type;

@@ -1,0 +1,8 @@
+llvm-libc-profile.patch
+mmix-architecture.patch
+native-template-python.patch
+numeric-address-families.patch
+public-stream-types.patch
+llvm-malloc-fallback.patch
+direct-libc-includes.patch
+llvm-libcrypt.patch

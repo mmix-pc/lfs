@@ -1,0 +1,337 @@
+From f34e8e383363fd6e256aee863d38786e13751d0a Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 23:44:49 +0800
+Subject: [PATCH] fix(headers): include directly used libc declarations
+
+---
+ src/basic/fd-util.c                              | 1 +
+ src/basic/fs-util.h                              | 1 +
+ src/basic/io-util.h                              | 1 +
+ src/basic/os-util.c                              | 1 +
+ src/basic/rlimit-util.c                          | 1 +
+ src/basic/siphash24.h                            | 1 +
+ src/basic/utf8.c                                 | 1 +
+ src/bootctl/bootctl-unlink.c                     | 1 +
+ src/core/main.c                                  | 1 +
+ src/coredump/coredump-submit.c                   | 1 +
+ src/libsystemd-network/lldp-network.c            | 1 +
+ src/libsystemd/sd-device/device-monitor.c        | 1 +
+ src/libsystemd/sd-journal/journal-send.c         | 1 +
+ src/libsystemd/sd-netlink/netlink-message-nfnl.c | 1 +
+ src/libsystemd/sd-netlink/netlink-message.c      | 1 +
+ src/nsresourced/nsresourcework.c                 | 1 +
+ src/portable/portablectl.c                       | 1 +
+ src/shared/ask-password-api.c                    | 1 +
+ src/shared/binfmt-util.c                         | 1 +
+ src/shared/bus-unit-util.c                       | 1 +
+ src/shared/in-addr-prefix-util.c                 | 1 +
+ src/shared/local-addresses.c                     | 1 +
+ src/shared/loopback-setup.c                      | 1 +
+ src/shared/netif-sriov.c                         | 1 +
+ src/shared/resolve-util.c                        | 1 +
+ src/shared/socket-netlink.c                      | 1 +
+ src/systemd/sd-future.h                          | 1 +
+ 27 files changed, 27 insertions(+)
+
+diff --git a/src/basic/fd-util.c b/src/basic/fd-util.c
+index c6e78c59b6..087bc71136 100644
+--- a/src/basic/fd-util.c
++++ b/src/basic/fd-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <sys/select.h>
+ #include <fcntl.h>
+ #include <linux/fs.h>
+ #include <sys/ioctl.h>
+diff --git a/src/basic/fs-util.h b/src/basic/fs-util.h
+index 32283d4c1f..d4909226ba 100644
+--- a/src/basic/fs-util.h
++++ b/src/basic/fs-util.h
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ #pragma once
+ 
++#include <time.h>
+ #include "basic-forward.h"
+ #include "lock-util.h"
+ 
+diff --git a/src/basic/io-util.h b/src/basic/io-util.h
+index 6697f88b54..25bbd80213 100644
+--- a/src/basic/io-util.h
++++ b/src/basic/io-util.h
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ #pragma once
+ 
++#include <signal.h>
+ #include "basic-forward.h"
+ 
+ /* On most architectures POLL* and EPOLL* share numeric values, but sparc allocates POLLRDHUP at
+diff --git a/src/basic/os-util.c b/src/basic/os-util.c
+index f743d2bca8..77fdab5e50 100644
+--- a/src/basic/os-util.c
++++ b/src/basic/os-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <unistd.h>
+ #include <stdlib.h>
+ 
+ #include "alloc-util.h"
+diff --git a/src/basic/rlimit-util.c b/src/basic/rlimit-util.c
+index 6dbc5008b1..a123cf4403 100644
+--- a/src/basic/rlimit-util.c
++++ b/src/basic/rlimit-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <sys/select.h>
+ #include "alloc-util.h"
+ #include "errno-util.h"
+ #include "extract-word.h"
+diff --git a/src/basic/siphash24.h b/src/basic/siphash24.h
+index 772e2728b6..d6d0679516 100644
+--- a/src/basic/siphash24.h
++++ b/src/basic/siphash24.h
+@@ -2,6 +2,7 @@
+ 
+ #pragma once
+ 
++#include <endian.h>
+ #include "basic-forward.h"
+ 
+ struct siphash {
+diff --git a/src/basic/utf8.c b/src/basic/utf8.c
+index faa3df9d87..e03e24a538 100644
+--- a/src/basic/utf8.c
++++ b/src/basic/utf8.c
+@@ -7,6 +7,7 @@
+  * Copyright (C) 2000 Red Hat, Inc.
+  */
+ 
++#include <endian.h>
+ #include "alloc-util.h"
+ #include "gunicode.h"
+ #include "hexdecoct.h"
+diff --git a/src/bootctl/bootctl-unlink.c b/src/bootctl/bootctl-unlink.c
+index 6e8e5c4bb1..c3fd4fd260 100644
+--- a/src/bootctl/bootctl-unlink.c
++++ b/src/bootctl/bootctl-unlink.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <unistd.h>
+ #include <fcntl.h>
+ #include <fnmatch.h>
+ 
+diff --git a/src/core/main.c b/src/core/main.c
+index 389131f3bf..211da1095f 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <sys/select.h>
+ #include <fcntl.h>
+ #include <linux/oom.h>
+ #include <linux/vt.h>
+diff --git a/src/coredump/coredump-submit.c b/src/coredump/coredump-submit.c
+index fe1042ce4a..8421249e8c 100644
+--- a/src/coredump/coredump-submit.c
++++ b/src/coredump/coredump-submit.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <elf.h>
+ #include <stdio.h>
+ #include <sys/mount.h>
+diff --git a/src/libsystemd-network/lldp-network.c b/src/libsystemd-network/lldp-network.c
+index f8185a2802..3f9a480772 100644
+--- a/src/libsystemd-network/lldp-network.c
++++ b/src/libsystemd-network/lldp-network.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <linux/filter.h>
+ #include <linux/if_ether.h>
+ 
+diff --git a/src/libsystemd/sd-device/device-monitor.c b/src/libsystemd/sd-device/device-monitor.c
+index 9799d9b4da..98dc3b713f 100644
+--- a/src/libsystemd/sd-device/device-monitor.c
++++ b/src/libsystemd/sd-device/device-monitor.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <linux/filter.h>
+ #include <linux/netlink.h>
+ #include <linux/sockios.h>
+diff --git a/src/libsystemd/sd-journal/journal-send.c b/src/libsystemd/sd-journal/journal-send.c
+index 931e669a08..8a00cb921a 100644
+--- a/src/libsystemd/sd-journal/journal-send.c
++++ b/src/libsystemd/sd-journal/journal-send.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <unistd.h>
+ #if HAVE_VALGRIND_VALGRIND_H
+ #  include <valgrind/valgrind.h>
+diff --git a/src/libsystemd/sd-netlink/netlink-message-nfnl.c b/src/libsystemd/sd-netlink/netlink-message-nfnl.c
+index 51983e515e..91689139d4 100644
+--- a/src/libsystemd/sd-netlink/netlink-message-nfnl.c
++++ b/src/libsystemd/sd-netlink/netlink-message-nfnl.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <linux/netfilter.h>
+ #include <linux/netfilter/nf_tables.h>
+ #include <linux/netfilter/nfnetlink.h>
+diff --git a/src/libsystemd/sd-netlink/netlink-message.c b/src/libsystemd/sd-netlink/netlink-message.c
+index 8045c88d60..89289d6c8d 100644
+--- a/src/libsystemd/sd-netlink/netlink-message.c
++++ b/src/libsystemd/sd-netlink/netlink-message.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <netinet/in.h>
+ 
+ #include "sd-netlink.h"
+diff --git a/src/nsresourced/nsresourcework.c b/src/nsresourced/nsresourcework.c
+index 9595a2e3f5..962f251cc2 100644
+--- a/src/nsresourced/nsresourcework.c
++++ b/src/nsresourced/nsresourcework.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <fcntl.h>
+ #include <linux/if_tun.h>
+ #include <linux/magic.h>
+diff --git a/src/portable/portablectl.c b/src/portable/portablectl.c
+index 381fc6e41d..d94d64ce19 100644
+--- a/src/portable/portablectl.c
++++ b/src/portable/portablectl.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <unistd.h>
+ #include "sd-bus.h"
+ 
+ #include "alloc-util.h"
+diff --git a/src/shared/ask-password-api.c b/src/shared/ask-password-api.c
+index 8882995351..64a6568e4c 100644
+--- a/src/shared/ask-password-api.c
++++ b/src/shared/ask-password-api.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <fcntl.h>
+ #include <poll.h>
+ #include <stdio.h>
+diff --git a/src/shared/binfmt-util.c b/src/shared/binfmt-util.c
+index 0faca59663..0b8233fcae 100644
+--- a/src/shared/binfmt-util.c
++++ b/src/shared/binfmt-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <unistd.h>
+ #include <linux/magic.h>
+ #include <sys/vfs.h>
+ 
+diff --git a/src/shared/bus-unit-util.c b/src/shared/bus-unit-util.c
+index e3a1fcd893..21b8cf8099 100644
+--- a/src/shared/bus-unit-util.c
++++ b/src/shared/bus-unit-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <paths.h>
+ #include <sys/mount.h>
+ 
+diff --git a/src/shared/in-addr-prefix-util.c b/src/shared/in-addr-prefix-util.c
+index 0f4dcfb361..332eddb37b 100644
+--- a/src/shared/in-addr-prefix-util.c
++++ b/src/shared/in-addr-prefix-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include "alloc-util.h"
+ #include "extract-word.h"
+ #include "hash-funcs.h"
+diff --git a/src/shared/local-addresses.c b/src/shared/local-addresses.c
+index 7e0843e8d3..55cfd7a8cb 100644
+--- a/src/shared/local-addresses.c
++++ b/src/shared/local-addresses.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include "sd-netlink.h"
+ 
+ #include "alloc-util.h"
+diff --git a/src/shared/loopback-setup.c b/src/shared/loopback-setup.c
+index 47a3275ee3..0a1f392a18 100644
+--- a/src/shared/loopback-setup.c
++++ b/src/shared/loopback-setup.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <net/if.h>
+ 
+ #include "sd-netlink.h"
+diff --git a/src/shared/netif-sriov.c b/src/shared/netif-sriov.c
+index 79fd86c4f6..04c7301be8 100644
+--- a/src/shared/netif-sriov.c
++++ b/src/shared/netif-sriov.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include "sd-device.h"
+ #include "sd-netlink.h"
+ 
+diff --git a/src/shared/resolve-util.c b/src/shared/resolve-util.c
+index 26df7ba7df..2b01f6ec5e 100644
+--- a/src/shared/resolve-util.c
++++ b/src/shared/resolve-util.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include "conf-parser.h"
+ #include "in-addr-util.h"
+ #include "resolve-util.h"
+diff --git a/src/shared/socket-netlink.c b/src/shared/socket-netlink.c
+index 1112a09084..e1fa805dc1 100644
+--- a/src/shared/socket-netlink.c
++++ b/src/shared/socket-netlink.c
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: LGPL-2.1-or-later */
+ 
++#include <endian.h>
+ #include <linux/net_namespace.h>
+ #include <linux/unix_diag.h>
+ #include <string.h>
+diff --git a/src/systemd/sd-future.h b/src/systemd/sd-future.h
+index 5e0fa22525..5a98ff8260 100644
+--- a/src/systemd/sd-future.h
++++ b/src/systemd/sd-future.h
+@@ -17,6 +17,7 @@
+   along with systemd; If not, see <https://www.gnu.org/licenses/>.
+ ***/
+ 
++#include <signal.h>
+ #include <sys/socket.h>
+ 
+ #include "_sd-common.h"

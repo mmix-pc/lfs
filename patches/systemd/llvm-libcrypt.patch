@@ -1,0 +1,31 @@
+From ab1fb5b840af25c7f199f193c9b24bd6b5e5b53c Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 23:44:49 +0800
+Subject: [PATCH] fix(libcrypt): load external Libxcrypt with LLVM libc
+
+---
+ src/shared/libcrypt-util.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/shared/libcrypt-util.c b/src/shared/libcrypt-util.c
+index d9710566e6..2242aa0a8d 100644
+--- a/src/shared/libcrypt-util.c
++++ b/src/shared/libcrypt-util.c
+@@ -15,7 +15,7 @@
+ #include "strv.h"
+ 
+ #if HAVE_LIBCRYPT
+-#ifdef __GLIBC__
++#if defined(__GLIBC__) || defined(__LLVM_LIBC__)
+ static DLSYM_PROTOTYPE(crypt_gensalt_ra) = NULL;
+ static DLSYM_PROTOTYPE(crypt_preferred_method) = NULL;
+ static DLSYM_PROTOTYPE(crypt_ra) = NULL;
+@@ -130,7 +130,7 @@ bool looks_like_hashed_password(const char *s) {
+ 
+ int dlopen_libcrypt(int log_level) {
+ #if HAVE_LIBCRYPT
+-#ifdef __GLIBC__
++#if defined(__GLIBC__) || defined(__LLVM_LIBC__)
+         static void *libcrypt_dl = NULL;
+         static int cached = 0;
+         int r = -ENOENT;

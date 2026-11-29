@@ -1,0 +1,22 @@
+From 751e9b3770e4c5ecf6441e3f3c65497ed9553da4 Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 11:10:51 +0800
+Subject: [PATCH] fix(build): use the configured Python for template generation
+
+---
+ meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index 649e8ec1d9..b72e727358 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1691,7 +1691,7 @@ config_h = configure_file(
+ 
+ userspace_c_args += ['-include', 'config.h']
+ 
+-jinja2_cmdline = [meson_render_jinja2_py, config_h]
++jinja2_cmdline = [python, meson_render_jinja2_py, config_h]
+ 
+ userspace = declare_dependency(
+         compile_args : userspace_c_args,

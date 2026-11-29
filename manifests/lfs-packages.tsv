@@ -13,4 +13,5 @@ jinja2	archive	https://pypi.org/packages/source/J/Jinja2/jinja2-3.1.6.tar.gz	66d
 libxcrypt	archive	https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz	25e888919ddcd153a07daa95224fa436
 markupsafe	archive	https://pypi.org/packages/source/M/MarkupSafe/markupsafe-3.0.3.tar.gz	13a73126d25afa72a1ff0daed072f5fe
 shadow	archive	https://github.com/shadow-maint/shadow/releases/download/4.20.2/shadow-4.20.2.tar.xz	f52e717bd330818c67bd57c897ec5a8e
+systemd	archive	https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz	e3f04ccc83a28ec5e80c5432bb8329f5
 util-linux	archive	https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.2.tar.xz	1d70131b70abda3dec3b37e282a20c96

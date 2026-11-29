@@ -1,0 +1,19 @@
+From 18dec6936399628bfa8d200dce1d7e28bc65033d Mon Sep 17 00:00:00 2001
+From: Dang Libin <libin.dang@gmail.com>
+Date: Sat, 28 Nov 2026 11:10:51 +0800
+Subject: [PATCH] fix(build): accept numeric address family definitions
+
+---
+ src/basic/generate-af-list.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/basic/generate-af-list.sh b/src/basic/generate-af-list.sh
+index d7c777507b..5a20398f27 100755
+--- a/src/basic/generate-af-list.sh
++++ b/src/basic/generate-af-list.sh
+@@ -8,4 +8,4 @@ shift
+ 
+ $CC -E -dM -include sys/socket.h "$@" - </dev/null | \
+        grep -Ev 'AF_UNSPEC|AF_MAX' | \
+-       awk '/^#define[ \t]+AF_[^ \t]+[ \t]+[AP]F_[^ \t]/ { print $2; }'
++       awk '/^#define[ \t]+AF_[^ \t]+[ \t]+([AP]F_[^ \t]+|[0-9]+)$/ { print $2; }'
