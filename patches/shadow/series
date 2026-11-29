@@ -1,1 +1,4 @@
 mmix-libc.patch
+backup-timestamps.patch
+shadow-path.patch
+bounded-name-buffers.patch

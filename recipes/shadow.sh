@@ -11,9 +11,8 @@ export CPPFLAGS="-I$crypt/usr/include" LDFLAGS="-L$crypt/usr/lib"
 configure_shared --bindir=/usr/bin --sysconfdir=/etc --disable-logind --without-libpam --without-libbsd \
     --without-selinux --without-audit --disable-nls --disable-rpath
 
-# Account database editing modules are unused by login and need additional libc interfaces.
-# shellcheck disable=SC2016 # GNU Make expands the object list.
-make -C lib -j "${JOBS:-4}" \
-    'libshadow_la_OBJECTS=$(filter-out %-chkname.lo %-commonio.lo %-prefix_flag.lo %-pwio.lo %-shadowio.lo,$(am_libshadow_la_OBJECTS))' libshadow.la
-make -C src -j "${JOBS:-4}" bin_PROGRAMS=login DESTDIR="$work/stage" install-binPROGRAMS
-publish_package login
+make -C lib -j "${JOBS:-4}" libshadow.la
+make -C src -j "${JOBS:-4}" bin_PROGRAMS=login ubin_PROGRAMS=passwd \
+    DESTDIR="$work/stage" install-binPROGRAMS install-ubinPROGRAMS
+chmod 4755 "$work/stage/usr/bin/passwd"
+publish_package login passwd

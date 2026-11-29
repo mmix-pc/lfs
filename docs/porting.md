@@ -38,8 +38,10 @@ With the SDK and source cache ready, run `make systemd-prereqs` to build the dep
 | --- | --- |
 | Gperf 3.3, Jinja2 3.1.6, MarkupSafe 3.0.3 | Gperf runs on the build host. The recipe installs the Python modules in a private native venv and uses MarkupSafe's pure-Python implementation. The systemd template rule uses the interpreter selected by Meson. Its address-family generator accepts numeric constants from the SDK. |
 | Util-linux 2.42.2 | Shared libmount, libblkid and libuuid, plus mount, umount, agetty, nologin and sulogin. The build uses the SDK's termios and CPU mask layout and the upstream error-reporting fallback. Optional udev and systemd integration are disabled for bootstrap. |
-| Libxcrypt 4.5.2 and Shadow 4.20.2 | Shadow login links to libcrypt.so.2 and uses local password authentication with PAM disabled. The recipe builds the login program and omits account-editing tools. LLVM libc performs individual shadow lookups without holding an enumeration stream open. |
+| Libxcrypt 4.5.2 and Shadow 4.20.2 | Shadow login links to libcrypt.so.2 and uses local password authentication with PAM disabled. The recipe builds login and passwd, including the account database update library. Other account-management programs remain omitted. LLVM libc performs individual shadow lookups without holding an enumeration stream open. |
 | Expat 2.8.3 | The CMake build installs shared libexpat and its development files for D-Bus. |
+
+Shadow's account database backups use utimensat in place of utime. Its headers supply a default shadow database path, and name validation uses bounded buffers instead of strdupa. The rootfs installs passwd with mode 4755 at /usr/bin/passwd, also reachable through /bin/passwd. Password hashing uses the upstream SHA-512 default. Isolated MMIX guest checks passed initial login, password updates, reauthentication and forced password changes.
 
 The host supplies Python 3 with venv, native C and C++ compilers, GNU Make, CMake, Meson, Ninja and pkg-config. Target compilation uses the SDK's headers, runtime and loader. Meson resolves libmount, libblkid and libcrypt through pkg-config in the private MMIX development tree. The reduced configuration disables automatic optional features. Meson 1.11.2 reports MMIX as an unknown CPU family in its machine metadata. The compiler's size probe reports an eight-byte long, and the libraries and executables are big-endian ELF64 for MMIX.
 
@@ -59,7 +61,7 @@ Boot account and configuration templates live under rootfs-overlay. The boot-fil
 
 The LLVM loader resolves dependency paths before reusing an already loaded file identity. The LLVM libc profile therefore gives libsystemd-core its own private-library RUNPATH. The ELF audit follows this lookup order and checks libraries intended for dlopen as well. Missing loaders or libraries and host ELF payloads are rejected. Systemd's user-name validation also accepts an indeterminate sysconf(_SC_LOGIN_NAME_MAX) result without aborting, while retaining its filename and utmp length limits.
 
-The manager starts as PID 1 under QEMU, but service startup and serial-device readiness timeouts still block boot acceptance. The default target and authenticated serial login remain unverified.
+Default service and device timeouts are too short for the current MMIX startup. An extended-timeout diagnostic reaches multi-user.target and serial login. Root password provisioning now initializes the change date, and /bin/passwd is installed for password updates; full production boot acceptance remains to be repeated.
 
 ### Sources and image assembly
 

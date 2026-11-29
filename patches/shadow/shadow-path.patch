@@ -1,0 +1,19 @@
+Subject: [PATCH] defines: provide a default shadow database path
+
+Some libc headers omit the nonstandard _PATH_SHADOW macro.
+
+--- a/lib/defines.h
++++ b/lib/defines.h
+@@ -50,7 +50,12 @@
+ 
+ #include <dirent.h>
+ 
++#include <paths.h>
+ #include <shadow.h>
++
++#ifndef _PATH_SHADOW
++# define _PATH_SHADOW "/etc/shadow"
++#endif
+ 
+ #include <limits.h>
+ 

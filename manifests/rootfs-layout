@@ -48,6 +48,7 @@ file  usr/bin/find 0755 lfs/findutils/stage/usr/bin/find
 file  usr/bin/grep 0755 lfs/grep/stage/usr/bin/grep
 file  usr/bin/journalctl 0755 lfs/systemd/stage/usr/bin/journalctl
 file  usr/bin/login 0755 lfs/shadow/stage/usr/bin/login
+file  usr/bin/passwd 4755 lfs/shadow/stage/usr/bin/passwd
 file  usr/bin/mkdir 0755 lfs/coreutils/stage/usr/bin/mkdir
 file  usr/bin/mount 0755 lfs/util-linux/stage/usr/bin/mount
 file  usr/bin/rm 0755 lfs/coreutils/stage/usr/bin/rm

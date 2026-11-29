@@ -1,0 +1,37 @@
+Subject: [PATCH] commonio: preserve backup timestamps with utimensat
+
+Use the POSIX timestamp interface provided by LLVM libc.
+
+--- a/lib/commonio.c
++++ b/lib/commonio.c
+@@ -18,7 +18,7 @@
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <stdlib.h>
+-#include <utime.h>
++#include <time.h>
+ 
+ #include "alloc/malloc.h"
+ #include "atoi/getnum.h"
+@@ -236,7 +236,7 @@
+ {
+ 	char  tmpf[PATH_MAX], target[PATH_MAX];
+ 	struct stat sb;
+-	struct utimbuf ub;
++	struct timespec times[2];
+ 	FILE *bkfp;
+ 	int c;
+ 
+@@ -280,9 +280,9 @@
+ 		return -1;
+ 	}
+ 
+-	ub.actime = sb.st_atime;
+-	ub.modtime = sb.st_mtime;
+-	(void) utime(target, &ub);
++	times[0] = (struct timespec) { .tv_sec = sb.st_atime };
++	times[1] = (struct timespec) { .tv_sec = sb.st_mtime };
++	(void) utimensat(AT_FDCWD, target, times, 0);
+ 	return 0;
+ }
+ 

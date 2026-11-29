@@ -1,0 +1,41 @@
+Subject: [PATCH] chkname: use bounded buffers for validated names
+
+The existing length checks bound both copies. Avoid the GNU strdupa
+extension, which LLVM libc does not provide.
+
+--- a/lib/chkname.c
++++ b/lib/chkname.c
+@@ -156,7 +156,7 @@
+ static bool
+ is_valid_domain_name(const char *domain)
+ {
+-	char        *d;
++	char        buffer[DOMAIN_MAXLEN + 1], *d;
+ 	const char  *l;
+ 
+ 	if (!strcspn(domain, ".")) {
+@@ -168,7 +168,7 @@
+ 		errno = EOVERFLOW;
+ 		return false;
+ 	}
+-	d = strdupa(domain);
++	d = strcpy(buffer, domain);
+ 
+ 	while (NULL != (l = strsep(&d, "."))) {
+ 		if (d == NULL && streq(l, ""))  // trailing root label
+@@ -192,13 +192,13 @@
+ bool
+ is_valid_upn(const char *upn, bool badnames)
+ {
+-	char  *u, *d;
++	char  buffer[LOGIN_NAME_MAX + STRLEN("@") + DOMAIN_MAXLEN], *u, *d;
+ 
+ 	if (strlen(upn) >= LOGIN_NAME_MAX + STRLEN("@") + DOMAIN_MAXLEN) {
+ 		errno = EOVERFLOW;
+ 		return false;
+ 	}
+-	u = strdupa(upn);
++	u = strcpy(buffer, upn);
+ 
+ 	d = stpsep(u, "@");
+ 	if (d == NULL) {
