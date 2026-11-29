@@ -17,6 +17,7 @@ if [[ -n ${ROOT_PASSWORD_HASH_FILE:-} ]]; then
 from pathlib import Path
 import re
 import sys
+import time
 
 source, shadow = map(Path, sys.argv[1:])
 value = source.read_text().removesuffix("\n")
@@ -28,6 +29,8 @@ if len(roots) != 1:
     raise SystemExit("Expected one root account in the shadow template")
 fields = rows[roots[0]].split(":")
 fields[1] = value
+# Provisioning a password starts its age; zero would force an immediate change.
+fields[2] = str(int(time.time()) // 86400)
 rows[roots[0]] = ":".join(fields)
 shadow.write_text("\n".join(rows) + "\n")
 PYHASH
