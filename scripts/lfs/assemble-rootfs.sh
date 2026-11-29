@@ -8,15 +8,6 @@ fail() {
     exit 1
 }
 
-check_executable() {
-    local elf
-    elf=$(LC_ALL=C "$LLVM_PREFIX/bin/llvm-readobj" --file-headers --program-headers "$1")
-    [[ "$elf" == *'Machine: EM_MMIX '* && "$elf" == *'DataEncoding: BigEndian '* &&
-        "$elf" == *'Class: 64-bit '* && "$elf" == *'Type: Executable '* && "$elf" == *'Type: PT_LOAD '* &&
-        "$elf" != *'Type: PT_INTERP '* && "$elf" != *'Type: PT_DYNAMIC '* ]] ||
-        fail "expected a static MMIX executable: $1"
-}
-
 mkdir -p "$BUILD_DIR"
 exec {lock}<"$BUILD_DIR"
 flock --exclusive "$lock"
@@ -39,7 +30,7 @@ while read -r type path mode input extra; do
     [[ -n "$path" && -z "$extra" && "$mode" =~ ^[0-7]{4}$ ]] || fail "invalid entry: $type $path"
     [[ ! -v "entries[$path]" ]] || fail "duplicate destination: $path"
     if [[ "$path" != . ]]; then
-        [[ "$path" =~ ^[a-zA-Z0-9._+/-]+$ && "/$path/" != *//* &&
+        [[ "$path" =~ ^[a-zA-Z0-9._+@/-]+$ && "/$path/" != *//* &&
             "/$path/" != */../* && "/$path/" != */./* ]] || fail "invalid guest path: $path"
         parent=$(dirname -- "$path")
         [[ "${entries[$parent]:-}" == dir ]] || fail "missing directory: $parent"
@@ -59,9 +50,6 @@ while read -r type path mode input extra; do
             source_file="$BUILD_DIR/$input"
             [[ -f "$source_file" && ! -L "$source_file" ]] || fail "missing regular file: $source_file"
             install -m "$mode" -T -- "$source_file" "$dest"
-            if [[ -x "$dest" ]]; then
-                check_executable "$dest"
-            fi
             ;;
         char)
             # The packager emits this device directly into the archive.
@@ -77,11 +65,19 @@ while read -r type path mode input extra; do
 done < "$project_root/manifests/rootfs-layout"
 
 for link in "${links[@]}"; do
+    # This procfs link becomes resolvable after PID 1 mounts /proc.
+    if [[ "$link" == "$work/etc/mtab" && $(readlink -- "$link") == ../proc/self/mounts ]]; then
+        continue
+    fi
     resolved=$(realpath -e -- "$link") || fail "unresolved link: $link"
     [[ "$resolved" == "$work" || "$resolved" == "$work/"* ]] || fail "link escapes guest root: $link"
 done
 
 [[ -x "$work/bin/sh" && "$work/bin/sh" -ef "$work/usr/bin/bash" ]] || fail "unresolved shell: /bin/sh"
+
+[[ -x "$work/init" && "$work/init" -ef "$work/usr/lib/systemd/systemd" ]] || fail "unresolved systemd init"
+
+python3 "$project_root/scripts/lfs/check-rootfs-elf.py" "$work" "$LLVM_PREFIX/bin/llvm-readelf"
 
 if [[ -d "$rootfs" ]]; then
     mv -T --exchange --no-copy -- "$work" "$rootfs"
