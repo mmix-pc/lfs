@@ -19,9 +19,10 @@ LLVM_PREFIX ?= $(BUILD_DIR)/install/llvm
 QEMU_PREFIX ?= $(BUILD_DIR)/install/qemu
 LINUX_SOURCE ?= $(BUILD_DIR)/sources/linux
 JOBS ?= 4
+ROOT_PASSWORD_HASH_FILE ?=
 
 export BUILD_DIR OUT_DIR TMP_DIR DOWNLOADS_DIR
-export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS
+export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs image run
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%.sh,%,$(wildcard recipes/*.sh)))

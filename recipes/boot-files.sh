@@ -11,6 +11,28 @@ for name in passwd group hostname shells; do
     install -m 0644 "$project_root/rootfs-overlay/etc/$name" "$work/stage/etc/$name"
 done
 install -m 0600 "$project_root/rootfs-overlay/etc/shadow" "$work/stage/etc/shadow"
+
+if [[ -n ${ROOT_PASSWORD_HASH_FILE:-} ]]; then
+    python3 - "$ROOT_PASSWORD_HASH_FILE" "$work/stage/etc/shadow" <<'PYHASH'
+from pathlib import Path
+import re
+import sys
+
+source, shadow = map(Path, sys.argv[1:])
+value = source.read_text().removesuffix("\n")
+if not re.fullmatch(r"\$6\$(?:rounds=[0-9]+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}", value):
+    raise SystemExit("Expected one SHA-512 crypt hash in ROOT_PASSWORD_HASH_FILE")
+rows = shadow.read_text().splitlines()
+roots = [i for i, row in enumerate(rows) if row.startswith("root:")]
+if len(roots) != 1:
+    raise SystemExit("Expected one root account in the shadow template")
+fields = rows[roots[0]].split(":")
+fields[1] = value
+rows[roots[0]] = ":".join(fields)
+shadow.write_text("\n".join(rows) + "\n")
+PYHASH
+fi
+
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/os-release" "$work/stage/usr/lib/os-release"
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/tmpfiles.d/boot.conf" "$work/stage/usr/lib/tmpfiles.d/boot.conf"
 # Empty machine-id requests initialization by PID 1 on the guest's first boot.

@@ -11,3 +11,6 @@
 # OUT_DIR := $(HOME)/workspaces/mmix-lfs/out
 # TMP_DIR := $(HOME)/workspaces/mmix-lfs/tmp
 # DOWNLOADS_DIR := $(HOME)/.cache/mmix-lfs/downloads
+
+# Optional private file containing one SHA-512 crypt hash; default root stays locked.
+# ROOT_PASSWORD_HASH_FILE := $(HOME)/.config/mmix-lfs/root-password.hash
