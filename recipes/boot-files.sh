@@ -12,29 +12,35 @@ for name in passwd group hostname shells; do
 done
 install -m 0600 "$project_root/rootfs-overlay/etc/shadow" "$work/stage/etc/shadow"
 
-if [[ -n ${ROOT_PASSWORD_HASH_FILE:-} ]]; then
-    python3 - "$ROOT_PASSWORD_HASH_FILE" "$work/stage/etc/shadow" <<'PYHASH'
+for account in root lfs; do
+    case "$account" in
+        root) hash_file=${ROOT_PASSWORD_HASH_FILE:-} ;;
+        lfs) hash_file=${USER_PASSWORD_HASH_FILE:-} ;;
+    esac
+    [[ -n $hash_file ]] || continue
+    python3 - "$account" "$hash_file" "$work/stage/etc/shadow" <<'PYHASH'
 from pathlib import Path
 import re
 import sys
 import time
 
-source, shadow = map(Path, sys.argv[1:])
+account = sys.argv[1]
+source, shadow = map(Path, sys.argv[2:])
 value = source.read_text().removesuffix("\n")
 if not re.fullmatch(r"\$6\$(?:rounds=[0-9]+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}", value):
-    raise SystemExit("Expected one SHA-512 crypt hash in ROOT_PASSWORD_HASH_FILE")
+    raise SystemExit("Expected one SHA-512 crypt hash for " + account)
 rows = shadow.read_text().splitlines()
-roots = [i for i, row in enumerate(rows) if row.startswith("root:")]
-if len(roots) != 1:
-    raise SystemExit("Expected one root account in the shadow template")
-fields = rows[roots[0]].split(":")
+matches = [i for i, row in enumerate(rows) if row.split(":", 1)[0] == account]
+if len(matches) != 1:
+    raise SystemExit("Expected one " + account + " account in the shadow template")
+fields = rows[matches[0]].split(":")
 fields[1] = value
 # Provisioning a password starts its age; zero would force an immediate change.
 fields[2] = str(int(time.time()) // 86400)
-rows[roots[0]] = ":".join(fields)
+rows[matches[0]] = ":".join(fields)
 shadow.write_text("\n".join(rows) + "\n")
 PYHASH
-fi
+done
 
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/os-release" "$work/stage/usr/lib/os-release"
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/tmpfiles.d/boot.conf" "$work/stage/usr/lib/tmpfiles.d/boot.conf"

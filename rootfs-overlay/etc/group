@@ -18,3 +18,4 @@ nogroup:x:65534:
 dialout:x:10:
 clock:x:28:
 sgx:x:63:
+lfs:x:1000:
