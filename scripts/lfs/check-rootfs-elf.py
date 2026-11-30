@@ -23,6 +23,7 @@ def in_guest(path):
 
 
 objects = {}
+scripts = {}
 for path in root.rglob("*"):
     if path.is_symlink() or not path.is_file():
         continue
@@ -30,7 +31,11 @@ for path in root.rglob("*"):
         header = stream.read(32)
     if not header.startswith(b"\x7fELF"):
         if os.access(path, os.X_OK):
-            fail(path, "expected an MMIX executable")
+            with path.open("rb") as stream:
+                shebang = stream.readline(256).strip()
+            if shebang not in (b"#!/bin/sh", b"#! /bin/sh", b"#!/bin/bash", b"#! /bin/bash"):
+                fail(path, "expected an MMIX executable or a supported shell script")
+            scripts[path] = in_guest(root / shebang[2:].strip().decode().lstrip("/"))
         continue
     # EI_CLASS, EI_DATA and e_machine identify ELF64 big-endian MMIX.
     if header[4:6] != b"\x02\x02" or int.from_bytes(header[18:20], "big") != 80:
@@ -40,6 +45,10 @@ for path in root.rglob("*"):
     if kind not in (2, 3) or not re.search(r"^\s*LOAD\s", info, re.M):
         fail(path, "expected a loadable executable or shared object")
     objects[path] = kind, info, int.from_bytes(header[24:32], "big")
+
+for path, interpreter in scripts.items():
+    if interpreter not in objects or not os.access(interpreter, os.X_OK):
+        fail(path, "missing MMIX shell interpreter")
 
 metadata = {}
 executables = []
