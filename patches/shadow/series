@@ -2,3 +2,8 @@ mmix-libc.patch
 backup-timestamps.patch
 shadow-path.patch
 bounded-name-buffers.patch
+account-lookups.patch
+vipw-backup-timestamps.patch
+subid-gettext-link.patch
+exec-prefix.patch
+crypt-cost-type.patch

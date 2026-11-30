@@ -1,0 +1,61 @@
+--- a/src/su.c
++++ b/src/su.c
+@@ -700,7 +700,9 @@
+ 	if (strprefix(pw->pw_shell, "*")) {  /* subsystem root required */
+ 		subsystem (pw);	/* change to the subsystem root */
+ 		endpwent ();		/* close the old password databases */
++#ifndef __LLVM_LIBC__ /* Lookups close their own streams. */
+ 		endspent ();
++#endif
+ 		pw_free (pw);
+ 		return NULL;	/* authenticate in the subsystem */
+ 	}
+@@ -1184,7 +1186,9 @@
+ #endif
+ 
+ 	endpwent ();
++#ifndef __LLVM_LIBC__ /* Lookups close their own streams. */
+ 	endspent ();
++#endif
+ 	/*
+ 	 * This is a workaround for Linux libc bug/feature (?) - the
+ 	 * /dev/log file descriptor is open without the close-on-exec flag
+--- a/src/newgrp.c
++++ b/src/newgrp.c
+@@ -675,7 +675,9 @@
+ 	 * The needed structure should have been copied before, or
+ 	 * permission to read the database will be required.
+ 	 */
++#ifndef __LLVM_LIBC__ /* Lookups close their own streams. */
+ 	endspent ();
++#endif
+ #ifdef	SHADOWGRP
+ 	endsgent ();
+ #endif
+--- a/src/usermod.c
++++ b/src/usermod.c
+@@ -1565,7 +1565,9 @@
+ 	endsgent ();
+ #endif
+ 	endgrent ();
++#ifndef __LLVM_LIBC__ /* Lookups close their own streams. */
+ 	endspent ();
++#endif
+ 	endpwent ();
+ }
+ 
+--- a/src/pwunconv.c
++++ b/src/pwunconv.c
+@@ -205,9 +205,9 @@
+ 		fail_exit (3, process_selinux);
+ 	}
+ 
+-	if (unlink (SHADOW) != 0) {
+-		eprintf(_("%s: cannot delete %s\n"), Prog, SHADOW);
+-		SYSLOG(LOG_ERR, "cannot delete %s", SHADOW);
++	if (unlink (spw_dbname ()) != 0) {
++		eprintf(_("%s: cannot delete %s\n"), Prog, spw_dbname ());
++		SYSLOG(LOG_ERR, "cannot delete %s", spw_dbname ());
+ 		fail_exit (3, process_selinux);
+ 	}
+ 

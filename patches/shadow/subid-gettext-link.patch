@@ -1,0 +1,20 @@
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -156,6 +156,7 @@
+ 					check_subid_range
+ 
+ MISCLIBS = \
++	$(INTLLIBS) \
+ 	$(LIBAUDIT) \
+ 	$(LIBSELINUX) \
+ 	$(LIBSEMANAGE) \
+--- a/libsubid/Makefile.am
++++ b/libsubid/Makefile.am
+@@ -5,6 +5,7 @@
+ pkginclude_HEADERS = subid.h
+ 
+ MISCLIBS = \
++	$(INTLLIBS) \
+ 	$(LIBAUDIT) \
+ 	$(LIBSELINUX) \
+ 	$(LIBSEMANAGE) \

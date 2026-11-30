@@ -1,0 +1,11 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -21,7 +21,7 @@
+ 
+ dnl Some hacks...
+ test "x$prefix" = "xNONE" && prefix="/usr"
+-test "X$prefix" = "X/usr" && exec_prefix=""
++test "X$prefix" = "X/usr" && test "X$exec_prefix" = "XNONE" && exec_prefix=""
+ 
+ AC_USE_SYSTEM_EXTENSIONS
+ 

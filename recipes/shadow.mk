@@ -1,1 +1,1 @@
-shadow: libxcrypt
+shadow: libxcrypt attr acl gettext
