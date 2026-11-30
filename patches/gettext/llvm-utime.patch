@@ -1,0 +1,39 @@
+--- a/gettext-tools/gnulib-lib/utime.in.h
++++ b/gettext-tools/gnulib-lib/utime.in.h
+@@ -42,7 +42,12 @@
+ #endif
+ 
+ #if !@HAVE_UTIME_H@
+-# include <sys/utime.h>
++# if defined __LLVM_LIBC__
++#  include <time.h>
++struct utimbuf { time_t actime, modtime; };
++# else
++#  include <sys/utime.h>
++# endif
+ #endif
+ 
+ #if @GNULIB_UTIME@
+--- a/gettext-tools/gnulib-lib/utime.c
++++ b/gettext-tools/gnulib-lib/utime.c
+@@ -256,6 +256,20 @@
+     }
+ }
+ 
++#elif !HAVE_UTIME && HAVE_UTIMENSAT
++
++# include <fcntl.h>
++# include <sys/stat.h>
++
++int
++utime (const char *name, const struct utimbuf *ts)
++{
++  if (!ts)
++    return utimensat (AT_FDCWD, name, NULL, 0);
++  struct timespec times[2] = { { ts->actime, 0 }, { ts->modtime, 0 } };
++  return utimensat (AT_FDCWD, name, times, 0);
++}
++
+ #else
+ 
+ # include <errno.h>

@@ -1,0 +1,12 @@
+--- a/gettext-tools/gnulib-tests/fseeko.c
++++ b/gettext-tools/gnulib-tests/fseeko.c
+@@ -104,6 +104,9 @@
+ #elif defined EPLAN9                /* Plan9 */
+   if (fp->rp == fp->buf
+       && fp->wp == fp->buf)
++#elif defined __LLVM_LIBC__
++  /* Delegate seeking and buffer management to the public libc API.  */
++  if (0)
+ #elif defined __OpenBSD__ && !defined __sferror /* OpenBSD >= 7.8 */
+   /* fseeko and fflush work as advertised.  */
+   if (0)

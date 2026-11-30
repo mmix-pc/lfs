@@ -1,0 +1,3 @@
+llvm-locale.patch
+llvm-utime.patch
+llvm-fseeko.patch
