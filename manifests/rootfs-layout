@@ -1321,4 +1321,11 @@ file  usr/share/man/zh_TW/man8/userdel.8 0644 lfs/shadow/stage/usr/share/man/zh_
 file  usr/share/man/zh_TW/man8/usermod.8 0644 lfs/shadow/stage/usr/share/man/zh_TW/man8/usermod.8
 
 # Account administration and locate database directories.
+dir   etc/default 0755
+dir   etc/skel 0755
 dir   var/lib/locate 0755
+file  etc/login.defs 0644 lfs/boot-files/stage/etc/login.defs
+file  etc/default/useradd 0644 lfs/boot-files/stage/etc/default/useradd
+file  etc/gshadow 0600 lfs/boot-files/stage/etc/gshadow
+file  etc/subuid 0644 lfs/boot-files/stage/etc/subuid
+file  etc/subgid 0644 lfs/boot-files/stage/etc/subgid

@@ -12,6 +12,25 @@ for name in passwd group hostname shells; do
 done
 install -m 0600 "$project_root/rootfs-overlay/etc/shadow" "$work/stage/etc/shadow"
 
+install -m 0644 "$project_root/rootfs-overlay/etc/login.defs" "$work/stage/etc/login.defs"
+install -D -m 0644 "$project_root/rootfs-overlay/etc/default/useradd" "$work/stage/etc/default/useradd"
+
+# Group passwords start locked; membership remains in sync with the group template.
+python3 - "$work/stage/etc/group" "$work/stage/etc/gshadow" <<'PYGROUP'
+from pathlib import Path
+import sys
+
+source, target = map(Path, sys.argv[1:])
+rows = [line.split(":") for line in source.read_text().splitlines()]
+if any(len(row) != 4 for row in rows):
+    raise SystemExit("Invalid group template")
+target.write_text("".join(f"{name}:!::{members}\n" for name, _, _, members in rows))
+target.chmod(0o600)
+PYGROUP
+: > "$work/stage/etc/subuid"
+: > "$work/stage/etc/subgid"
+chmod 0644 "$work/stage/etc/subuid" "$work/stage/etc/subgid"
+
 for account in root lfs; do
     case "$account" in
         root) hash_file=${ROOT_PASSWORD_HASH_FILE:-} ;;
@@ -27,8 +46,10 @@ import time
 account = sys.argv[1]
 source, shadow = map(Path, sys.argv[2:])
 value = source.read_text().removesuffix("\n")
-if not re.fullmatch(r"\$6\$(?:rounds=[0-9]+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}", value):
-    raise SystemExit("Expected one SHA-512 crypt hash for " + account)
+sha512 = r"\$6\$(?:rounds=[0-9]+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}"
+yescrypt = r"\$y\$[./A-Za-z0-9]{1,32}\$[./A-Za-z0-9]{1,86}\$[./A-Za-z0-9]{43}"
+if not re.fullmatch(sha512, value) and not re.fullmatch(yescrypt, value):
+    raise SystemExit("Expected one yescrypt or SHA-512 crypt hash for " + account)
 rows = shadow.read_text().splitlines()
 matches = [i for i, row in enumerate(rows) if row.split(":", 1)[0] == account]
 if len(matches) != 1:

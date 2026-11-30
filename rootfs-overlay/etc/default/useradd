@@ -1,0 +1,5 @@
+HOME=/home
+SHELL=/bin/bash
+SKEL=/etc/skel
+CREATE_MAIL_SPOOL=no
+LOG_INIT=no
