@@ -1,0 +1,21 @@
+--- a/gmp-h.in
++++ b/gmp-h.in
+@@ -268,6 +268,7 @@
+   || defined (_ISO_STDIO_ISO_H)       /* Sun C++ */		\
+   || defined (__STDIO_LOADED)         /* VMS */			\
+   || defined (_STDIO)                 /* HPE NonStop */         \
++  || defined (_LLVM_LIBC_STDIO_H)                              \
+   || defined (__DEFINED_FILE)         /* musl */
+ #define _GMP_H_HAVE_FILE 1
+ #endif
+--- a/longlong.h
++++ b/longlong.h
+@@ -1334,7 +1334,7 @@
+ #endif
+ #endif /* __mips */
+ 
+-#if defined (__mmix__) && W_TYPE_SIZE == 64
++#if defined (__mmix__) && !defined (__clang__) && W_TYPE_SIZE == 64
+ #define umul_ppmm(w1, w0, u, v) \
+   __asm__ ("MULU %0,%2,%3" : "=r" (w0), "=z" (w1) : "r" (u), "r" (v))
+ #endif
