@@ -18,3 +18,9 @@
 
 # Optional private file containing one SHA-512 crypt hash; default root stays locked.
 # ROOT_PASSWORD_HASH_FILE := $(HOME)/.config/mmix-lfs/root-password.hash
+
+# Optional private hash for the lfs user; the account is locked by default.
+# Run on the host to generate it interactively (the parent directory must exist):
+# (umask 077; openssl passwd -6 > ~/.config/mmix-lfs/user-password.hash)
+# OpenSSL prompts for the password; a newly created hash file has mode 0600.
+# USER_PASSWORD_HASH_FILE := $(HOME)/.config/mmix-lfs/user-password.hash

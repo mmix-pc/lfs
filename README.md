@@ -10,6 +10,8 @@ To change paths or use existing tools, copy the [configuration example](config/l
 
 `LLVM_PREFIX` selects the MMIX SDK for target packages. `TARGET_OPTIMIZATION` accepts `0`, `1`, `2`, `3` or `s` (default `2`), and `TARGET_DEBUG` accepts `yes` or `no` (default `no`). Set them in the local configuration or as Make arguments, for example `make image TARGET_OPTIMIZATION=2 TARGET_DEBUG=yes`. Rebuild affected packages after changing these settings; SDK, kernel and host-tool builds retain their own configuration.
 
+The default ordinary user is `lfs` (UID/GID 1000), with `/home/lfs` and `/bin/bash`. Both root and lfs passwords are locked by default. Set `ROOT_PASSWORD_HASH_FILE` or `USER_PASSWORD_HASH_FILE` to a private file containing one SHA-512 crypt hash to enable password login for that account. Home contents and password changes made in the initramfs do not survive reboot.
+
 ## Build and run
 
 Run `make help` to list project commands and available package targets. Make discovers packages from the [recipes directory](recipes/). Use `make <package>` with a name from that list.
