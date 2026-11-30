@@ -16,3 +16,5 @@ shadow	archive	https://github.com/shadow-maint/shadow/releases/download/4.20.2/s
 systemd	archive	https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz	e3f04ccc83a28ec5e80c5432bb8329f5
 util-linux	archive	https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.2.tar.xz	1d70131b70abda3dec3b37e282a20c96
 dbus	archive	https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz	97832e6f0a260936d28536e5349c22e5
+acl	archive	https://download.savannah.gnu.org/releases/acl/acl-2.4.0.tar.xz	e289f370161698a96f50b2a3fdadf411
+attr	archive	https://download.savannah.gnu.org/releases/attr/attr-2.6.0.tar.gz	910a09c3ae0a211569d180586371cf7e

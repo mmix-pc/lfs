@@ -1,0 +1,12 @@
+--- a/libacl/libobj.h
++++ b/libacl/libobj.h
+@@ -52,7 +52,8 @@
+ /* [Note: p_magic is a long rather than int so that this structure */
+ /* does not become padded by the compiler on 64-bit architectures] */
+ 
+-typedef struct {
++/* Keep the prefix size aligned with the pointer fields in ACL objects. */
++typedef struct __attribute__((aligned(__alignof__(void *)))) {
+ 	unsigned long		p_magic:16;
+ 	unsigned long		p_flags:16;
+ } obj_prefix;
