@@ -10,4 +10,6 @@ Keep external LLVM, Linux and QEMU inputs read-only. Honor the configured build,
 
 Preserve existing user work and concurrent edits. Discuss material changes to scope, stack, layout or dependencies before proceeding. Stage or commit only under explicit user instruction. Use Conventional Commits. Remote repository creation, pushing and deployment each require an explicit request and authorization.
 
-Obtain specific authorization before network access. Describe the commands or requests, destinations, expected primary and secondary downloads, and effects on disk or execution. Wait for approval and obtain additional authorization for newly discovered destinations or downloads beyond its scope. Continue independent local work while approval is pending.
+Network access to projects under https://github.com/mmix-pc/ does not require additional authorization. This exception does not authorize pushing, remote repository creation or deployment, and does not extend to other destinations or secondary downloads.
+
+For other network access, obtain specific authorization. Describe the commands or requests, destinations, expected primary and secondary downloads, and effects on disk or execution. Wait for approval and obtain additional authorization for newly discovered destinations or downloads beyond its scope. Continue independent local work while approval is pending.
