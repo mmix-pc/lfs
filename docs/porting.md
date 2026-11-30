@@ -12,7 +12,7 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 | QEMU | MMIX system emulator | Built and installed offline from the pinned commit with the internal libfdt. The installed emulator reported version 11.1.50 and answered a QMP status query on the MMIX virt machine. |
 | Linux | MMIX fork supplying both installed UAPI headers and the kernel | The SDK builder exports its own UAPI headers from this same checkout. The kernel recipe starts with the fork’s mmix_virt_defconfig, merges config/linux/*.config in filename order, and runs olddefconfig. It rejects requested settings that do not survive dependency resolution. The kernel uses Clang with the MMIX Linux target and default driver configuration disabled to avoid the SDK's userspace pthread flags. Host build tools use the native compiler with ld.lld available on PATH. |
 | Bash | GNU Bash 5.3 | Cross-built and staged as a static executable. Verified interactive use and external command execution on MMIX Linux under QEMU. |
-| Coreutils | GNU Coreutils 9.11 | Static mkdir, cp and rm. The recipe applies the LFS i18n patch and regenerates the build system. ACL support is disabled. |
+| Coreutils | GNU Coreutils 9.11 | All 102 book programs, translations and manuals are built with ACL, xattr, GMP, Libcap and OpenSSL support. The recipe applies the LFS i18n patch. stdbuf preloading and buffering modes pass with the updated LLVM libc. |
 | Diffutils | GNU Diffutils 3.12 | Static cmp and diff. The recipe selects gnulib case-comparison replacements for the cross-locale probes. |
 | Findutils | GNU Findutils 4.11.0 | Static find. Directory traversal and name matching verified on MMIX. |
 | Grep | GNU Grep 3.12 | Static grep with basic, extended and fixed-string matching. Perl-compatible regex support is disabled. |
@@ -20,7 +20,42 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 
 The [Bash recipe](../recipes/bash.sh) builds host tools in GNU C17 mode and uses the SDK libc's `clearerr` fallback. The [MMIX patches](../patches/bash/) select the SDK's POSIX process and terminal interfaces.
 
-Coreutils regeneration requires the host Autoconf and Automake tools. The shell utilities use LLVM libc with translations disabled. They select gnulib’s zero-size malloc replacement because the SDK can return a null pointer for an empty regex node set. A guest run of gnulib's input-stream probe verified the SDK's `fflush` behavior. Coreutils and Findutils synchronize seekable standard input using public stdio calls. Their selected programs and Sed omit unused gnulib objects that require private libc internals. Coreutils implements the missing `utime` interface through `utimensat`.
+Coreutils regeneration requires host Autoconf, Automake and Texinfo (`makeinfo`,
+or the `MAKEINFO` override). Its shared build uses explicit target GMP and Gettext
+prefixes and disables build-directory RPATHs. LLVM libc supplies `__fseterr`;
+Gnulib's zero-size malloc replacement handles its allocator behavior. Coreutils
+and Findutils synchronize seekable input through public stdio calls. Coreutils
+omits only the now-unused freadahead object, implements utime through utimensat,
+uses portable MMIX multiplication and selects the public getlocalename_l API.
+Other shell utilities retain their existing reduced profiles.
+
+Coreutils guest checks passed file operations, non-root ownership restrictions,
+ACL/xattr preservation on tmpfs, checksum vectors, large-integer arithmetic and
+stream error handling. The kernel enables TMPFS_XATTR and TMPFS_POSIX_ACL for
+these features. The production layout includes the commands, manuals, catalogs,
+libstdbuf and their runtime libraries. LLVM 6a6edfb330c0 provides the preload and
+zero-size buffer behavior required by stdbuf. Pipe-based checks passed unbuffered,
+line-buffered and explicitly sized full-buffered stdout/stderr, plus stdin
+read-ahead checks.
+
+### Coreutils build dependencies
+
+Attr 2.6.0, Acl 2.4.0, GMP 6.3.0, Libcap 2.78, OpenSSL 4.0.1 and
+Gettext 1.0 have separate recipes and private installation stages. The Coreutils recipe declares and uses these target stages.
+
+| Package | MMIX adaptation |
+| --- | --- |
+| Attr and Acl | NLS is disabled. Acl aligns its internal object prefix to pointer alignment for correct handle conversion under the MMIX bit-field ABI. |
+| GMP | Portable arithmetic replaces GCC MMIX assembly; the public header recognizes LLVM libc's stdio declarations. C++ support is enabled. |
+| Libcap | The host generates capability tables. The shared library omits its optional executable entry. Libpsx, PAM and Go support are disabled; libpsx still needs an MMIX signal-ABI port. |
+| OpenSSL | The generic 64-bit target uses no assembly. RSA blinding identifies Linux threads with gettid instead of converting opaque pthread_t. Shared linking overrides -Bsymbolic, which the MMIX linker does not support. Thread support remains enabled. |
+| Gettext | Bundled Gnulib uses LLVM libc's getlocalename_l, delegates seeking to public stdio and implements utime through utimensat. Java and Emacs integration are disabled. The SDK supplies __fseterr; the build selects Gnulib’s zero-size malloc replacement. |
+
+Private MMIX guest checks passed stream error-state handling, GMP multiplication,
+ACL parsing and validation, capability queries, Attr policy selection, SHA-256
+and concurrent RSA signing and verification. Gettext passed C-locale API checks
+and a msgfmt/msgunfmt catalog round-trip. The Coreutils guest checks additionally verify filesystem ACL and
+extended-attribute preservation on tmpfs; other filesystems remain unverified.
 
 ### systemd platform requirements
 

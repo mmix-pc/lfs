@@ -201,3 +201,458 @@ dir   usr/lib/systemd/system/systemd-journald.service.d 0755
 file  usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf
 dir   usr/lib/systemd/system/systemd-udevd.service.d 0755
 file  usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf
+file  usr/bin/[ 0755 lfs/coreutils/stage/usr/bin/[
+file  usr/bin/b2sum 0755 lfs/coreutils/stage/usr/bin/b2sum
+file  usr/bin/base32 0755 lfs/coreutils/stage/usr/bin/base32
+file  usr/bin/base64 0755 lfs/coreutils/stage/usr/bin/base64
+file  usr/bin/basename 0755 lfs/coreutils/stage/usr/bin/basename
+file  usr/bin/basenc 0755 lfs/coreutils/stage/usr/bin/basenc
+file  usr/bin/cat 0755 lfs/coreutils/stage/usr/bin/cat
+file  usr/bin/chgrp 0755 lfs/coreutils/stage/usr/bin/chgrp
+file  usr/bin/chmod 0755 lfs/coreutils/stage/usr/bin/chmod
+file  usr/bin/chown 0755 lfs/coreutils/stage/usr/bin/chown
+file  usr/bin/chroot 0755 lfs/coreutils/stage/usr/bin/chroot
+file  usr/bin/cksum 0755 lfs/coreutils/stage/usr/bin/cksum
+file  usr/bin/comm 0755 lfs/coreutils/stage/usr/bin/comm
+file  usr/bin/csplit 0755 lfs/coreutils/stage/usr/bin/csplit
+file  usr/bin/cut 0755 lfs/coreutils/stage/usr/bin/cut
+file  usr/bin/date 0755 lfs/coreutils/stage/usr/bin/date
+file  usr/bin/dd 0755 lfs/coreutils/stage/usr/bin/dd
+file  usr/bin/df 0755 lfs/coreutils/stage/usr/bin/df
+file  usr/bin/dir 0755 lfs/coreutils/stage/usr/bin/dir
+file  usr/bin/dircolors 0755 lfs/coreutils/stage/usr/bin/dircolors
+file  usr/bin/dirname 0755 lfs/coreutils/stage/usr/bin/dirname
+file  usr/bin/du 0755 lfs/coreutils/stage/usr/bin/du
+file  usr/bin/echo 0755 lfs/coreutils/stage/usr/bin/echo
+file  usr/bin/env 0755 lfs/coreutils/stage/usr/bin/env
+file  usr/bin/expand 0755 lfs/coreutils/stage/usr/bin/expand
+file  usr/bin/expr 0755 lfs/coreutils/stage/usr/bin/expr
+file  usr/bin/factor 0755 lfs/coreutils/stage/usr/bin/factor
+file  usr/bin/false 0755 lfs/coreutils/stage/usr/bin/false
+file  usr/bin/fmt 0755 lfs/coreutils/stage/usr/bin/fmt
+file  usr/bin/fold 0755 lfs/coreutils/stage/usr/bin/fold
+file  usr/bin/groups 0755 lfs/coreutils/stage/usr/bin/groups
+file  usr/bin/head 0755 lfs/coreutils/stage/usr/bin/head
+file  usr/bin/hostid 0755 lfs/coreutils/stage/usr/bin/hostid
+file  usr/bin/id 0755 lfs/coreutils/stage/usr/bin/id
+file  usr/bin/install 0755 lfs/coreutils/stage/usr/bin/install
+file  usr/bin/join 0755 lfs/coreutils/stage/usr/bin/join
+file  usr/bin/link 0755 lfs/coreutils/stage/usr/bin/link
+file  usr/bin/ln 0755 lfs/coreutils/stage/usr/bin/ln
+file  usr/bin/logname 0755 lfs/coreutils/stage/usr/bin/logname
+file  usr/bin/ls 0755 lfs/coreutils/stage/usr/bin/ls
+file  usr/bin/md5sum 0755 lfs/coreutils/stage/usr/bin/md5sum
+file  usr/bin/mkfifo 0755 lfs/coreutils/stage/usr/bin/mkfifo
+file  usr/bin/mknod 0755 lfs/coreutils/stage/usr/bin/mknod
+file  usr/bin/mktemp 0755 lfs/coreutils/stage/usr/bin/mktemp
+file  usr/bin/mv 0755 lfs/coreutils/stage/usr/bin/mv
+file  usr/bin/nice 0755 lfs/coreutils/stage/usr/bin/nice
+file  usr/bin/nl 0755 lfs/coreutils/stage/usr/bin/nl
+file  usr/bin/nohup 0755 lfs/coreutils/stage/usr/bin/nohup
+file  usr/bin/nproc 0755 lfs/coreutils/stage/usr/bin/nproc
+file  usr/bin/numfmt 0755 lfs/coreutils/stage/usr/bin/numfmt
+file  usr/bin/od 0755 lfs/coreutils/stage/usr/bin/od
+file  usr/bin/paste 0755 lfs/coreutils/stage/usr/bin/paste
+file  usr/bin/pathchk 0755 lfs/coreutils/stage/usr/bin/pathchk
+file  usr/bin/pinky 0755 lfs/coreutils/stage/usr/bin/pinky
+file  usr/bin/pr 0755 lfs/coreutils/stage/usr/bin/pr
+file  usr/bin/printenv 0755 lfs/coreutils/stage/usr/bin/printenv
+file  usr/bin/printf 0755 lfs/coreutils/stage/usr/bin/printf
+file  usr/bin/ptx 0755 lfs/coreutils/stage/usr/bin/ptx
+file  usr/bin/pwd 0755 lfs/coreutils/stage/usr/bin/pwd
+file  usr/bin/readlink 0755 lfs/coreutils/stage/usr/bin/readlink
+file  usr/bin/realpath 0755 lfs/coreutils/stage/usr/bin/realpath
+file  usr/bin/rmdir 0755 lfs/coreutils/stage/usr/bin/rmdir
+file  usr/bin/seq 0755 lfs/coreutils/stage/usr/bin/seq
+file  usr/bin/sha1sum 0755 lfs/coreutils/stage/usr/bin/sha1sum
+file  usr/bin/sha224sum 0755 lfs/coreutils/stage/usr/bin/sha224sum
+file  usr/bin/sha256sum 0755 lfs/coreutils/stage/usr/bin/sha256sum
+file  usr/bin/sha384sum 0755 lfs/coreutils/stage/usr/bin/sha384sum
+file  usr/bin/sha512sum 0755 lfs/coreutils/stage/usr/bin/sha512sum
+file  usr/bin/shred 0755 lfs/coreutils/stage/usr/bin/shred
+file  usr/bin/shuf 0755 lfs/coreutils/stage/usr/bin/shuf
+file  usr/bin/sleep 0755 lfs/coreutils/stage/usr/bin/sleep
+file  usr/bin/sort 0755 lfs/coreutils/stage/usr/bin/sort
+file  usr/bin/split 0755 lfs/coreutils/stage/usr/bin/split
+file  usr/bin/stat 0755 lfs/coreutils/stage/usr/bin/stat
+file  usr/bin/stdbuf 0755 lfs/coreutils/stage/usr/bin/stdbuf
+file  usr/bin/stty 0755 lfs/coreutils/stage/usr/bin/stty
+file  usr/bin/sum 0755 lfs/coreutils/stage/usr/bin/sum
+file  usr/bin/sync 0755 lfs/coreutils/stage/usr/bin/sync
+file  usr/bin/tac 0755 lfs/coreutils/stage/usr/bin/tac
+file  usr/bin/tail 0755 lfs/coreutils/stage/usr/bin/tail
+file  usr/bin/tee 0755 lfs/coreutils/stage/usr/bin/tee
+file  usr/bin/test 0755 lfs/coreutils/stage/usr/bin/test
+file  usr/bin/timeout 0755 lfs/coreutils/stage/usr/bin/timeout
+file  usr/bin/touch 0755 lfs/coreutils/stage/usr/bin/touch
+file  usr/bin/tr 0755 lfs/coreutils/stage/usr/bin/tr
+file  usr/bin/true 0755 lfs/coreutils/stage/usr/bin/true
+file  usr/bin/truncate 0755 lfs/coreutils/stage/usr/bin/truncate
+file  usr/bin/tsort 0755 lfs/coreutils/stage/usr/bin/tsort
+file  usr/bin/tty 0755 lfs/coreutils/stage/usr/bin/tty
+file  usr/bin/uname 0755 lfs/coreutils/stage/usr/bin/uname
+file  usr/bin/unexpand 0755 lfs/coreutils/stage/usr/bin/unexpand
+file  usr/bin/uniq 0755 lfs/coreutils/stage/usr/bin/uniq
+file  usr/bin/unlink 0755 lfs/coreutils/stage/usr/bin/unlink
+file  usr/bin/users 0755 lfs/coreutils/stage/usr/bin/users
+file  usr/bin/vdir 0755 lfs/coreutils/stage/usr/bin/vdir
+file  usr/bin/wc 0755 lfs/coreutils/stage/usr/bin/wc
+file  usr/bin/who 0755 lfs/coreutils/stage/usr/bin/who
+file  usr/bin/whoami 0755 lfs/coreutils/stage/usr/bin/whoami
+file  usr/bin/yes 0755 lfs/coreutils/stage/usr/bin/yes
+dir   usr/libexec 0755
+dir   usr/libexec/coreutils 0755
+file  usr/libexec/coreutils/libstdbuf.so 0755 lfs/coreutils/stage/usr/libexec/coreutils/libstdbuf.so
+dir   usr/share/info 0755
+file  usr/share/info/coreutils.info 0644 lfs/coreutils/stage/usr/share/info/coreutils.info
+dir   usr/share/locale 0755
+dir   usr/share/locale/af 0755
+dir   usr/share/locale/af/LC_MESSAGES 0755
+file  usr/share/locale/af/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/af/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/af/LC_TIME 0755
+link  usr/share/locale/af/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ar 0755
+dir   usr/share/locale/ar/LC_MESSAGES 0755
+file  usr/share/locale/ar/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ar/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ar/LC_TIME 0755
+link  usr/share/locale/ar/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/be 0755
+dir   usr/share/locale/be/LC_MESSAGES 0755
+file  usr/share/locale/be/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/be/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/be/LC_TIME 0755
+link  usr/share/locale/be/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/bg 0755
+dir   usr/share/locale/bg/LC_MESSAGES 0755
+file  usr/share/locale/bg/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/bg/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/bg/LC_TIME 0755
+link  usr/share/locale/bg/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ca 0755
+dir   usr/share/locale/ca/LC_MESSAGES 0755
+file  usr/share/locale/ca/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ca/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ca/LC_TIME 0755
+link  usr/share/locale/ca/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/cs 0755
+dir   usr/share/locale/cs/LC_MESSAGES 0755
+file  usr/share/locale/cs/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/cs/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/cs/LC_TIME 0755
+link  usr/share/locale/cs/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/da 0755
+dir   usr/share/locale/da/LC_MESSAGES 0755
+file  usr/share/locale/da/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/da/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/da/LC_TIME 0755
+link  usr/share/locale/da/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/de 0755
+dir   usr/share/locale/de/LC_MESSAGES 0755
+file  usr/share/locale/de/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/de/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/de/LC_TIME 0755
+link  usr/share/locale/de/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/el 0755
+dir   usr/share/locale/el/LC_MESSAGES 0755
+file  usr/share/locale/el/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/el/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/el/LC_TIME 0755
+link  usr/share/locale/el/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/eo 0755
+dir   usr/share/locale/eo/LC_MESSAGES 0755
+file  usr/share/locale/eo/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/eo/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/eo/LC_TIME 0755
+link  usr/share/locale/eo/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/es 0755
+dir   usr/share/locale/es/LC_MESSAGES 0755
+file  usr/share/locale/es/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/es/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/es/LC_TIME 0755
+link  usr/share/locale/es/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/et 0755
+dir   usr/share/locale/et/LC_MESSAGES 0755
+file  usr/share/locale/et/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/et/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/et/LC_TIME 0755
+link  usr/share/locale/et/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/eu 0755
+dir   usr/share/locale/eu/LC_MESSAGES 0755
+file  usr/share/locale/eu/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/eu/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/eu/LC_TIME 0755
+link  usr/share/locale/eu/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/fi 0755
+dir   usr/share/locale/fi/LC_MESSAGES 0755
+file  usr/share/locale/fi/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/fi/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/fi/LC_TIME 0755
+link  usr/share/locale/fi/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/fr 0755
+dir   usr/share/locale/fr/LC_MESSAGES 0755
+file  usr/share/locale/fr/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/fr/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/fr/LC_TIME 0755
+link  usr/share/locale/fr/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ga 0755
+dir   usr/share/locale/ga/LC_MESSAGES 0755
+file  usr/share/locale/ga/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ga/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ga/LC_TIME 0755
+link  usr/share/locale/ga/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/gl 0755
+dir   usr/share/locale/gl/LC_MESSAGES 0755
+file  usr/share/locale/gl/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/gl/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/gl/LC_TIME 0755
+link  usr/share/locale/gl/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/hr 0755
+dir   usr/share/locale/hr/LC_MESSAGES 0755
+file  usr/share/locale/hr/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/hr/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/hr/LC_TIME 0755
+link  usr/share/locale/hr/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/hu 0755
+dir   usr/share/locale/hu/LC_MESSAGES 0755
+file  usr/share/locale/hu/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/hu/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/hu/LC_TIME 0755
+link  usr/share/locale/hu/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ia 0755
+dir   usr/share/locale/ia/LC_MESSAGES 0755
+file  usr/share/locale/ia/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ia/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ia/LC_TIME 0755
+link  usr/share/locale/ia/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/id 0755
+dir   usr/share/locale/id/LC_MESSAGES 0755
+file  usr/share/locale/id/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/id/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/id/LC_TIME 0755
+link  usr/share/locale/id/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/it 0755
+dir   usr/share/locale/it/LC_MESSAGES 0755
+file  usr/share/locale/it/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/it/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/it/LC_TIME 0755
+link  usr/share/locale/it/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ja 0755
+dir   usr/share/locale/ja/LC_MESSAGES 0755
+file  usr/share/locale/ja/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ja/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ja/LC_TIME 0755
+link  usr/share/locale/ja/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ka 0755
+dir   usr/share/locale/ka/LC_MESSAGES 0755
+file  usr/share/locale/ka/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ka/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ka/LC_TIME 0755
+link  usr/share/locale/ka/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/kk 0755
+dir   usr/share/locale/kk/LC_MESSAGES 0755
+file  usr/share/locale/kk/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/kk/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/kk/LC_TIME 0755
+link  usr/share/locale/kk/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ko 0755
+dir   usr/share/locale/ko/LC_MESSAGES 0755
+file  usr/share/locale/ko/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ko/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ko/LC_TIME 0755
+link  usr/share/locale/ko/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/lg 0755
+dir   usr/share/locale/lg/LC_MESSAGES 0755
+file  usr/share/locale/lg/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/lg/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/lg/LC_TIME 0755
+link  usr/share/locale/lg/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/lt 0755
+dir   usr/share/locale/lt/LC_MESSAGES 0755
+file  usr/share/locale/lt/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/lt/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/lt/LC_TIME 0755
+link  usr/share/locale/lt/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ms 0755
+dir   usr/share/locale/ms/LC_MESSAGES 0755
+file  usr/share/locale/ms/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ms/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ms/LC_TIME 0755
+link  usr/share/locale/ms/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/nb 0755
+dir   usr/share/locale/nb/LC_MESSAGES 0755
+file  usr/share/locale/nb/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/nb/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/nb/LC_TIME 0755
+link  usr/share/locale/nb/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/nl 0755
+dir   usr/share/locale/nl/LC_MESSAGES 0755
+file  usr/share/locale/nl/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/nl/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/nl/LC_TIME 0755
+link  usr/share/locale/nl/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pl 0755
+dir   usr/share/locale/pl/LC_MESSAGES 0755
+file  usr/share/locale/pl/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/pl/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pl/LC_TIME 0755
+link  usr/share/locale/pl/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pt 0755
+dir   usr/share/locale/pt/LC_MESSAGES 0755
+file  usr/share/locale/pt/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/pt/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pt/LC_TIME 0755
+link  usr/share/locale/pt/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pt_BR 0755
+dir   usr/share/locale/pt_BR/LC_MESSAGES 0755
+file  usr/share/locale/pt_BR/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/pt_BR/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/pt_BR/LC_TIME 0755
+link  usr/share/locale/pt_BR/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ro 0755
+dir   usr/share/locale/ro/LC_MESSAGES 0755
+file  usr/share/locale/ro/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ro/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ro/LC_TIME 0755
+link  usr/share/locale/ro/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ru 0755
+dir   usr/share/locale/ru/LC_MESSAGES 0755
+file  usr/share/locale/ru/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ru/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ru/LC_TIME 0755
+link  usr/share/locale/ru/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sk 0755
+dir   usr/share/locale/sk/LC_MESSAGES 0755
+file  usr/share/locale/sk/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/sk/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sk/LC_TIME 0755
+link  usr/share/locale/sk/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sl 0755
+dir   usr/share/locale/sl/LC_MESSAGES 0755
+file  usr/share/locale/sl/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/sl/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sl/LC_TIME 0755
+link  usr/share/locale/sl/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sr 0755
+dir   usr/share/locale/sr/LC_MESSAGES 0755
+file  usr/share/locale/sr/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/sr/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sr/LC_TIME 0755
+link  usr/share/locale/sr/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sv 0755
+dir   usr/share/locale/sv/LC_MESSAGES 0755
+file  usr/share/locale/sv/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/sv/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/sv/LC_TIME 0755
+link  usr/share/locale/sv/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ta 0755
+dir   usr/share/locale/ta/LC_MESSAGES 0755
+file  usr/share/locale/ta/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/ta/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/ta/LC_TIME 0755
+link  usr/share/locale/ta/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/tr 0755
+dir   usr/share/locale/tr/LC_MESSAGES 0755
+file  usr/share/locale/tr/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/tr/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/tr/LC_TIME 0755
+link  usr/share/locale/tr/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/uk 0755
+dir   usr/share/locale/uk/LC_MESSAGES 0755
+file  usr/share/locale/uk/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/uk/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/uk/LC_TIME 0755
+link  usr/share/locale/uk/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/vi 0755
+dir   usr/share/locale/vi/LC_MESSAGES 0755
+file  usr/share/locale/vi/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/vi/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/vi/LC_TIME 0755
+link  usr/share/locale/vi/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/zh_CN 0755
+dir   usr/share/locale/zh_CN/LC_MESSAGES 0755
+file  usr/share/locale/zh_CN/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/zh_CN/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/zh_CN/LC_TIME 0755
+link  usr/share/locale/zh_CN/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/zh_TW 0755
+dir   usr/share/locale/zh_TW/LC_MESSAGES 0755
+file  usr/share/locale/zh_TW/LC_MESSAGES/coreutils.mo 0644 lfs/coreutils/stage/usr/share/locale/zh_TW/LC_MESSAGES/coreutils.mo
+dir   usr/share/locale/zh_TW/LC_TIME 0755
+link  usr/share/locale/zh_TW/LC_TIME/coreutils.mo 0777 ../LC_MESSAGES/coreutils.mo
+dir   usr/share/man 0755
+dir   usr/share/man/man1 0755
+file  usr/share/man/man1/b2sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/b2sum.1
+file  usr/share/man/man1/base32.1 0644 lfs/coreutils/stage/usr/share/man/man1/base32.1
+file  usr/share/man/man1/base64.1 0644 lfs/coreutils/stage/usr/share/man/man1/base64.1
+file  usr/share/man/man1/basename.1 0644 lfs/coreutils/stage/usr/share/man/man1/basename.1
+file  usr/share/man/man1/basenc.1 0644 lfs/coreutils/stage/usr/share/man/man1/basenc.1
+file  usr/share/man/man1/cat.1 0644 lfs/coreutils/stage/usr/share/man/man1/cat.1
+file  usr/share/man/man1/chgrp.1 0644 lfs/coreutils/stage/usr/share/man/man1/chgrp.1
+file  usr/share/man/man1/chmod.1 0644 lfs/coreutils/stage/usr/share/man/man1/chmod.1
+file  usr/share/man/man1/chown.1 0644 lfs/coreutils/stage/usr/share/man/man1/chown.1
+file  usr/share/man/man1/chroot.1 0644 lfs/coreutils/stage/usr/share/man/man1/chroot.1
+file  usr/share/man/man1/cksum.1 0644 lfs/coreutils/stage/usr/share/man/man1/cksum.1
+file  usr/share/man/man1/comm.1 0644 lfs/coreutils/stage/usr/share/man/man1/comm.1
+file  usr/share/man/man1/cp.1 0644 lfs/coreutils/stage/usr/share/man/man1/cp.1
+file  usr/share/man/man1/csplit.1 0644 lfs/coreutils/stage/usr/share/man/man1/csplit.1
+file  usr/share/man/man1/cut.1 0644 lfs/coreutils/stage/usr/share/man/man1/cut.1
+file  usr/share/man/man1/date.1 0644 lfs/coreutils/stage/usr/share/man/man1/date.1
+file  usr/share/man/man1/dd.1 0644 lfs/coreutils/stage/usr/share/man/man1/dd.1
+file  usr/share/man/man1/df.1 0644 lfs/coreutils/stage/usr/share/man/man1/df.1
+file  usr/share/man/man1/dir.1 0644 lfs/coreutils/stage/usr/share/man/man1/dir.1
+file  usr/share/man/man1/dircolors.1 0644 lfs/coreutils/stage/usr/share/man/man1/dircolors.1
+file  usr/share/man/man1/dirname.1 0644 lfs/coreutils/stage/usr/share/man/man1/dirname.1
+file  usr/share/man/man1/du.1 0644 lfs/coreutils/stage/usr/share/man/man1/du.1
+file  usr/share/man/man1/echo.1 0644 lfs/coreutils/stage/usr/share/man/man1/echo.1
+file  usr/share/man/man1/env.1 0644 lfs/coreutils/stage/usr/share/man/man1/env.1
+file  usr/share/man/man1/expand.1 0644 lfs/coreutils/stage/usr/share/man/man1/expand.1
+file  usr/share/man/man1/expr.1 0644 lfs/coreutils/stage/usr/share/man/man1/expr.1
+file  usr/share/man/man1/factor.1 0644 lfs/coreutils/stage/usr/share/man/man1/factor.1
+file  usr/share/man/man1/false.1 0644 lfs/coreutils/stage/usr/share/man/man1/false.1
+file  usr/share/man/man1/fmt.1 0644 lfs/coreutils/stage/usr/share/man/man1/fmt.1
+file  usr/share/man/man1/fold.1 0644 lfs/coreutils/stage/usr/share/man/man1/fold.1
+file  usr/share/man/man1/groups.1 0644 lfs/coreutils/stage/usr/share/man/man1/groups.1
+file  usr/share/man/man1/head.1 0644 lfs/coreutils/stage/usr/share/man/man1/head.1
+file  usr/share/man/man1/hostid.1 0644 lfs/coreutils/stage/usr/share/man/man1/hostid.1
+file  usr/share/man/man1/id.1 0644 lfs/coreutils/stage/usr/share/man/man1/id.1
+file  usr/share/man/man1/install.1 0644 lfs/coreutils/stage/usr/share/man/man1/install.1
+file  usr/share/man/man1/join.1 0644 lfs/coreutils/stage/usr/share/man/man1/join.1
+file  usr/share/man/man1/link.1 0644 lfs/coreutils/stage/usr/share/man/man1/link.1
+file  usr/share/man/man1/ln.1 0644 lfs/coreutils/stage/usr/share/man/man1/ln.1
+file  usr/share/man/man1/logname.1 0644 lfs/coreutils/stage/usr/share/man/man1/logname.1
+file  usr/share/man/man1/ls.1 0644 lfs/coreutils/stage/usr/share/man/man1/ls.1
+file  usr/share/man/man1/md5sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/md5sum.1
+file  usr/share/man/man1/mkdir.1 0644 lfs/coreutils/stage/usr/share/man/man1/mkdir.1
+file  usr/share/man/man1/mkfifo.1 0644 lfs/coreutils/stage/usr/share/man/man1/mkfifo.1
+file  usr/share/man/man1/mknod.1 0644 lfs/coreutils/stage/usr/share/man/man1/mknod.1
+file  usr/share/man/man1/mktemp.1 0644 lfs/coreutils/stage/usr/share/man/man1/mktemp.1
+file  usr/share/man/man1/mv.1 0644 lfs/coreutils/stage/usr/share/man/man1/mv.1
+file  usr/share/man/man1/nice.1 0644 lfs/coreutils/stage/usr/share/man/man1/nice.1
+file  usr/share/man/man1/nl.1 0644 lfs/coreutils/stage/usr/share/man/man1/nl.1
+file  usr/share/man/man1/nohup.1 0644 lfs/coreutils/stage/usr/share/man/man1/nohup.1
+file  usr/share/man/man1/nproc.1 0644 lfs/coreutils/stage/usr/share/man/man1/nproc.1
+file  usr/share/man/man1/numfmt.1 0644 lfs/coreutils/stage/usr/share/man/man1/numfmt.1
+file  usr/share/man/man1/od.1 0644 lfs/coreutils/stage/usr/share/man/man1/od.1
+file  usr/share/man/man1/paste.1 0644 lfs/coreutils/stage/usr/share/man/man1/paste.1
+file  usr/share/man/man1/pathchk.1 0644 lfs/coreutils/stage/usr/share/man/man1/pathchk.1
+file  usr/share/man/man1/pinky.1 0644 lfs/coreutils/stage/usr/share/man/man1/pinky.1
+file  usr/share/man/man1/pr.1 0644 lfs/coreutils/stage/usr/share/man/man1/pr.1
+file  usr/share/man/man1/printenv.1 0644 lfs/coreutils/stage/usr/share/man/man1/printenv.1
+file  usr/share/man/man1/printf.1 0644 lfs/coreutils/stage/usr/share/man/man1/printf.1
+file  usr/share/man/man1/ptx.1 0644 lfs/coreutils/stage/usr/share/man/man1/ptx.1
+file  usr/share/man/man1/pwd.1 0644 lfs/coreutils/stage/usr/share/man/man1/pwd.1
+file  usr/share/man/man1/readlink.1 0644 lfs/coreutils/stage/usr/share/man/man1/readlink.1
+file  usr/share/man/man1/realpath.1 0644 lfs/coreutils/stage/usr/share/man/man1/realpath.1
+file  usr/share/man/man1/rm.1 0644 lfs/coreutils/stage/usr/share/man/man1/rm.1
+file  usr/share/man/man1/rmdir.1 0644 lfs/coreutils/stage/usr/share/man/man1/rmdir.1
+file  usr/share/man/man1/seq.1 0644 lfs/coreutils/stage/usr/share/man/man1/seq.1
+file  usr/share/man/man1/sha1sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sha1sum.1
+file  usr/share/man/man1/sha224sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sha224sum.1
+file  usr/share/man/man1/sha256sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sha256sum.1
+file  usr/share/man/man1/sha384sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sha384sum.1
+file  usr/share/man/man1/sha512sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sha512sum.1
+file  usr/share/man/man1/shred.1 0644 lfs/coreutils/stage/usr/share/man/man1/shred.1
+file  usr/share/man/man1/shuf.1 0644 lfs/coreutils/stage/usr/share/man/man1/shuf.1
+file  usr/share/man/man1/sleep.1 0644 lfs/coreutils/stage/usr/share/man/man1/sleep.1
+file  usr/share/man/man1/sort.1 0644 lfs/coreutils/stage/usr/share/man/man1/sort.1
+file  usr/share/man/man1/split.1 0644 lfs/coreutils/stage/usr/share/man/man1/split.1
+file  usr/share/man/man1/stat.1 0644 lfs/coreutils/stage/usr/share/man/man1/stat.1
+file  usr/share/man/man1/stdbuf.1 0644 lfs/coreutils/stage/usr/share/man/man1/stdbuf.1
+file  usr/share/man/man1/stty.1 0644 lfs/coreutils/stage/usr/share/man/man1/stty.1
+file  usr/share/man/man1/sum.1 0644 lfs/coreutils/stage/usr/share/man/man1/sum.1
+file  usr/share/man/man1/sync.1 0644 lfs/coreutils/stage/usr/share/man/man1/sync.1
+file  usr/share/man/man1/tac.1 0644 lfs/coreutils/stage/usr/share/man/man1/tac.1
+file  usr/share/man/man1/tail.1 0644 lfs/coreutils/stage/usr/share/man/man1/tail.1
+file  usr/share/man/man1/tee.1 0644 lfs/coreutils/stage/usr/share/man/man1/tee.1
+file  usr/share/man/man1/test.1 0644 lfs/coreutils/stage/usr/share/man/man1/test.1
+file  usr/share/man/man1/timeout.1 0644 lfs/coreutils/stage/usr/share/man/man1/timeout.1
+file  usr/share/man/man1/touch.1 0644 lfs/coreutils/stage/usr/share/man/man1/touch.1
+file  usr/share/man/man1/tr.1 0644 lfs/coreutils/stage/usr/share/man/man1/tr.1
+file  usr/share/man/man1/true.1 0644 lfs/coreutils/stage/usr/share/man/man1/true.1
+file  usr/share/man/man1/truncate.1 0644 lfs/coreutils/stage/usr/share/man/man1/truncate.1
+file  usr/share/man/man1/tsort.1 0644 lfs/coreutils/stage/usr/share/man/man1/tsort.1
+file  usr/share/man/man1/tty.1 0644 lfs/coreutils/stage/usr/share/man/man1/tty.1
+file  usr/share/man/man1/uname.1 0644 lfs/coreutils/stage/usr/share/man/man1/uname.1
+file  usr/share/man/man1/unexpand.1 0644 lfs/coreutils/stage/usr/share/man/man1/unexpand.1
+file  usr/share/man/man1/uniq.1 0644 lfs/coreutils/stage/usr/share/man/man1/uniq.1
+file  usr/share/man/man1/unlink.1 0644 lfs/coreutils/stage/usr/share/man/man1/unlink.1
+file  usr/share/man/man1/users.1 0644 lfs/coreutils/stage/usr/share/man/man1/users.1
+file  usr/share/man/man1/vdir.1 0644 lfs/coreutils/stage/usr/share/man/man1/vdir.1
+file  usr/share/man/man1/wc.1 0644 lfs/coreutils/stage/usr/share/man/man1/wc.1
+file  usr/share/man/man1/who.1 0644 lfs/coreutils/stage/usr/share/man/man1/who.1
+file  usr/share/man/man1/whoami.1 0644 lfs/coreutils/stage/usr/share/man/man1/whoami.1
+file  usr/share/man/man1/yes.1 0644 lfs/coreutils/stage/usr/share/man/man1/yes.1
+link  usr/lib/libattr.so 0777 libattr.so.1.1.2600
+link  usr/lib/libattr.so.1 0777 libattr.so.1.1.2600
+file  usr/lib/libattr.so.1.1.2600 0755 lfs/attr/stage/usr/lib/libattr.so.1.1.2600
+link  usr/lib/libacl.so 0777 libacl.so.1.2.2400
+link  usr/lib/libacl.so.1 0777 libacl.so.1.2.2400
+file  usr/lib/libacl.so.1.2.2400 0755 lfs/acl/stage/usr/lib/libacl.so.1.2.2400
+link  usr/lib/libgmp.so 0777 libgmp.so.10.5.0
+link  usr/lib/libgmp.so.10 0777 libgmp.so.10.5.0
+file  usr/lib/libgmp.so.10.5.0 0755 lfs/gmp/stage/usr/lib/libgmp.so.10.5.0
+link  usr/lib/libcap.so 0777 libcap.so.2
+link  usr/lib/libcap.so.2 0777 libcap.so.2.78
+file  usr/lib/libcap.so.2.78 0755 lfs/libcap/stage/usr/lib/libcap.so.2.78
+link  usr/lib/libcrypto.so 0777 libcrypto.so.4
+file  usr/lib/libcrypto.so.4 0755 lfs/openssl/stage/usr/lib/libcrypto.so.4
+link  usr/lib/libintl.so 0777 libintl.so.8.4.6
+link  usr/lib/libintl.so.8 0777 libintl.so.8.4.6
+file  usr/lib/libintl.so.8.4.6 0755 lfs/gettext/stage/usr/lib/libintl.so.8.4.6

@@ -1,0 +1,34 @@
+--- a/src/longlong.h
++++ b/src/longlong.h
+@@ -1334,7 +1334,7 @@
+ #endif
+ #endif /* __mips */
+ 
+-#if defined (__mmix__) && W_TYPE_SIZE == 64
++#if defined (__mmix__) && !defined (__clang__) && W_TYPE_SIZE == 64
+ #define umul_ppmm(w1, w0, u, v) \
+   __asm__ ("MULU %0,%2,%3" : "=r" (w0), "=z" (w1) : "r" (u), "r" (v))
+ #endif
+--- a/src/shred.c
++++ b/src/shred.c
+@@ -79,6 +79,7 @@
+ #include <stdio.h>
+ #include <setjmp.h>
+ #include <sys/types.h>
++#include <sys/ioctl.h>
+ #if defined __linux__ && HAVE_SYS_MTIO_H
+ # include <sys/mtio.h>
+ #endif
+--- a/lib/getlocalename_l-unsafe.c
++++ b/lib/getlocalename_l-unsafe.c
+@@ -454,6 +454,10 @@
+       struct gl_locale_category_t *plc =
+         &locale->category[_gl_log2_lcmask_to_index (_gl_log2_lc_mask (category))];
+       return (struct string_with_storage) { plc->name, STORAGE_OBJECT };
++#elif defined __LLVM_LIBC__ && HAVE_GETLOCALENAME_L
++# undef getlocalename_l
++      const char *name = getlocalename_l (category, locale);
++      return (struct string_with_storage) { name, STORAGE_OBJECT };
+ #elif __GLIBC__ >= 2 && !defined __UCLIBC__
+       /* Work around an incorrect definition of the _NL_LOCALE_NAME macro in
+          glibc < 2.12.
