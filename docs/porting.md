@@ -13,7 +13,7 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 | Linux | MMIX fork supplying both installed UAPI headers and the kernel | The SDK builder exports its own UAPI headers from this same checkout. The kernel recipe starts with the fork’s mmix_virt_defconfig, merges config/linux/*.config in filename order, and runs olddefconfig. It rejects requested settings that do not survive dependency resolution. The kernel uses Clang with the MMIX Linux target and default driver configuration disabled to avoid the SDK's userspace pthread flags. Host build tools use the native compiler with ld.lld available on PATH. |
 | Bash | GNU Bash 5.3 | Cross-built and staged as a static executable. Verified interactive use and external command execution on MMIX Linux under QEMU. |
 | Coreutils | GNU Coreutils 9.11 | All 102 book programs, translations and manuals are built with ACL, xattr, GMP, Libcap and OpenSSL support. The recipe applies the LFS i18n patch. stdbuf preloading and buffering modes pass with the updated LLVM libc. |
-| Diffutils | GNU Diffutils 3.12 | Static cmp and diff. The recipe selects gnulib case-comparison replacements for the cross-locale probes. |
+| Diffutils | GNU Diffutils 3.12 | Builds cmp, diff, diff3 and sdiff, with Gettext catalogs and upstream manuals. Gnulib replacements handle cross-locale probes and zero-size allocation semantics. |
 | Findutils | GNU Findutils 4.11.0 | Static find. Directory traversal and name matching verified on MMIX. |
 | Grep | GNU Grep 3.12 | Static grep with basic, extended and fixed-string matching. Perl-compatible regex support is disabled. |
 | Sed | GNU Sed 4.10 | Static sed. Stream substitution verified on MMIX. |
@@ -27,7 +27,7 @@ Gnulib's zero-size malloc replacement handles its allocator behavior. Coreutils
 and Findutils synchronize seekable input through public stdio calls. Coreutils
 omits only the now-unused freadahead object, implements utime through utimensat,
 uses portable MMIX multiplication and selects the public getlocalename_l API.
-Other shell utilities retain their existing reduced profiles.
+Diffutils also uses the public getlocalename_l API and target Gettext. MMIX guest checks cover diff3/sdiff merge results and exit statuses. Other shell utilities retain their existing reduced profiles.
 
 Coreutils guest checks passed file operations, non-root ownership restrictions,
 ACL/xattr preservation on tmpfs, checksum vectors, large-integer arithmetic and
