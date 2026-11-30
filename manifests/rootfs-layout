@@ -183,3 +183,21 @@ file  usr/lib/udev/rules.d/60-serial.rules 0644 lfs/systemd/stage/usr/lib/udev/r
 file  usr/lib/udev/rules.d/99-systemd.rules 0644 lfs/systemd/stage/usr/lib/udev/rules.d/99-systemd.rules
 file  usr/share/dbus-1/system.d/org.freedesktop.systemd1.conf 0644 lfs/systemd/stage/usr/share/dbus-1/system.d/org.freedesktop.systemd1.conf
 link  etc/mtab 0777 ../proc/self/mounts
+
+# MMIX boot timeout policy.
+dir   usr/lib/systemd/system.conf.d 0755
+file  usr/lib/systemd/system.conf.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system.conf.d/50-mmix-timeouts.conf
+dir   usr/lib/udev/udev.conf.d 0755
+file  usr/lib/udev/udev.conf.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/udev/udev.conf.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-sysctl.service.d 0755
+file  usr/lib/systemd/system/systemd-sysctl.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-sysctl.service.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-journal-flush.service.d 0755
+file  usr/lib/systemd/system/systemd-journal-flush.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-journal-flush.service.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-machine-id-commit.service.d 0755
+file  usr/lib/systemd/system/systemd-machine-id-commit.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-machine-id-commit.service.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-random-seed.service.d 0755
+file  usr/lib/systemd/system/systemd-random-seed.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-random-seed.service.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-journald.service.d 0755
+file  usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf
+dir   usr/lib/systemd/system/systemd-udevd.service.d 0755
+file  usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf 0644 lfs/boot-files/stage/usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf

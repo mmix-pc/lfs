@@ -38,6 +38,18 @@ fi
 
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/os-release" "$work/stage/usr/lib/os-release"
 install -m 0644 "$project_root/rootfs-overlay/usr/lib/tmpfiles.d/boot.conf" "$work/stage/usr/lib/tmpfiles.d/boot.conf"
+
+for path in usr/lib/systemd/system.conf.d/50-mmix-timeouts.conf \
+    usr/lib/udev/udev.conf.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-sysctl.service.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-journal-flush.service.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-machine-id-commit.service.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-random-seed.service.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf \
+    usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf; do
+    install -D -m 0644 "$project_root/rootfs-overlay/$path" "$work/stage/$path"
+done
+
 # Empty machine-id requests initialization by PID 1 on the guest's first boot.
 : > "$work/stage/etc/machine-id"
 : > "$work/stage/etc/fstab"

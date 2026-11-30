@@ -61,7 +61,7 @@ Boot account and configuration templates live under rootfs-overlay. The boot-fil
 
 The LLVM loader resolves dependency paths before reusing an already loaded file identity. The LLVM libc profile therefore gives libsystemd-core its own private-library RUNPATH. The ELF audit follows this lookup order and checks libraries intended for dlopen as well. Missing loaders or libraries and host ELF payloads are rejected. Systemd's user-name validation also accepts an indeterminate sysconf(_SC_LOGIN_NAME_MAX) result without aborting, while retaining its filename and utmp length limits.
 
-Default service and device timeouts are too short for the current MMIX startup. An extended-timeout diagnostic reaches multi-user.target and serial login. Root password provisioning now initializes the change date, and /bin/passwd is installed for password updates; full production boot acceptance remains to be repeated.
+The boot overlay supplies 30-minute service-start, device and udev-event timeouts, with matching watchdog overrides for journald and udevd. Service stop timeouts retain their upstream values. Root passwords can be provisioned privately, and /bin/passwd is installed for password updates.
 
 ### Sources and image assembly
 
