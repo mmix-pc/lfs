@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../scripts/lfs/shared-package.sh"
 
 prepare_package findutils
-configure_package "$@"
-(cd gl/lib && generated_sources)
-# shellcheck disable=SC2016 # GNU Make expands its object list.
-make -C gl/lib -j "${JOBS:-4}" \
-    'libgnulib_a_OBJECTS=$(filter-out %-freadahead.o %-fseterr.o %-getlocalename_l-unsafe.o,$(am_libgnulib_a_OBJECTS))' libgnulib.a
-make -C lib -j "${JOBS:-4}" libfind.a
-make -C find -j "${JOBS:-4}" DESTDIR="$work/stage" install-binPROGRAMS
+target_environment
+gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
+export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
+export ac_cv_func_malloc_0_nonnull=no
+configure_shared --localstatedir=/var/lib/locate --enable-nls --disable-rpath \
+    --with-libintl-prefix="$gettext/usr" "$@"
 
-publish_package find
+# closein uses public stdio, leaving freadahead without consumers.
+# shellcheck disable=SC2016
+objects='libgnulib_a_OBJECTS=$(filter-out %-freadahead.o,$(am_libgnulib_a_OBJECTS))'
+make -j "${JOBS:-4}" "$objects"
+make "$objects" DESTDIR="$work/stage" install
+publish_package find xargs locate updatedb

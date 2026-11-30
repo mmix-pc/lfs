@@ -14,7 +14,7 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 | Bash | GNU Bash 5.3 | Cross-built and staged as a static executable. Verified interactive use and external command execution on MMIX Linux under QEMU. |
 | Coreutils | GNU Coreutils 9.11 | All 102 book programs, translations and manuals are built with ACL, xattr, GMP, Libcap and OpenSSL support. The recipe applies the LFS i18n patch. stdbuf preloading and buffering modes pass with the updated LLVM libc. |
 | Diffutils | GNU Diffutils 3.12 | Builds cmp, diff, diff3 and sdiff, with Gettext catalogs and upstream manuals. Gnulib replacements handle cross-locale probes and zero-size allocation semantics. |
-| Findutils | GNU Findutils 4.11.0 | Static find. Directory traversal and name matching verified on MMIX. |
+| Findutils | GNU Findutils 4.11.0 | Builds find, xargs, locate, updatedb and frcode, with catalogs and manuals. The locate database resides in /var/lib/locate. |
 | Grep | GNU Grep 3.12 | Static grep with basic, extended and fixed-string matching. Perl-compatible regex support is disabled. |
 | Sed | GNU Sed 4.10 | Static sed. Stream substitution verified on MMIX. |
 
@@ -27,7 +27,7 @@ Gnulib's zero-size malloc replacement handles its allocator behavior. Coreutils
 and Findutils synchronize seekable input through public stdio calls. Coreutils
 omits only the now-unused freadahead object, implements utime through utimensat,
 uses portable MMIX multiplication and selects the public getlocalename_l API.
-Diffutils also uses the public getlocalename_l API and target Gettext. MMIX guest checks cover diff3/sdiff merge results and exit statuses. Other shell utilities retain their existing reduced profiles.
+Diffutils and Findutils also use the public getlocalename_l API and target Gettext. Findutils retains the public-stdio adaptation and omits its unused freadahead object. Sed and Grep retain their reduced profiles. MMIX guest checks cover diff3/sdiff merge results and exit statuses, find -exec, xargs argument boundaries and failures, and an updatedb/locate round trip.
 
 Coreutils guest checks passed file operations, non-root ownership restrictions,
 ACL/xattr preservation on tmpfs, checksum vectors, large-integer arithmetic and
