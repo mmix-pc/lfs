@@ -20,3 +20,4 @@ acl	archive	https://download.savannah.gnu.org/releases/acl/acl-2.4.0.tar.xz	e289
 attr	archive	https://download.savannah.gnu.org/releases/attr/attr-2.6.0.tar.gz	910a09c3ae0a211569d180586371cf7e
 gmp	archive	https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz	956dc04e864001a9c22429f761f2c283
 libcap	archive	https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz	0ff11419aa4813c0a0f84fe67bf3b39e
+openssl	archive	https://github.com/openssl/openssl/releases/download/openssl-4.0.1/openssl-4.0.1.tar.gz	07e316afe26b61e72206b81706b497bb

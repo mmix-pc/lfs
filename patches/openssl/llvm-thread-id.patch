@@ -1,0 +1,22 @@
+--- a/crypto/rsa/rsa_ossl.c
++++ b/crypto/rsa/rsa_ossl.c
+@@ -25,6 +25,9 @@
+ #include <openssl/evp.h>
+ #include <openssl/sha.h>
+ #include <openssl/hmac.h>
++#if defined(__LLVM_LIBC__) && defined(__linux__)
++#include <unistd.h>
++#endif
+ 
+ DEFINE_SPARSE_ARRAY_OF(BN_BLINDING);
+ 
+@@ -229,6 +232,9 @@
+         CRYPTO_THREAD_set_local_ex(CRYPTO_THREAD_LOCAL_TANDEM_ID_KEY, NULL, (void *)thread_id);
+     }
+     return thread_id;
++#elif defined(__LLVM_LIBC__) && defined(__linux__)
++    /* pthread_t is opaque; Linux TIDs identify live threads independently. */
++    return (uintptr_t)gettid();
+ #else
+     return (uintptr_t)CRYPTO_THREAD_get_current_id();
+ #endif
