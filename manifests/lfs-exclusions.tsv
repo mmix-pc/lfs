@@ -1,0 +1,6 @@
+item	reason
+Binutils	Excluded from the current MMIX package scope by project decision; retain the LLVM SDK tool provider.
+GCC	Excluded from the current MMIX package scope by project decision; retain Clang and SDK runtimes.
+Glibc	Excluded from the current MMIX package scope by project decision; retain LLVM libc.
+Glibc Upstream Fixes Patch	Applies only to the excluded Glibc package.
+Glibc FHS Patch	Applies only to the excluded Glibc package.
