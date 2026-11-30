@@ -2,6 +2,8 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../scripts/paths.sh"
+source "$project_root/scripts/lfs/target-build.sh"
+target_build_options
 IFS=$'\t' read -r url checksum < <(awk -F '\t' '$1 == "bash" && $2 == "archive" {print $3 "\t" $4}' manifests/lfs-packages.tsv)
 archive="$DOWNLOADS_DIR/archives/$checksum/${url##*/}"
 printf '%s  %s\n' "$checksum" "$archive" | md5sum -c -
@@ -19,7 +21,8 @@ cd "$work/obj"
 unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH COMPILER_PATH
 export CONFIG_SITE=/dev/null
 export CC="$LLVM_PREFIX/bin/clang --target=mmix-unknown-linux" CC_FOR_BUILD=cc
-export CFLAGS=-O2 CFLAGS_FOR_BUILD='-O2 -std=gnu17' LDFLAGS_FOR_BUILD=
+export CFLAGS="$target_cflags" CXXFLAGS="$target_cflags"
+export CFLAGS_FOR_BUILD='-O2 -std=gnu17' LDFLAGS_FOR_BUILD=
 export AR="$LLVM_PREFIX/bin/llvm-ar" RANLIB="$LLVM_PREFIX/bin/llvm-ranlib"
 export NM="$LLVM_PREFIX/bin/llvm-nm" STRIP="$LLVM_PREFIX/bin/llvm-strip"
 export LDFLAGS=-static

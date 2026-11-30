@@ -4,6 +4,8 @@ Maintain formal documentation, code, comments and identifiers in English. Suppor
 
 Use GNU Make for public entry points and Bash for host-side scripts. Follow upstream build systems for individual packages. Keep dependencies pinned in manifests. Follow .editorconfig for four-space Bash indentation and tabs in Make recipes. Review scripts with bash -n and ShellCheck where available. Keep these instructions synchronized with build and formatting configuration.
 
+Use LLVM_PREFIX to select the target SDK and scripts/lfs/target-build.sh to translate TARGET_OPTIMIZATION and TARGET_DEBUG for target userspace packages. Keep SDK, kernel and host-tool build policies separate.
+
 Keep external LLVM, Linux and QEMU inputs read-only. Honor the configured build, output, temporary and shared download directories. Keep working checkouts private to each build and publish shared cache entries under per-entry locks. Package images exclusively from the production rootfs staging directory. Place local planning, experiments, private test source, fixtures and intermediate results in the ignored scratch/ workspace, organized by purpose. Maintain separate development staging and images. Formal files must be usable independently of local development records.
 
 Preserve existing user work and concurrent edits. Discuss material changes to scope, stack, layout or dependencies before proceeding. Stage or commit only under explicit user instruction. Use Conventional Commits. Remote repository creation, pushing and deployment each require an explicit request and authorization.

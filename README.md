@@ -8,6 +8,8 @@ Run GNU Make from the project root on a Linux host with a native C/C++ build env
 
 To change paths or use existing tools, copy the [configuration example](config/local.mk.example) to `config/local.mk`. For a read-only checkout, keep the configuration outside the repository, select writable directories and pass `LOCAL_CONFIG=/path/to/local.mk` to Make. Each build can use its own workspace and share `DOWNLOADS_DIR` with other builds.
 
+`LLVM_PREFIX` selects the MMIX SDK for target packages. `TARGET_OPTIMIZATION` accepts `0`, `1`, `2`, `3` or `s` (default `2`), and `TARGET_DEBUG` accepts `yes` or `no` (default `no`). Set them in the local configuration or as Make arguments, for example `make image TARGET_OPTIMIZATION=2 TARGET_DEBUG=yes`. Rebuild affected packages after changing these settings; SDK, kernel and host-tool builds retain their own configuration.
+
 ## Build and run
 
 Run `make help` to list project commands and available package targets. Make discovers packages from the [recipes directory](recipes/). Use `make <package>` with a name from that list.

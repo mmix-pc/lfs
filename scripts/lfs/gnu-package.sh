@@ -2,6 +2,7 @@
 # Common build steps for GNU utilities with a private Autoconf build and stage.
 source "$(dirname "${BASH_SOURCE[0]}")/../paths.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
 cached_archive() {
     local url checksum archive
@@ -35,6 +36,7 @@ prepare_package() {
 
 configure_package() {
     local guess
+    target_build_options || return
     guess=$(find "$work/src" -name config.guess -print -quit)
     cd "$work/obj" || return 1
     unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH COMPILER_PATH PKG_CONFIG_PATH
@@ -42,7 +44,7 @@ configure_package() {
     export CC="$LLVM_PREFIX/bin/clang --target=mmix-unknown-linux"
     export AR="$LLVM_PREFIX/bin/llvm-ar" RANLIB="$LLVM_PREFIX/bin/llvm-ranlib"
     export NM="$LLVM_PREFIX/bin/llvm-nm" STRIP="$LLVM_PREFIX/bin/llvm-strip"
-    export CFLAGS=-O2 LDFLAGS=-static
+    export CFLAGS="$target_cflags" CXXFLAGS="$target_cflags" LDFLAGS=-static
     export PKG_CONFIG_LIBDIR="$LLVM_PREFIX/sysroots/mmix-unknown-linux/usr/lib/pkgconfig"
     # The SDK supplies clearerr and passes gnulib's seekable-input fflush probe.
     export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes

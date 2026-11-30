@@ -3,7 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../scripts/lfs/shared-package.sh"
 prepare_package dbus
-target_environment
+target_environment meson
 
 # Use a private snapshot of target development inputs for pkg-config.
 mkdir -p "$work/deps/usr"
@@ -29,6 +29,7 @@ PY
 
 unset PKG_CONFIG_LIBDIR
 meson setup "$work/obj" "$work/src" --cross-file "$work/mmix.ini" --wrap-mode=nofallback \
+    "${TARGET_MESON_OPTIONS[@]}" \
     --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
     -Dauto_features=disabled -Dsystemd=enabled -Depoll=enabled -Dinotify=enabled \
     -Dsystemd_system_unitdir=/usr/lib/systemd/system \

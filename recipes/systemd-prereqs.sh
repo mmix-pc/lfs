@@ -3,7 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../scripts/lfs/shared-package.sh"
 prepare_package systemd
-target_environment
+target_environment meson
 
 # Snapshot the development files used by this configuration. Each input stage is immutable.
 target="$work/stage"
@@ -36,6 +36,7 @@ print(f"pkg_config_libdir = {str(root / 'usr/lib/pkgconfig')!r}")
 PY
 
 meson setup "$work/obj" "$work/src" --cross-file "$work/mmix.ini" --wrap-mode=nofallback \
+    "${TARGET_MESON_OPTIONS[@]}" \
     --prefix=/usr --libdir=lib -Dsplit-bin=true -Dgshadow=false \
     -Dlibc=llvm -Dauto_features=disabled -Dlibmount=enabled -Dblkid=enabled -Dlibcrypt=enabled \
     -Dman=disabled -Dtests=false -Dbashcompletiondir=no -Dsysusers=false -Defi=false -Dtranslations=false

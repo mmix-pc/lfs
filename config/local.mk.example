@@ -6,6 +6,10 @@
 # LINUX_SOURCE defaults to $(BUILD_DIR)/sources/linux.
 # LINUX_SOURCE := /path/to/external/mmix-linux
 
+# Target userspace packages: optimization 0/1/2/3/s and debug information yes/no.
+# TARGET_OPTIMIZATION := 2
+# TARGET_DEBUG := no
+
 # Uncomment to build from a read-only project tree.
 # BUILD_DIR := $(HOME)/workspaces/mmix-lfs/build
 # OUT_DIR := $(HOME)/workspaces/mmix-lfs/out
