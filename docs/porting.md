@@ -76,6 +76,7 @@ With the SDK and source cache ready, run `make systemd-prereqs` to build the dep
 | Gperf 3.3, Jinja2 3.1.6, MarkupSafe 3.0.3 | Gperf runs on the build host. The recipe installs the Python modules in a private native venv and uses MarkupSafe's pure-Python implementation. The systemd template rule uses the interpreter selected by Meson. Its address-family generator accepts numeric constants from the SDK. |
 | Util-linux 2.42.2 | Shared libmount, libblkid and libuuid, plus mount, umount, agetty, nologin and sulogin. The build uses the SDK's termios and CPU mask layout and the upstream error-reporting fallback. Optional udev and systemd integration are disabled for bootstrap. |
 | Ncurses 6.6 | Shared wide-character libraries and compatibility links. A native tic built from the same pinned source installs target terminfo; host stripping is disabled for MMIX binaries. |
+| Zlib 1.3.2 | Adapts shared-library detection for LLD while preserving upstream symbol versioning. The static library is omitted. |
 | Libxcrypt 4.5.2 and Shadow 4.20.2 | Shadow login links to libcrypt.so.2 and uses local password authentication with PAM disabled. The recipe builds the enabled account-management programs and libsubid, with ACL and Gettext support. Nologin remains supplied by Util-linux. LLVM libc performs individual shadow lookups without holding an enumeration stream open. |
 | Expat 2.8.3 | The CMake build installs shared libexpat and its development files for D-Bus. |
 
