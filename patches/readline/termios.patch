@@ -1,0 +1,11 @@
+--- a/rldefs.h
++++ b/rldefs.h
+@@ -34,7 +34,7 @@
+ #  undef HAVE_STRCOLL
+ #endif
+ 
+-#if defined (_POSIX_VERSION) && !defined (TERMIOS_MISSING)
++#if defined (HAVE_TERMIOS_H) && defined (HAVE_TCGETATTR) && !defined (TERMIOS_MISSING)
+ #  define TERMIOS_TTY_DRIVER
+ #else
+ #  if defined (HAVE_TERMIO_H)
