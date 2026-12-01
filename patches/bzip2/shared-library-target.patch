@@ -1,0 +1,13 @@
+--- a/Makefile-libbz2_so
++++ b/Makefile-libbz2_so
+@@ -34,5 +34,9 @@
+       bzlib.o
+ 
+-all: $(OBJS)
++all: libbz2.so.1.0.8 bzip2-shared
++
++libbz2.so.1.0.8: $(OBJS)
+ 	$(CC) -shared -Wl,-soname -Wl,libbz2.so.1.0 -o libbz2.so.1.0.8 $(OBJS)
++
++bzip2-shared: libbz2.so.1.0.8
+ 	$(CC) $(CFLAGS) -o bzip2-shared bzip2.c libbz2.so.1.0.8
