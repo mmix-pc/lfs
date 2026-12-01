@@ -79,6 +79,7 @@ With the SDK and source cache ready, run `make systemd-prereqs` to build the dep
 | Readline 8.3 | Uses detected termios interfaces rather than a POSIX-version declaration to select its terminal driver. Applies the book's input-handling and installation fixes, and links shared libraries to Ncurses without a private RPATH. |
 | Zlib 1.3.2 | Adapts shared-library detection for LLD while preserving upstream symbol versioning. The static library is omitted. |
 | Bzip2 1.0.8 | The shared-library dependency is available. The patched Makefile exposes a separate library target; the command-line tool is currently blocked by the SDK's missing utime.h. Full utility and documentation coverage remains pending. |
+| Pcre2 10.47 | Builds the Unicode-enabled 8/16/32-bit and POSIX shared libraries, pcre2grep and pcre2test, with Zlib, Bzip2 and Readline support. Upstream's JIT probe disables JIT because SLJIT has no MMIX backend. The version scripts omit unavailable _init/_fini symbols while preserving API symbol versions. Pattern, compressed-input, Unicode and POSIX API checks pass on MMIX. |
 | Libxcrypt 4.5.2 and Shadow 4.20.2 | Shadow login links to libcrypt.so.2 and uses local password authentication with PAM disabled. The recipe builds the enabled account-management programs and libsubid, with ACL and Gettext support. Nologin remains supplied by Util-linux. LLVM libc performs individual shadow lookups without holding an enumeration stream open. |
 | Expat 2.8.3 | The CMake build installs shared libexpat and its development files for D-Bus. |
 
