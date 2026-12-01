@@ -1,0 +1,290 @@
+--- a/include/c.h
++++ b/include/c.h
+@@ -317,7 +317,7 @@
+ 
+ #if !defined(HAVE_ERR) || !defined(HAVE_ERRX) || !defined(HAVE_WARN) || !defined(HAVE_WARNX)
+ static inline void __attribute__ ((__format__ (__printf__, 4, 5)))
+-errmsg(char doexit, int excode, char adderr, const char *fmt, ...)
++ul_errmsg(char doexit, int excode, char adderr, const char *fmt, ...)
+ {
+ 	fprintf(stderr, "%s: ", program_invocation_short_name);
+ 	if (fmt != NULL) {
+@@ -336,19 +336,19 @@
+ }
+ 
+ #ifndef HAVE_ERR
+-# define err(E, FMT...) errmsg(1, E, 1, FMT)
++# define err(E, FMT...) ul_errmsg(1, E, 1, FMT)
+ #endif
+ 
+ #ifndef HAVE_ERRX
+-# define errx(E, FMT...) errmsg(1, E, 0, FMT)
++# define errx(E, FMT...) ul_errmsg(1, E, 0, FMT)
+ #endif
+ 
+ #ifndef HAVE_WARN
+-# define warn(FMT...) errmsg(0, 0, 1, FMT)
++# define warn(FMT...) ul_errmsg(0, 0, 1, FMT)
+ #endif
+ 
+ #ifndef HAVE_WARNX
+-# define warnx(FMT...) errmsg(0, 0, 0, FMT)
++# define warnx(FMT...) ul_errmsg(0, 0, 0, FMT)
+ #endif
+ #endif /* !HAVE_ERR_H */
+ 
+--- a/sys-utils/lsns.c
++++ b/sys-utils/lsns.c
+@@ -11,6 +11,7 @@
+  * (at your option) any later version.
+  */
+ #include <stdio.h>
++#include <sys/ioctl.h>
+ #include <string.h>
+ #include <getopt.h>
+ #include <stdlib.h>
+--- a/sys-utils/unshare.c
++++ b/sys-utils/unshare.c
+@@ -22,6 +22,7 @@
+ #include <poll.h>
+ #include <sched.h>
+ #include <stdio.h>
++#include <signal.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <sys/eventfd.h>
+--- a/sys-utils/nsenter.c
++++ b/sys-utils/nsenter.c
+@@ -14,6 +14,7 @@
+ #include <getopt.h>
+ #include <sched.h>
+ #include <stdio.h>
++#include <signal.h>
+ #include <stdlib.h>
+ #include <stdbool.h>
+ #include <unistd.h>
+--- a/sys-utils/eject.c
++++ b/sys-utils/eject.c
+@@ -21,6 +21,7 @@
+ #include <unistd.h>
+ #include <stdlib.h>
+ #include <stdio.h>
++#include <signal.h>
+ #include <string.h>
+ #include <fcntl.h>
+ #include <limits.h>
+@@ -40,7 +41,6 @@
+ #include <sys/mount.h>
+ #include <scsi/scsi.h>
+ #include <scsi/sg.h>
+-#include <scsi/scsi_ioctl.h>
+ #include <sys/time.h>
+ 
+ #include <libmount.h>
+--- a/term-utils/ttymsg.c
++++ b/term-utils/ttymsg.c
+@@ -58,7 +58,9 @@
+ #include "pathnames.h"
+ #include "ttymsg.h"
+ 
+-#define ERR_BUFLEN	(MAXNAMLEN + 1024)
++#include <limits.h>
++
++#define ERR_BUFLEN	(NAME_MAX + 1024)
+ 
+ /*
+  * Display the contents of a uio structure on a terminal.  Used by wall(1),
+@@ -69,7 +71,7 @@
+  */
+ char *
+ ttymsg(struct iovec *iov, size_t iovcnt, char *line, int tmout) {
+-	static char device[MAXNAMLEN];
++	static char device[NAME_MAX];
+ 	static char errbuf[ERR_BUFLEN];
+ 	size_t cnt, left;
+ 	ssize_t wret;
+--- a/sys-utils/irqtop.c
++++ b/sys-utils/irqtop.c
+@@ -405,7 +405,8 @@
+ 
+ 				strtotimeval_or_err(optarg, &delay,
+ 						    _("failed to parse delay argument"));
+-				TIMEVAL_TO_TIMESPEC(&delay, &ctl->timer.it_interval);
++				ctl->timer.it_interval.tv_sec = delay.tv_sec;
++				ctl->timer.it_interval.tv_nsec = delay.tv_usec * 1000;
+ 				ctl->timer.it_value = ctl->timer.it_interval;
+ 			}
+ 			break;
+--- a/text-utils/more.c
++++ b/text-utils/more.c
+@@ -70,6 +70,9 @@
+ #ifdef HAVE_SYS_TTYDEFAULTS_H
+ # include <sys/ttydefaults.h>
+ #endif
++
++#include "ttyutils.h"
++#include "pathnames.h"
+ 
+ #if defined(HAVE_NCURSESW_TERM_H)
+ # include <ncursesw/term.h>
+--- a/include/ttyutils.h
++++ b/include/ttyutils.h
+@@ -20,6 +20,7 @@
+ 
+ /* The MMIX SDK exposes termios without the BSD ttydefaults header. */
+ #if defined(__mmix__) && !defined(HAVE_SYS_TTYDEFAULTS_H)
++# define CTRL(c) ((c) & 0x1f)
+ # define ECHOPRT 0x00400
+ # define TTYDEF_SPEED B9600
+ # define CINTR 003
+--- a/include/pathnames.h
++++ b/include/pathnames.h
+@@ -226,6 +226,10 @@
+ #define _PATH_DEVLOG		"/dev/log"
+ 
+ /* ctrlaltdel paths */
++#ifndef _PATH_VI
++# define _PATH_VI "/usr/bin/vi"
++#endif
++
+ #define _PATH_PROC_CTRL_ALT_DEL	"/proc/sys/kernel/ctrl-alt-del"
+ 
+ /* lscpu paths */
+--- a/configure.ac
++++ b/configure.ac
+@@ -965,6 +965,7 @@
+ #include <sys/sem.h>
+ ]])
+ AC_CHECK_TYPES([loff_t])
++AC_CHECK_TYPES([struct cachestat, struct cachestat_range], [], [], [[#include <sys/mman.h>]])
+ 
+ 
+ AC_ARG_ENABLE([widechar],
+@@ -2292,7 +2293,10 @@
+ AM_CONDITIONAL([BUILD_BITS], [test "x$build_bits" = xyes])
+ 
+ UL_BUILD_INIT([col], [check])
+-UL_REQUIRES_COMPILE([col], [#include <limits.h>], [__GLIBC__], [building for glibc])
++UL_REQUIRES_COMPILE([col], [[#include <limits.h>
++#if !defined(__GLIBC__) && !defined(__LLVM_LIBC__)
++#error unsupported wide-character stdio
++#endif]], [1], [supported wide-character stdio])
+ AM_CONDITIONAL([BUILD_COL], [test "x$build_col" = xyes])
+ 
+ UL_BUILD_INIT([colcrt], [yes])
+--- a/misc-utils/fincore.c
++++ b/misc-utils/fincore.c
+@@ -57,11 +57,14 @@
+ #endif
+ #endif
+ 
++#ifndef HAVE_STRUCT_CACHESTAT_RANGE
+ struct cachestat_range {
+ 	uint64_t off;
+ 	uint64_t len;
+ };
+-
++#endif
++
++#ifndef HAVE_STRUCT_CACHESTAT
+ struct cachestat {
+ 	uint64_t nr_cache;
+ 	uint64_t nr_dirty;
+@@ -69,6 +72,7 @@
+ 	uint64_t nr_evicted;
+ 	uint64_t nr_recently_evicted;
+ };
++#endif
+ 
+ static inline int cachestat(unsigned int fd,
+ 			    const struct cachestat_range *cstat_range,
+--- a/sys-utils/setarch.c
++++ b/sys-utils/setarch.c
+@@ -117,7 +117,6 @@
+     X(PER_SOLARIS) \
+     X(PER_UW7) \
+     X(PER_OSF4) \
+-    X(PER_HPUX) \
+ 
+ 
+ #define ALL_OPTIONS \
+--- a/libblkid/src/Makemodule.am
++++ b/libblkid/src/Makemodule.am
+@@ -118,7 +118,7 @@
+ 	libblkid/src/topology/sysfs.c
+ endif
+ 
+-libblkid_la_LIBADD = libcommon.la
++libblkid_la_LIBADD = libcommon.la $(LTLIBINTL)
+ if HAVE_ECONF
+ libblkid_la_LIBADD += -leconf
+ endif
+--- a/libfdisk/src/Makemodule.am
++++ b/libfdisk/src/Makemodule.am
+@@ -31,7 +31,7 @@
+ 	libfdisk/src/bsd.c \
+ 	libfdisk/src/gpt.c
+ 
+-libfdisk_la_LIBADD = libcommon.la libuuid.la
++libfdisk_la_LIBADD = libcommon.la libuuid.la $(LTLIBINTL)
+ 
+ libfdisk_la_CFLAGS = \
+ 	$(AM_CFLAGS) \
+--- a/libmount/src/Makemodule.am
++++ b/libmount/src/Makemodule.am
+@@ -56,6 +56,7 @@
+ 
+ 
+ libmount_la_LIBADD = \
++	$(LTLIBINTL) \
+ 	libcommon.la \
+ 	libblkid.la \
+ 	$(SELINUX_LIBS) \
+--- a/tools/all_errnos
++++ b/tools/all_errnos
+@@ -10,7 +10,7 @@
+ OUTPUT="$1"
+ shift
+ ERRNO_INCLUDES="
+-#include <sys/errno.h>
++#include <errno.h>
+ "
+ 
+ trap 'rm -f $OUTPUT $OUTPUT.deps' ERR
+--- a/configure.ac
++++ b/configure.ac
+@@ -947,11 +947,11 @@
+   [], [with_util=auto]
+ )
+ AS_IF([test "x$with_util" = xno], [
+-  AM_CONDITIONAL([HAVE_UTIL], [false])
+   have_util=no
+ ], [
+-  UL_CHECK_LIB([util], [openpty])
+-])
++  AC_SEARCH_LIBS([openpty], [util], [have_util=yes], [have_util=no])
++])
++AM_CONDITIONAL([HAVE_UTIL], [test "x$have_util" = xyes])
+ 
+ AS_IF([test "x$have_pty_h" = xyes && test "x$have_sys_signalfd_h" = xyes && test "x$have_util" = xyes], [
+    AM_CONDITIONAL([HAVE_PTY], [true])
+--- a/term-utils/Makemodule.am
++++ b/term-utils/Makemodule.am
+@@ -7,7 +7,7 @@
+ 		 include/pty-session.h \
+ 		 lib/monotonic.c
+ script_CFLAGS = $(AM_CFLAGS) -Wno-format-y2k
+-script_LDADD = $(LDADD) libcommon.la $(MATH_LIBS) $(REALTIME_LIBS) -lutil
++script_LDADD = $(LDADD) libcommon.la $(MATH_LIBS) $(REALTIME_LIBS)
+ if HAVE_UTEMPTER
+ script_LDADD += -lutempter
+ endif
+@@ -38,7 +38,7 @@
+ 		       lib/pty-session.c \
+ 		       include/pty-session.h \
+ 		       lib/monotonic.c
+-scriptlive_LDADD = $(LDADD) libcommon.la $(MATH_LIBS) $(REALTIME_LIBS) -lutil
++scriptlive_LDADD = $(LDADD) libcommon.la $(MATH_LIBS) $(REALTIME_LIBS)
+ endif # BUILD_SCRIPTLIVE
+ 
+ 

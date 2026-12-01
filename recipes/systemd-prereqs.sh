@@ -8,7 +8,7 @@ target_environment meson
 # Snapshot the development files used by this configuration. Each input stage is immutable.
 target="$work/stage"
 mkdir -p "$target/usr"
-for provider in util-linux libxcrypt expat; do
+for provider in util-linux-bootstrap libxcrypt expat; do
     stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
