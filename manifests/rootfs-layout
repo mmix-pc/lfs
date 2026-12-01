@@ -1775,3 +1775,106 @@ file  usr/lib/systemd/system/uuidd.socket 0644 lfs/util-linux/stage/usr/lib/syst
 dir   usr/lib/sysusers.d 0755
 file  usr/lib/sysusers.d/uuidd-sysusers.conf 0644 lfs/util-linux/stage/usr/lib/sysusers.d/uuidd-sysusers.conf
 file  usr/lib/tmpfiles.d/uuidd-tmpfiles.conf 0644 lfs/util-linux/stage/usr/lib/tmpfiles.d/uuidd-tmpfiles.conf
+
+# Bash utilities, loadable builtins, catalogs and documentation.
+file  usr/bin/bashbug 0755 lfs/bash/stage/usr/bin/bashbug
+dir   usr/lib/bash 0755
+file  usr/lib/bash/accept 0755 lfs/bash/stage/usr/lib/bash/accept
+file  usr/lib/bash/basename 0755 lfs/bash/stage/usr/lib/bash/basename
+file  usr/lib/bash/chmod 0755 lfs/bash/stage/usr/lib/bash/chmod
+file  usr/lib/bash/csv 0755 lfs/bash/stage/usr/lib/bash/csv
+file  usr/lib/bash/cut 0755 lfs/bash/stage/usr/lib/bash/cut
+file  usr/lib/bash/dirname 0755 lfs/bash/stage/usr/lib/bash/dirname
+file  usr/lib/bash/dsv 0755 lfs/bash/stage/usr/lib/bash/dsv
+file  usr/lib/bash/fdflags 0755 lfs/bash/stage/usr/lib/bash/fdflags
+file  usr/lib/bash/finfo 0755 lfs/bash/stage/usr/lib/bash/finfo
+file  usr/lib/bash/fltexpr 0755 lfs/bash/stage/usr/lib/bash/fltexpr
+file  usr/lib/bash/getconf 0755 lfs/bash/stage/usr/lib/bash/getconf
+file  usr/lib/bash/head 0755 lfs/bash/stage/usr/lib/bash/head
+file  usr/lib/bash/id 0755 lfs/bash/stage/usr/lib/bash/id
+file  usr/lib/bash/kv 0755 lfs/bash/stage/usr/lib/bash/kv
+file  usr/lib/bash/ln 0755 lfs/bash/stage/usr/lib/bash/ln
+file  usr/lib/bash/logname 0755 lfs/bash/stage/usr/lib/bash/logname
+file  usr/lib/bash/mkdir 0755 lfs/bash/stage/usr/lib/bash/mkdir
+file  usr/lib/bash/mkfifo 0755 lfs/bash/stage/usr/lib/bash/mkfifo
+file  usr/lib/bash/mktemp 0755 lfs/bash/stage/usr/lib/bash/mktemp
+file  usr/lib/bash/mypid 0755 lfs/bash/stage/usr/lib/bash/mypid
+file  usr/lib/bash/pathchk 0755 lfs/bash/stage/usr/lib/bash/pathchk
+file  usr/lib/bash/print 0755 lfs/bash/stage/usr/lib/bash/print
+file  usr/lib/bash/printenv 0755 lfs/bash/stage/usr/lib/bash/printenv
+file  usr/lib/bash/push 0755 lfs/bash/stage/usr/lib/bash/push
+file  usr/lib/bash/realpath 0755 lfs/bash/stage/usr/lib/bash/realpath
+file  usr/lib/bash/rm 0755 lfs/bash/stage/usr/lib/bash/rm
+file  usr/lib/bash/rmdir 0755 lfs/bash/stage/usr/lib/bash/rmdir
+file  usr/lib/bash/seq 0755 lfs/bash/stage/usr/lib/bash/seq
+file  usr/lib/bash/setpgid 0755 lfs/bash/stage/usr/lib/bash/setpgid
+file  usr/lib/bash/sleep 0755 lfs/bash/stage/usr/lib/bash/sleep
+file  usr/lib/bash/stat 0755 lfs/bash/stage/usr/lib/bash/stat
+file  usr/lib/bash/strftime 0755 lfs/bash/stage/usr/lib/bash/strftime
+file  usr/lib/bash/strptime 0755 lfs/bash/stage/usr/lib/bash/strptime
+file  usr/lib/bash/sync 0755 lfs/bash/stage/usr/lib/bash/sync
+file  usr/lib/bash/tee 0755 lfs/bash/stage/usr/lib/bash/tee
+file  usr/lib/bash/truefalse 0755 lfs/bash/stage/usr/lib/bash/truefalse
+file  usr/lib/bash/tty 0755 lfs/bash/stage/usr/lib/bash/tty
+file  usr/lib/bash/uname 0755 lfs/bash/stage/usr/lib/bash/uname
+file  usr/lib/bash/unlink 0755 lfs/bash/stage/usr/lib/bash/unlink
+file  usr/lib/bash/whoami 0755 lfs/bash/stage/usr/lib/bash/whoami
+dir   usr/share/doc/bash-5.3 0755
+file  usr/share/doc/bash-5.3/CHANGES 0644 lfs/bash/stage/usr/share/doc/bash-5.3/CHANGES
+file  usr/share/doc/bash-5.3/COMPAT 0644 lfs/bash/stage/usr/share/doc/bash-5.3/COMPAT
+file  usr/share/doc/bash-5.3/FAQ 0644 lfs/bash/stage/usr/share/doc/bash-5.3/FAQ
+file  usr/share/doc/bash-5.3/INTRO 0644 lfs/bash/stage/usr/share/doc/bash-5.3/INTRO
+file  usr/share/doc/bash-5.3/NEWS 0644 lfs/bash/stage/usr/share/doc/bash-5.3/NEWS
+file  usr/share/doc/bash-5.3/POSIX 0644 lfs/bash/stage/usr/share/doc/bash-5.3/POSIX
+file  usr/share/doc/bash-5.3/RBASH 0644 lfs/bash/stage/usr/share/doc/bash-5.3/RBASH
+file  usr/share/doc/bash-5.3/README 0644 lfs/bash/stage/usr/share/doc/bash-5.3/README
+file  usr/share/doc/bash-5.3/bash.html 0644 lfs/bash/stage/usr/share/doc/bash-5.3/bash.html
+file  usr/share/doc/bash-5.3/bashref.html 0644 lfs/bash/stage/usr/share/doc/bash-5.3/bashref.html
+file  usr/share/info/bash.info 0644 lfs/bash/stage/usr/share/info/bash.info
+file  usr/share/locale/af/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/af/LC_MESSAGES/bash.mo
+file  usr/share/locale/bg/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/bg/LC_MESSAGES/bash.mo
+file  usr/share/locale/ca/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ca/LC_MESSAGES/bash.mo
+file  usr/share/locale/cs/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/cs/LC_MESSAGES/bash.mo
+file  usr/share/locale/da/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/da/LC_MESSAGES/bash.mo
+file  usr/share/locale/de/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/de/LC_MESSAGES/bash.mo
+file  usr/share/locale/el/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/el/LC_MESSAGES/bash.mo
+dir   usr/share/locale/en@boldquot 0755
+dir   usr/share/locale/en@boldquot/LC_MESSAGES 0755
+file  usr/share/locale/en@boldquot/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/en@boldquot/LC_MESSAGES/bash.mo
+dir   usr/share/locale/en@quot 0755
+dir   usr/share/locale/en@quot/LC_MESSAGES 0755
+file  usr/share/locale/en@quot/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/en@quot/LC_MESSAGES/bash.mo
+file  usr/share/locale/eo/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/eo/LC_MESSAGES/bash.mo
+file  usr/share/locale/es/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/es/LC_MESSAGES/bash.mo
+file  usr/share/locale/et/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/et/LC_MESSAGES/bash.mo
+file  usr/share/locale/fi/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/fi/LC_MESSAGES/bash.mo
+file  usr/share/locale/fr/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/fr/LC_MESSAGES/bash.mo
+file  usr/share/locale/ga/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ga/LC_MESSAGES/bash.mo
+file  usr/share/locale/gl/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/gl/LC_MESSAGES/bash.mo
+file  usr/share/locale/hr/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/hr/LC_MESSAGES/bash.mo
+file  usr/share/locale/hu/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/hu/LC_MESSAGES/bash.mo
+file  usr/share/locale/id/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/id/LC_MESSAGES/bash.mo
+file  usr/share/locale/it/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/it/LC_MESSAGES/bash.mo
+file  usr/share/locale/ja/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ja/LC_MESSAGES/bash.mo
+file  usr/share/locale/ka/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ka/LC_MESSAGES/bash.mo
+file  usr/share/locale/ko/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ko/LC_MESSAGES/bash.mo
+file  usr/share/locale/lt/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/lt/LC_MESSAGES/bash.mo
+file  usr/share/locale/nb/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/nb/LC_MESSAGES/bash.mo
+file  usr/share/locale/nl/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/nl/LC_MESSAGES/bash.mo
+file  usr/share/locale/pl/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/pl/LC_MESSAGES/bash.mo
+file  usr/share/locale/pt/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/pt/LC_MESSAGES/bash.mo
+file  usr/share/locale/pt_BR/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/pt_BR/LC_MESSAGES/bash.mo
+file  usr/share/locale/ro/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ro/LC_MESSAGES/bash.mo
+file  usr/share/locale/ru/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/ru/LC_MESSAGES/bash.mo
+file  usr/share/locale/sk/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/sk/LC_MESSAGES/bash.mo
+file  usr/share/locale/sl/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/sl/LC_MESSAGES/bash.mo
+file  usr/share/locale/sq/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/sq/LC_MESSAGES/bash.mo
+file  usr/share/locale/sr/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/sr/LC_MESSAGES/bash.mo
+file  usr/share/locale/sv/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/sv/LC_MESSAGES/bash.mo
+file  usr/share/locale/tr/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/tr/LC_MESSAGES/bash.mo
+file  usr/share/locale/uk/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/uk/LC_MESSAGES/bash.mo
+file  usr/share/locale/vi/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/vi/LC_MESSAGES/bash.mo
+file  usr/share/locale/zh_CN/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/zh_CN/LC_MESSAGES/bash.mo
+file  usr/share/locale/zh_TW/LC_MESSAGES/bash.mo 0644 lfs/bash/stage/usr/share/locale/zh_TW/LC_MESSAGES/bash.mo
+file  usr/share/man/man1/bash.1 0644 lfs/bash/stage/usr/share/man/man1/bash.1
+file  usr/share/man/man1/bashbug.1 0644 lfs/bash/stage/usr/share/man/man1/bashbug.1
