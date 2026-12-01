@@ -8,7 +8,7 @@ target_environment meson
 # Snapshot the development files used by this configuration. Each input stage is immutable.
 target="$work/stage"
 mkdir -p "$target/usr"
-for provider in util-linux-bootstrap libxcrypt expat; do
+for provider in util-linux-bootstrap libxcrypt expat acl attr openssl pcre2 gettext zlib bzip2 xz lz4 zstd; do
     stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
@@ -33,13 +33,22 @@ print(f"pkg-config = {which('pkg-config')!r}")
 print("\n[host_machine]\nsystem = 'linux'\ncpu_family = 'mmix'\ncpu = 'mmix'\nendian = 'big'")
 print(f"\n[properties]\nneeds_exe_wrapper = true\nsys_root = {str(root)!r}")
 print(f"pkg_config_libdir = {str(root / 'usr/lib/pkgconfig')!r}")
+print("\n[built-in options]")
+print(f"c_args = {['-I' + str(root / 'usr/include')]!r}")
+print(f"c_link_args = {['-L' + str(root / 'usr/lib'), '-Wl,-rpath-link,' + str(root / 'usr/lib')]!r}")
 PY
 
 meson setup "$work/obj" "$work/src" --cross-file "$work/mmix.ini" --wrap-mode=nofallback \
     "${TARGET_MESON_OPTIONS[@]}" \
     --prefix=/usr --libdir=lib -Dsplit-bin=true -Dgshadow=false \
     -Dlibc=llvm -Dauto_features=disabled -Dlibmount=enabled -Dblkid=enabled -Dlibcrypt=enabled \
-    -Dman=disabled -Dtests=false -Dbashcompletiondir=no -Dsysusers=false -Defi=false -Dtranslations=false
+    -Dacl=enabled -Dopenssl=enabled -Dpcre2=enabled -Dzlib=enabled -Dbzip2=enabled \
+    -Dxz=enabled -Dlz4=enabled -Dzstd=enabled -Ddefault-compression=zstd \
+    -Ddefault-dnssec=no -Dfirstboot=false -Dldconfig=false -Dmode=release \
+    -Dhomed=disabled -Dsysupdate=disabled -Dukify=disabled -Dinstall-tests=false \
+    -Drpmmacrosdir=no -Dpamconfdir=no -Ddev-kvm-mode=0660 -Dnobody-group=nogroup \
+    -Ddocdir=/usr/share/doc/systemd-261.2 \
+    -Dman=disabled -Dtests=false -Dbashcompletiondir=no -Dsysusers=false -Defi=false -Dtranslations=true
 
 # shellcheck disable=SC2034 # publish_package reads the stage name.
 package=systemd-prereqs

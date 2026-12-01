@@ -28,5 +28,6 @@ readline	archive	https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz	25a73bfb2a
 pcre2	archive	https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2	aded5840ab5a7d772dd4e16fc294b665
 bzip2	archive	https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz	67e051268d0c475ea773822f7500d0e5
 lz4	archive	https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz	dead9f5f1966d9ae56e1e32761e4e675
+systemd-man-pages	archive	https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-261.2.tar.xz	4c5533c1a2d0921dd4c5b5e6b8902570
 xz	archive	https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.xz	a02753f34e5546d20213b87f876a0933
 zstd	archive	https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz	780fc1896922b1bc52a4e90980cdda48
