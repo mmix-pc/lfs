@@ -33,9 +33,10 @@ for path in root.rglob("*"):
         if os.access(path, os.X_OK):
             with path.open("rb") as stream:
                 shebang = stream.readline(256).strip()
-            if shebang not in (b"#!/bin/sh", b"#! /bin/sh", b"#!/bin/bash", b"#! /bin/bash"):
+            shell = re.fullmatch(br"#![ \t]*(/bin/(?:ba)?sh)(?:[ \t]+-)?", shebang)
+            if shell is None:
                 fail(path, "expected an MMIX executable or a supported shell script")
-            scripts[path] = in_guest(root / shebang[2:].strip().decode().lstrip("/"))
+            scripts[path] = in_guest(root / shell[1].decode().lstrip("/"))
         continue
     # EI_CLASS, EI_DATA and e_machine identify ELF64 big-endian MMIX.
     if header[4:6] != b"\x02\x02" or int.from_bytes(header[18:20], "big") != 80:
