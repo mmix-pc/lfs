@@ -6,6 +6,9 @@
 # LINUX_SOURCE defaults to $(BUILD_DIR)/sources/linux.
 # LINUX_SOURCE := /path/to/external/mmix-linux
 
+# Guest memory for the in-memory root filesystem and running services.
+# QEMU_MEMORY := 512M
+
 # Target userspace packages: optimization 0/1/2/3/s and debug information yes/no.
 # TARGET_OPTIMIZATION := 2
 # TARGET_DEBUG := no
