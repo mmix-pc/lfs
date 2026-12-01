@@ -2171,3 +2171,53 @@ file  usr/share/locale/vi/LC_MESSAGES/grep.mo 0644 lfs/grep/stage/usr/share/loca
 file  usr/share/locale/zh_CN/LC_MESSAGES/grep.mo 0644 lfs/grep/stage/usr/share/locale/zh_CN/LC_MESSAGES/grep.mo
 file  usr/share/locale/zh_TW/LC_MESSAGES/grep.mo 0644 lfs/grep/stage/usr/share/locale/zh_TW/LC_MESSAGES/grep.mo
 file  usr/share/man/man1/grep.1 0644 lfs/grep/stage/usr/share/man/man1/grep.1
+
+# Sed, Expat, Libxcrypt and D-Bus runtime coverage.
+dir   usr/share/doc/sed-4.10 0755
+file  usr/share/doc/sed-4.10/sed.html 0644 lfs/sed/stage/usr/share/doc/sed-4.10/sed.html
+file  usr/share/info/sed.info 0644 lfs/sed/stage/usr/share/info/sed.info
+file  usr/share/locale/af/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/af/LC_MESSAGES/sed.mo
+file  usr/share/locale/ar/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ar/LC_MESSAGES/sed.mo
+dir   usr/share/locale/ast 0755
+dir   usr/share/locale/ast/LC_MESSAGES 0755
+file  usr/share/locale/ast/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ast/LC_MESSAGES/sed.mo
+file  usr/share/locale/be/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/be/LC_MESSAGES/sed.mo
+file  usr/share/locale/bg/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/bg/LC_MESSAGES/sed.mo
+file  usr/share/locale/ca/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ca/LC_MESSAGES/sed.mo
+file  usr/share/locale/cs/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/cs/LC_MESSAGES/sed.mo
+file  usr/share/locale/da/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/da/LC_MESSAGES/sed.mo
+file  usr/share/locale/de/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/de/LC_MESSAGES/sed.mo
+file  usr/share/locale/el/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/el/LC_MESSAGES/sed.mo
+file  usr/share/locale/eo/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/eo/LC_MESSAGES/sed.mo
+file  usr/share/locale/es/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/es/LC_MESSAGES/sed.mo
+file  usr/share/locale/et/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/et/LC_MESSAGES/sed.mo
+file  usr/share/locale/eu/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/eu/LC_MESSAGES/sed.mo
+file  usr/share/locale/fi/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/fi/LC_MESSAGES/sed.mo
+file  usr/share/locale/fr/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/fr/LC_MESSAGES/sed.mo
+file  usr/share/locale/ga/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ga/LC_MESSAGES/sed.mo
+file  usr/share/locale/gl/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/gl/LC_MESSAGES/sed.mo
+file  usr/share/locale/he/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/he/LC_MESSAGES/sed.mo
+file  usr/share/locale/hr/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/hr/LC_MESSAGES/sed.mo
+file  usr/share/locale/hu/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/hu/LC_MESSAGES/sed.mo
+file  usr/share/locale/id/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/id/LC_MESSAGES/sed.mo
+file  usr/share/locale/it/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/it/LC_MESSAGES/sed.mo
+file  usr/share/locale/ja/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ja/LC_MESSAGES/sed.mo
+file  usr/share/locale/ka/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ka/LC_MESSAGES/sed.mo
+file  usr/share/locale/ko/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ko/LC_MESSAGES/sed.mo
+file  usr/share/locale/nb/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/nb/LC_MESSAGES/sed.mo
+file  usr/share/locale/nl/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/nl/LC_MESSAGES/sed.mo
+file  usr/share/locale/pl/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/pl/LC_MESSAGES/sed.mo
+file  usr/share/locale/pt/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/pt/LC_MESSAGES/sed.mo
+file  usr/share/locale/pt_BR/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/pt_BR/LC_MESSAGES/sed.mo
+file  usr/share/locale/ro/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ro/LC_MESSAGES/sed.mo
+file  usr/share/locale/ru/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/ru/LC_MESSAGES/sed.mo
+file  usr/share/locale/sk/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/sk/LC_MESSAGES/sed.mo
+file  usr/share/locale/sl/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/sl/LC_MESSAGES/sed.mo
+file  usr/share/locale/sr/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/sr/LC_MESSAGES/sed.mo
+file  usr/share/locale/sv/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/sv/LC_MESSAGES/sed.mo
+file  usr/share/locale/tr/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/tr/LC_MESSAGES/sed.mo
+file  usr/share/locale/uk/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/uk/LC_MESSAGES/sed.mo
+file  usr/share/locale/vi/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/vi/LC_MESSAGES/sed.mo
+file  usr/share/locale/zh_CN/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/zh_CN/LC_MESSAGES/sed.mo
+file  usr/share/locale/zh_TW/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/zh_TW/LC_MESSAGES/sed.mo
+file  usr/share/man/man1/sed.1 0644 lfs/sed/stage/usr/share/man/man1/sed.1
