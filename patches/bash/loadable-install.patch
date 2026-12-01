@@ -1,0 +1,42 @@
+--- a/examples/loadables/setpgid.c
++++ b/examples/loadables/setpgid.c
+@@ -39,7 +39,7 @@
+ 
+ #include "bashgetopt.h"
+ 
+-#if !defined (_POSIX_VERSION)
++#if !defined (_POSIX_VERSION) && !defined (HAVE_TCGETPGRP)
+ #  define setpgid(pid, pgrp)      setpgrp (pid, pgrp)
+ #endif
+ 
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -917,13 +917,13 @@
+ 	$(INSTALL_PROGRAM) $(INSTALLMODE) $(Program) $(DESTDIR)$(bindir)/$(Program)
+ 	$(INSTALL_SCRIPT) $(INSTALLMODE2) bashbug $(DESTDIR)$(bindir)/bashbug
+ 	$(INSTALL_DATA) $(OTHER_DOCS) $(DESTDIR)$(docdir)
+-	-( cd $(DOCDIR) ; $(MAKE) $(BASH_MAKEFLAGS) \
++	( cd $(DOCDIR) ; $(MAKE) $(BASH_MAKEFLAGS) \
+ 		man1dir=$(man1dir) man1ext=$(man1ext) \
+ 		man3dir=$(man3dir) man3ext=$(man3ext) \
+ 		infodir=$(infodir) htmldir=$(htmldir) DESTDIR=$(DESTDIR) $@ )
+-	-( cd $(DEFDIR) ; $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
+-	-( cd $(PO_DIR) ; $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
+-	-( cd $(LOADABLES_DIR) && $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
++	( cd $(DEFDIR) ; $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
++	( cd $(PO_DIR) ; $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
++	( cd $(LOADABLES_DIR) && $(MAKE) $(BASH_MAKEFLAGS) DESTDIR=$(DESTDIR) $@ )
+ 
+ install-strip:
+ 	$(MAKE) $(BASH_MAKEFLAGS) INSTALL_PROGRAM='$(INSTALL_STRIP_PROGRAM)' \
+--- a/examples/loadables/getconf.c
++++ b/examples/loadables/getconf.c
+@@ -463,7 +463,7 @@
+ #endif
+ #ifdef _SC_EQUIV_CLASS_MAX
+     { "EQUIV_CLASS_MAX", _SC_EQUIV_CLASS_MAX, SYSCONF },
+-#else
++#elif defined (_POSIX2_EQUIV_CLASS_MAX)
+     { "EQUIV_CLASS_MAX", _POSIX2_EQUIV_CLASS_MAX, CONSTANT },
+ #endif
+ #ifdef _SC_EXPR_NEST_MAX

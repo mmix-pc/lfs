@@ -1,0 +1,1 @@
+bash: readline ncurses gettext
