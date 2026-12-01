@@ -2231,3 +2231,14 @@ file  usr/share/doc/expat-2.8.3/ok.min.css 0644 lfs/expat/stage/usr/share/doc/ex
 file  usr/share/doc/expat-2.8.3/reference.html 0644 lfs/expat/stage/usr/share/doc/expat-2.8.3/reference.html
 file  usr/share/doc/expat-2.8.3/style.css 0644 lfs/expat/stage/usr/share/doc/expat-2.8.3/style.css
 file  usr/share/man/man1/xmlwf.1 0644 lfs/expat/stage/usr/share/man/man1/xmlwf.1
+link  usr/lib/libcrypt.so 0777 libcrypt.so.2.0.0
+file  usr/share/man/man3/crypt.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt.3
+file  usr/share/man/man3/crypt_checksalt.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_checksalt.3
+file  usr/share/man/man3/crypt_gensalt.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_gensalt.3
+file  usr/share/man/man3/crypt_gensalt_ra.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_gensalt_ra.3
+file  usr/share/man/man3/crypt_gensalt_rn.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_gensalt_rn.3
+file  usr/share/man/man3/crypt_preferred_method.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_preferred_method.3
+file  usr/share/man/man3/crypt_r.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_r.3
+file  usr/share/man/man3/crypt_ra.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_ra.3
+file  usr/share/man/man3/crypt_rn.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_rn.3
+file  usr/share/man/man5/crypt.5 0644 lfs/libxcrypt/stage/usr/share/man/man5/crypt.5
