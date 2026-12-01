@@ -9,6 +9,7 @@ audio:x:11:
 video:x:12:
 cdrom:x:15:
 messagebus:x:18:
+uuidd:x:80:
 tape:x:26:
 systemd-journal:x:23:
 input:x:24:

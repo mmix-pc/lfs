@@ -74,7 +74,7 @@ With the SDK and source cache ready, run `make systemd-prereqs` to build the dep
 | Provider | Installed output and MMIX adaptation |
 | --- | --- |
 | Gperf 3.3, Jinja2 3.1.6, MarkupSafe 3.0.3 | Gperf runs on the build host. The recipe installs the Python modules in a private native venv and uses MarkupSafe's pure-Python implementation. The systemd template rule uses the interpreter selected by Meson. Its address-family generator accepts numeric constants from the SDK. |
-| Util-linux 2.42.2 | A separate bootstrap stage supplies libmount, libblkid and libuuid without systemd; the full recipe enables systemd/udev, Ncurses, Readline, Zlib and Gettext. Package fixes cover direct includes, terminal constants, cachestat type detection, libc-provided PTY functions and shared-library dependencies. Nologin remains owned by Util-linux and login/passwd by Shadow. |
+| Util-linux 2.42.2 | A separate bootstrap stage supplies libmount, libblkid and libuuid without systemd; the full recipe enables systemd/udev, Ncurses, Readline, Zlib and Gettext. Package fixes cover direct includes, terminal constants, cachestat type detection, libc-provided PTY functions and shared-library dependencies. The production layout selects the MMIX book commands and all five shared libraries. Nologin remains owned by Util-linux and login/passwd by Shadow; uuidd uses a locked service account. |
 | Ncurses 6.6 | Shared wide-character libraries and compatibility links. A native tic built from the same pinned source installs target terminfo; host stripping is disabled for MMIX binaries. |
 | Readline 8.3 | Uses detected termios interfaces rather than a POSIX-version declaration to select its terminal driver. Applies the book's input-handling and installation fixes, and links shared libraries to Ncurses without a private RPATH. |
 | Zlib 1.3.2 | Adapts shared-library detection for LLD while preserving upstream symbol versioning. The static library is omitted. |
@@ -85,7 +85,7 @@ Shadow's database and vipw backups use utimensat in place of utime. Its headers 
 
 The host supplies Python 3 with venv, native C and C++ compilers, GNU Make, CMake, Meson, Ninja, pkg-config, Autoconf, Automake, Libtool and Gettext utilities. Target compilation uses the SDK's headers, runtime and loader. Meson resolves libmount, libblkid and libcrypt through pkg-config in the private MMIX development tree. The reduced configuration disables automatic optional features. Meson 1.11.2 reports MMIX as an unknown CPU family in its machine metadata. The compiler's size probe reports an eight-byte long, and the libraries and executables are big-endian ELF64 for MMIX.
 
-A private QEMU guest parsed mount information with libmount, decoded a block-device tag with libblkid, round-tripped a UUID, parsed XML with Expat and checked a SHA512-crypt vector. The staged mount, umount, agetty and login executables loaded with the SDK interpreter. Authenticated serial login under systemd remains part of boot integration.
+A private QEMU guest parsed mount information with libmount, decoded a block-device tag with libblkid, round-tripped a UUID, parsed XML with Expat and checked a SHA512-crypt vector. The staged mount, umount, agetty and login executables loaded with the SDK interpreter. The complete Util-linux profile passed disposable filesystem/swap and PTY checks, followed by authenticated serial login under systemd.
 
 ### systemd manager build
 
