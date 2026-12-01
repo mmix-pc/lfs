@@ -15,7 +15,7 @@ The fetch script uses the [selected package sources](../manifests/lfs-packages.t
 | Coreutils | GNU Coreutils 9.11 | All 102 book programs, translations and manuals are built with ACL, xattr, GMP, Libcap and OpenSSL support. The recipe applies the LFS i18n patch. stdbuf preloading and buffering modes pass with the updated LLVM libc. |
 | Diffutils | GNU Diffutils 3.12 | Builds cmp, diff, diff3 and sdiff, with Gettext catalogs and upstream manuals. Gnulib replacements handle cross-locale probes and zero-size allocation semantics. |
 | Findutils | GNU Findutils 4.11.0 | Builds find, xargs, locate, updatedb and frcode, with catalogs and manuals. The locate database resides in /var/lib/locate. |
-| Grep | GNU Grep 3.12 | Static grep with basic, extended and fixed-string matching. Perl-compatible regex support is disabled. |
+| Grep | GNU Grep 3.12 | Shared PCRE2 and Gettext enable Perl-compatible expressions and NLS. Installs grep, egrep and fgrep with catalogs and manuals; the compatibility wrappers follow the book's warning removal. |
 | Sed | GNU Sed 4.10 | Static sed. Stream substitution verified on MMIX. |
 
 The [Bash recipe](../recipes/bash.sh) builds host tools in GNU C17 mode, uses the SDK libc's `clearerr` fallback and selects procfs descriptor paths for process substitution. The [MMIX patches](../patches/bash/) select POSIX process and terminal interfaces, guard an unavailable optional getconf limit and propagate installation failures. QEMU forwards terminal control characters to the guest for job control. Message catalogs are installed; translated diagnostics require LLVM-libc-compatible regional locale data, which is not yet included in production. Translation lookup was verified with separate test locale data.
@@ -27,7 +27,7 @@ Gnulib's zero-size malloc replacement handles its allocator behavior. Coreutils
 and Findutils synchronize seekable input through public stdio calls. Coreutils
 omits only the now-unused freadahead object, implements utime through utimensat,
 uses portable MMIX multiplication and selects the public getlocalename_l API.
-Diffutils and Findutils also use the public getlocalename_l API and target Gettext. Findutils retains the public-stdio adaptation and omits its unused freadahead object. Sed and Grep retain their reduced profiles. MMIX guest checks cover diff3/sdiff merge results and exit statuses, find -exec, xargs argument boundaries and failures, and an updatedb/locate round trip.
+Diffutils and Findutils also use the public getlocalename_l API and target Gettext. Findutils retains the public-stdio adaptation and omits its unused freadahead object. Grep's Gnulib test helpers use the same public locale interface. Its translations require regional locale data, which is not yet included in production. Sed retains its reduced profile. MMIX guest checks cover diff3/sdiff merge results and exit statuses, find -exec, xargs argument boundaries and failures, and an updatedb/locate round trip.
 
 Coreutils guest checks passed file operations, non-root ownership restrictions,
 ACL/xattr preservation on tmpfs, checksum vectors, large-integer arithmetic and
