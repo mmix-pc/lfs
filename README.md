@@ -28,4 +28,4 @@ The fetch step requires network access to populate a fresh cache. Package target
 
 Run `make image` to build the selected packages, assemble the production root filesystem and write `$(OUT_DIR)/rootfs.cpio.gz`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/rootfs/`.
 
-Run `make run` to launch an existing bootable kernel and initramfs from `$(OUT_DIR)`. The target LFS system uses systemd as PID 1. Production boot support is still in development.
+Run `make run` to launch an existing bootable kernel and initramfs from `$(OUT_DIR)` directly with MMIX QEMU. GRUB is excluded; disk and BIOS/UEFI boot are outside the supported boot path. The target LFS system uses systemd as PID 1. Production boot support is still in development.

@@ -2,9 +2,11 @@
 
 The [LFS 13.1-systemd source inventory](../manifests/lfs-baseline.tsv) records the book's package and documentation archives and all published patches. Each patch row gives the version of the package it applies to. The URLs and MD5 values match the book's [package list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/packages.html), [patch list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/patches.html), [download list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/wget-list-systemd) and [checksums](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/md5sums).
 
-The [scope exclusions](../manifests/lfs-exclusions.tsv) remove GNU Binutils, GCC and Glibc, together with Glibc-specific patches, from the current MMIX package requirements. The LLVM SDK remains the compiler, linker and libc provider. The baseline inventory is retained unchanged as the upstream reference; excluded packages do not require guest-native replacements for coverage acceptance.
+The [scope exclusions](../manifests/lfs-exclusions.tsv) remove GNU Binutils, GCC, Glibc and GRUB, together with Glibc-specific patches, from the current MMIX package requirements. The LLVM SDK remains the compiler, linker and libc provider. The baseline inventory is retained unchanged as the upstream reference; excluded packages do not require guest-native replacements for coverage acceptance.
 
 The fetch script uses the [selected package sources](../manifests/lfs-packages.tsv) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
+
+The bootloader role is supplied by QEMU’s direct MMIX ELF kernel and initramfs loading path. The launcher selects the virt machine with elf-startup=platform and -bios none, passes vmlinux and rootfs.cpio.gz, and starts systemd through rdinit=/init. GRUB is intentionally neither built nor installed; its official baseline entry remains for provenance. This contract covers the direct-QEMU RAM-root system, with no disk installation or BIOS/UEFI boot support.
 
 | Component | MMIX selection | Status |
 | --- | --- | --- |

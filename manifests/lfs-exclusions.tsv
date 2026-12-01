@@ -4,3 +4,4 @@ GCC	Excluded from the current MMIX package scope by project decision; retain Cla
 Glibc	Excluded from the current MMIX package scope by project decision; retain LLVM libc.
 Glibc Upstream Fixes Patch	Applies only to the excluded Glibc package.
 Glibc FHS Patch	Applies only to the excluded Glibc package.
+GRUB	Excluded by project decision; MMIX QEMU directly loads the kernel and initramfs. Disk and BIOS/UEFI boot are outside the selected boot contract.
