@@ -2221,3 +2221,13 @@ file  usr/share/locale/vi/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale
 file  usr/share/locale/zh_CN/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/zh_CN/LC_MESSAGES/sed.mo
 file  usr/share/locale/zh_TW/LC_MESSAGES/sed.mo 0644 lfs/sed/stage/usr/share/locale/zh_TW/LC_MESSAGES/sed.mo
 file  usr/share/man/man1/sed.1 0644 lfs/sed/stage/usr/share/man/man1/sed.1
+file  usr/bin/xmlwf 0755 lfs/expat/stage/usr/bin/xmlwf
+link  usr/lib/libexpat.so 0777 libexpat.so.1
+dir   usr/share/doc/expat 0755
+file  usr/share/doc/expat/AUTHORS 0644 lfs/expat/stage/usr/share/doc/expat/AUTHORS
+file  usr/share/doc/expat/changelog 0644 lfs/expat/stage/usr/share/doc/expat/changelog
+dir   usr/share/doc/expat-2.8.3 0755
+file  usr/share/doc/expat-2.8.3/ok.min.css 0644 lfs/expat/stage/usr/share/doc/expat-2.8.3/ok.min.css
+file  usr/share/doc/expat-2.8.3/reference.html 0644 lfs/expat/stage/usr/share/doc/expat-2.8.3/reference.html
+file  usr/share/doc/expat-2.8.3/style.css 0644 lfs/expat/stage/usr/share/doc/expat-2.8.3/style.css
+file  usr/share/man/man1/xmlwf.1 0644 lfs/expat/stage/usr/share/man/man1/xmlwf.1
