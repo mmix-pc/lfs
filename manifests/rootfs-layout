@@ -2457,3 +2457,37 @@ file  usr/share/man/man8/systemd-udevd-varlink.socket.8 0644 lfs/systemd/stage/u
 file  usr/share/man/man8/systemd-update-utmp.service.8 0644 lfs/systemd/stage/usr/share/man/man8/systemd-update-utmp.service.8
 file  usr/share/man/man8/systemd-update-utmp.8 0644 lfs/systemd/stage/usr/share/man/man8/systemd-update-utmp.8
 file  usr/share/man/man8/udevadm.8 0644 lfs/systemd/stage/usr/share/man/man8/udevadm.8
+
+# M4 macro processor, message catalogs and documentation.
+file  usr/bin/m4 0755 lfs/m4/stage/usr/bin/m4
+file  usr/share/info/m4.info 0644 lfs/m4/stage/usr/share/info/m4.info
+file  usr/share/info/m4.info-1 0644 lfs/m4/stage/usr/share/info/m4.info-1
+file  usr/share/info/m4.info-2 0644 lfs/m4/stage/usr/share/info/m4.info-2
+file  usr/share/locale/bg/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/bg/LC_MESSAGES/m4.mo
+file  usr/share/locale/cs/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/cs/LC_MESSAGES/m4.mo
+file  usr/share/locale/da/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/da/LC_MESSAGES/m4.mo
+file  usr/share/locale/de/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/de/LC_MESSAGES/m4.mo
+file  usr/share/locale/el/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/el/LC_MESSAGES/m4.mo
+file  usr/share/locale/eo/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/eo/LC_MESSAGES/m4.mo
+file  usr/share/locale/es/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/es/LC_MESSAGES/m4.mo
+file  usr/share/locale/fi/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/fi/LC_MESSAGES/m4.mo
+file  usr/share/locale/fr/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/fr/LC_MESSAGES/m4.mo
+file  usr/share/locale/ga/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ga/LC_MESSAGES/m4.mo
+file  usr/share/locale/gl/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/gl/LC_MESSAGES/m4.mo
+file  usr/share/locale/hr/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/hr/LC_MESSAGES/m4.mo
+file  usr/share/locale/id/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/id/LC_MESSAGES/m4.mo
+file  usr/share/locale/ja/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ja/LC_MESSAGES/m4.mo
+file  usr/share/locale/ka/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ka/LC_MESSAGES/m4.mo
+file  usr/share/locale/ko/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ko/LC_MESSAGES/m4.mo
+file  usr/share/locale/nl/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/nl/LC_MESSAGES/m4.mo
+file  usr/share/locale/pl/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/pl/LC_MESSAGES/m4.mo
+file  usr/share/locale/pt_BR/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/pt_BR/LC_MESSAGES/m4.mo
+file  usr/share/locale/ro/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ro/LC_MESSAGES/m4.mo
+file  usr/share/locale/ru/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/ru/LC_MESSAGES/m4.mo
+file  usr/share/locale/sr/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/sr/LC_MESSAGES/m4.mo
+file  usr/share/locale/sv/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/sv/LC_MESSAGES/m4.mo
+file  usr/share/locale/uk/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/uk/LC_MESSAGES/m4.mo
+file  usr/share/locale/vi/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/vi/LC_MESSAGES/m4.mo
+file  usr/share/locale/zh_CN/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/zh_CN/LC_MESSAGES/m4.mo
+file  usr/share/locale/zh_TW/LC_MESSAGES/m4.mo 0644 lfs/m4/stage/usr/share/locale/zh_TW/LC_MESSAGES/m4.mo
+file  usr/share/man/man1/m4.1 0644 lfs/m4/stage/usr/share/man/man1/m4.1
