@@ -34,7 +34,9 @@ meson setup "$work/obj" "$work/src" --cross-file "$work/mmix.ini" --wrap-mode=no
     -Dauto_features=disabled -Dsystemd=enabled -Depoll=enabled -Dinotify=enabled \
     -Dsystemd_system_unitdir=/usr/lib/systemd/system \
     -Dsystemd_user_unitdir=/usr/lib/systemd/user -Druntime_dir=/run \
-    -Dtraditional_activation=false -Ddbus_user=messagebus -Dmodular_tests=disabled -Dinstalled_tests=false
+    -Dsession_socket_dir=/tmp -Dtraditional_activation=true -Ddbus_user=messagebus \
+    -Dmodular_tests=disabled -Dinstalled_tests=false
 meson compile -C "$work/obj" -j "${JOBS:-4}"
 meson install -C "$work/obj" --no-rebuild --destdir "$work/stage"
-publish_package dbus-daemon
+publish_package dbus-daemon dbus-send dbus-monitor dbus-run-session dbus-test-tool \
+    dbus-update-activation-environment dbus-uuidgen dbus-launch dbus-cleanup-sockets

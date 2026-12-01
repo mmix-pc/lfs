@@ -2242,3 +2242,33 @@ file  usr/share/man/man3/crypt_r.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/c
 file  usr/share/man/man3/crypt_ra.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_ra.3
 file  usr/share/man/man3/crypt_rn.3 0644 lfs/libxcrypt/stage/usr/share/man/man3/crypt_rn.3
 file  usr/share/man/man5/crypt.5 0644 lfs/libxcrypt/stage/usr/share/man/man5/crypt.5
+file  usr/bin/dbus-cleanup-sockets 0755 lfs/dbus/stage/usr/bin/dbus-cleanup-sockets
+file  usr/bin/dbus-launch 0755 lfs/dbus/stage/usr/bin/dbus-launch
+file  usr/bin/dbus-monitor 0755 lfs/dbus/stage/usr/bin/dbus-monitor
+file  usr/bin/dbus-run-session 0755 lfs/dbus/stage/usr/bin/dbus-run-session
+file  usr/bin/dbus-test-tool 0755 lfs/dbus/stage/usr/bin/dbus-test-tool
+file  usr/bin/dbus-update-activation-environment 0755 lfs/dbus/stage/usr/bin/dbus-update-activation-environment
+file  usr/bin/dbus-uuidgen 0755 lfs/dbus/stage/usr/bin/dbus-uuidgen
+link  usr/lib/libdbus-1.so 0777 libdbus-1.so.3
+dir   usr/lib/systemd/system/sockets.target.wants 0755
+link  usr/lib/systemd/system/sockets.target.wants/dbus.socket 0777 ../dbus.socket
+dir   usr/lib/systemd/user 0755
+file  usr/lib/systemd/user/dbus.socket 0644 lfs/dbus/stage/usr/lib/systemd/user/dbus.socket
+dir   usr/lib/systemd/user/sockets.target.wants 0755
+link  usr/lib/systemd/user/sockets.target.wants/dbus.socket 0777 ../dbus.socket
+file  usr/share/dbus-1/session.conf 0644 lfs/dbus/stage/usr/share/dbus-1/session.conf
+dir   usr/share/doc/dbus 0755
+file usr/share/doc/dbus/diagram.png 0644 lfs/dbus/stage/usr/share/doc/dbus/diagram.png
+file usr/share/doc/dbus/diagram.svg 0644 lfs/dbus/stage/usr/share/doc/dbus/diagram.svg
+dir   usr/share/doc/dbus/examples 0755
+file usr/share/doc/dbus/examples/GetAllMatchRules.py 0644 lfs/dbus/stage/usr/share/doc/dbus/examples/GetAllMatchRules.py
+file usr/share/doc/dbus/examples/example-session-disable-stats.conf 0644 lfs/dbus/stage/usr/share/doc/dbus/examples/example-session-disable-stats.conf
+file usr/share/doc/dbus/examples/example-system-enable-stats.conf 0644 lfs/dbus/stage/usr/share/doc/dbus/examples/example-system-enable-stats.conf
+file usr/share/doc/dbus/examples/example-system-hardening-without-traditional-activation.conf 0644 lfs/dbus/stage/usr/share/doc/dbus/examples/example-system-hardening-without-traditional-activation.conf
+file usr/share/doc/dbus/index.html 0644 lfs/dbus/stage/usr/share/doc/dbus/index.html
+file usr/share/doc/dbus/system-activation.txt 0644 lfs/dbus/stage/usr/share/doc/dbus/system-activation.txt
+dir   usr/share/xml 0755
+dir   usr/share/xml/dbus-1 0755
+file  usr/share/xml/dbus-1/busconfig.dtd 0644 lfs/dbus/stage/usr/share/xml/dbus-1/busconfig.dtd
+file  usr/share/xml/dbus-1/catalog.xml 0644 lfs/dbus/stage/usr/share/xml/dbus-1/catalog.xml
+file  usr/share/xml/dbus-1/introspect.dtd 0644 lfs/dbus/stage/usr/share/xml/dbus-1/introspect.dtd
