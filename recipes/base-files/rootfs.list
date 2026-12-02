@@ -1,3 +1,31 @@
+# System-level directories, layout links and boot device metadata.
+dir . 0755
+link bin 0777 usr/bin
+dir dev 0755
+dir etc 0755
+link lib 0777 usr/lib
+dir proc 0555
+dir root 0700
+dir run 0755
+link sbin 0777 usr/sbin
+dir sys 0555
+dir tmp 1777
+dir usr 0755
+dir var 0755
+char dev/console 0600 5:1
+dir dev/pts 0755
+dir dev/shm 1777
+dir run/lock 0755
+dir usr/bin 0755
+dir usr/lib 0755
+dir usr/sbin 0755
+dir usr/share 0755
+dir var/lib 0755
+link var/lock 0777 ../run/lock
+dir var/log 0755
+link var/run 0777 ../run
+dir var/tmp 1777
+
 # Production selection from this package stage.
 link init 0777 usr/lib/systemd/systemd
 file etc/fstab 0644

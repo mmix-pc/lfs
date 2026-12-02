@@ -215,9 +215,6 @@ def assemble(args):
             fail(f"path conflict: {path}: {previous['owner']} / {entry['owner']}")
         merged[path] = entry
 
-    for entry in read_rules(args.base):
-        entry["owner"] = "@base"
-        add(entry)
     packages = args.packages
     if len(packages) != len(set(packages)):
         fail("duplicate selected package")
@@ -248,7 +245,7 @@ def assemble(args):
             add(entry)
     entries = complete_directories(list(merged.values()))
     for entry in entries:
-        entry.setdefault("owner", "@base")
+        entry.setdefault("owner", "@implicit")
     tree = args.output / "tree"
     write_tree(entries, tree, roots)
     root = tree.resolve()
@@ -279,7 +276,6 @@ def main():
     p.add_argument("--rules", type=Path, required=True)
     p.add_argument("--work", type=Path, required=True)
     p = sub.add_parser("assemble")
-    p.add_argument("--base", type=Path, required=True)
     p.add_argument("--build", type=Path, required=True)
     p.add_argument("--recipes", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)

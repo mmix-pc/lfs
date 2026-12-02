@@ -12,7 +12,7 @@ work=$(mktemp -d "$IMAGE_BUILD_DIR/.rootfs-generation.XXXXXX")
 trap '[[ ! -d "$work" ]] || { chmod -R u+rwX "$work"; rm -rf -- "$work"; }' EXIT
 read -r -a packages <<< "${ROOTFS_PACKAGES:?Select packages through make rootfs}"
 python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \
-    --base "$project_root/manifests/rootfs-base" --build "$BUILD_DIR" \
+    --build "$BUILD_DIR" \
     --recipes "$project_root/recipes" --output "$work" "${packages[@]}"
 
 rootfs="$work/tree"

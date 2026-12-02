@@ -35,7 +35,7 @@ rootfs-packages:
 	@printf '%s\n' $(ROOTFS_PACKAGES)
 
 rootfs: $(ROOTFS_PACKAGES) $(ROOTFS_RULES)
-rootfs: manifests/rootfs-base images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/lfs/assemble-rootfs.sh scripts/lfs/rootfs-content.py scripts/lfs/check-rootfs-elf.py
+rootfs: images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/lfs/assemble-rootfs.sh scripts/lfs/rootfs-content.py scripts/lfs/check-rootfs-elf.py
 	bash scripts/lfs/assemble-rootfs.sh
 
 image: rootfs
