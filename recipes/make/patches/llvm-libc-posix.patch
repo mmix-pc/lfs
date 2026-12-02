@@ -1,0 +1,9 @@
+--- a/src/makeint.h
++++ b/src/makeint.h
+@@ -111,0 +112,6 @@
++#endif
++
++/* LLVM libc on Linux supplies the POSIX interfaces used here, but does not
++   yet define _POSIX_VERSION.  Keep this compatibility choice local to Make.  */
++#if !defined (POSIX) && defined (__LLVM_LIBC__) && defined (__linux__)
++# define POSIX 1

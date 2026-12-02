@@ -10,6 +10,7 @@ expat
 findutils
 grep
 m4
+make
 pcre2
 perl
 sed
