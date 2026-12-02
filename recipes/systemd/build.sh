@@ -18,7 +18,7 @@ meson compile -C "$configured/obj" -j "${JOBS:-4}"
 work=$(mktemp -d "$BUILD_DIR/lfs/systemd-install.XXXXXX")
 mkdir "$work/stage"
 meson install -C "$configured/obj" --no-rebuild --destdir "$work/stage"
-manuals=$(cached_archive systemd-man-pages)
+manuals=$(cached_archive systemd systemd-man-pages)
 mkdir -p "$work/stage/usr/share/man"
 tar -xf "$manuals" --strip-components=1 -C "$work/stage/usr/share/man"
 test -x "$work/stage/usr/lib/systemd/systemd"

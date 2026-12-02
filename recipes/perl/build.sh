@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package perl
-cross=$(cached_archive perl-cross)
+cross=$(cached_archive perl perl-cross)
 target_environment
 tar -xf "$cross" --strip-components=1 -C "$work/src"
 apply_package_patches perl "$work/src" perl-cross

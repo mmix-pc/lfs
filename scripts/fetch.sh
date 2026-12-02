@@ -3,6 +3,8 @@ set -euo pipefail
 shopt -s inherit_errexit
 
 source "$(dirname "$0")/paths.sh"
+# Validate every pin before changing caches or private checkouts.
+sources=$(python3 "$project_root/scripts/sources.py" list)
 mkdir -p "$DOWNLOADS_DIR"/{archives,git,locks} "$BUILD_DIR/sources"
 
 # The lock covers creation, object transfer and publication of the pinned ref.
@@ -49,15 +51,12 @@ checkout_git() {
 }
 
 cache_archive() (
-    local source=$1 checksum=$2 dest part checksum_tool
-    if [[ $checksum =~ ^[0-9a-f]{32}$ ]]; then
-        checksum_tool=md5sum
-    elif [[ $checksum =~ ^[0-9a-f]{64}$ ]]; then
-        checksum_tool=sha256sum
-    else
-        echo "Invalid archive checksum: $checksum" >&2
-        return 1
-    fi
+    local source=$1 algorithm=$2 checksum=$3 dest part checksum_tool
+    case "$algorithm" in
+        md5) checksum_tool=md5sum ;;
+        sha256) checksum_tool=sha256sum ;;
+        *) echo "Unsupported archive checksum: $algorithm" >&2; return 1 ;;
+    esac
     dest="$DOWNLOADS_DIR/archives/$checksum/${source##*/}"
     exec 9>"$DOWNLOADS_DIR/locks/archive-$checksum"
     flock 9
@@ -73,19 +72,16 @@ cache_archive() (
     mv -T "$part" "$dest"
 )
 
-for manifest in manifests/{tools,lfs-packages}.tsv; do
-    while IFS=$'\t' read -r name kind source revision; do
-        case "$kind" in
-            kind) continue ;;
-            git)
-                repo=$(cache_git "$source" "$revision")
-                checkout_git "$repo" "$BUILD_DIR/sources/$name" "$revision" "$source"
-                ;;
-            archive) cache_archive "$source" "$revision" ;;
-            *) echo "Unknown source kind: $kind" >&2; exit 1 ;;
-        esac
-    done < "$manifest"
-done
+while IFS=$'\t' read -r name kind _version source algorithm checksum revision; do
+    case "$kind" in
+        git)
+            repo=$(cache_git "$source" "$revision")
+            checkout_git "$repo" "$BUILD_DIR/sources/$name" "$revision" "$source"
+            ;;
+        archive) cache_archive "$source" "$algorithm" "$checksum" ;;
+        *) echo "Unknown source kind: $kind" >&2; exit 1 ;;
+    esac
+done <<< "$sources"
 
 # Let Meson apply QEMU's wrap patches while sourcing Git objects from the cache.
 cd "$BUILD_DIR/sources/qemu"

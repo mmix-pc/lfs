@@ -2,14 +2,14 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
-prepare_package gperf
+prepare_package host-systemd-tools gperf
 
 # The template generator uses the upstream Python modules and their pure-Python backend.
 python3 -m venv --without-pip "$work/stage/usr"
 python="$work/stage/usr/bin/python3"
 site=$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 for module in markupsafe jinja2; do
-    archive=$(cached_archive "$module")
+    archive=$(cached_archive host-systemd-tools "$module")
     mkdir "$work/$module"
     tar -xf "$archive" -C "$work/$module" --strip-components=1
     cp -R "$work/$module/src/$module" "$site/"

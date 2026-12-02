@@ -5,15 +5,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
 cached_archive() {
-    local url checksum archive checksum_tool
-    IFS=$'\t' read -r url checksum < <(awk -F '\t' -v name="$1" \
-        '$1 == name && $2 == "archive" {print $3 "\t" $4}' manifests/lfs-packages.tsv)
-    [[ -n "$url" && "$checksum" =~ ^([0-9a-f]{32}|[0-9a-f]{64})$ ]] || {
-        echo "Missing archive pin for $1" >&2
-        return 1
-    }
-    checksum_tool=md5sum
-    [[ ${#checksum} != 64 ]] || checksum_tool=sha256sum
+    local owner=$1 name=${2:-$1} fields url algorithm checksum archive checksum_tool
+    fields=$(python3 "$project_root/scripts/sources.py" archive "$owner" "$name") || return
+    IFS=$'\t' read -r url algorithm checksum <<< "$fields"
+    case "$algorithm" in
+        md5) checksum_tool=md5sum ;;
+        sha256) checksum_tool=sha256sum ;;
+        *) echo "Unsupported archive checksum: $algorithm" >&2; return 1 ;;
+    esac
     archive="$DOWNLOADS_DIR/archives/$checksum/${url##*/}"
     printf '%s  %s\n' "$checksum" "$archive" | "$checksum_tool" -c - >&2 || return 1
     printf '%s\n' "$archive"
@@ -22,7 +21,7 @@ cached_archive() {
 prepare_package() {
     package=$1
     local archive
-    archive=$(cached_archive "$package")
+    archive=$(cached_archive "$package" "${2:-$package}")
     mkdir -p "$BUILD_DIR/lfs"
     work=$(mktemp -d "$BUILD_DIR/lfs/$package-build.XXXXXX")
     echo "Building $package in $work"
@@ -30,7 +29,7 @@ prepare_package() {
     tar -xf "$archive" --strip-components=1 -C "$work/src"
     if [[ "$package" == coreutils ]]; then
         local i18n
-        i18n=$(cached_archive coreutils-i18n)
+        i18n=$(cached_archive coreutils coreutils-i18n)
         patch -d "$work/src" -p1 < "$i18n"
     fi
     apply_package_patches "$package" "$work/src"
