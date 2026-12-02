@@ -49,20 +49,27 @@ checkout_git() {
 }
 
 cache_archive() (
-    local source=$1 checksum=$2 dest part
-    [[ $checksum =~ ^[0-9a-f]{32}$ ]]
+    local source=$1 checksum=$2 dest part checksum_tool
+    if [[ $checksum =~ ^[0-9a-f]{32}$ ]]; then
+        checksum_tool=md5sum
+    elif [[ $checksum =~ ^[0-9a-f]{64}$ ]]; then
+        checksum_tool=sha256sum
+    else
+        echo "Invalid archive checksum: $checksum" >&2
+        return 1
+    fi
     dest="$DOWNLOADS_DIR/archives/$checksum/${source##*/}"
     exec 9>"$DOWNLOADS_DIR/locks/archive-$checksum"
     flock 9
 
-    if [[ -f $dest ]] && printf '%s  %s\n' "$checksum" "$dest" | md5sum -c --status; then
+    if [[ -f $dest ]] && printf '%s  %s\n' "$checksum" "$dest" | "$checksum_tool" -c --status; then
         return
     fi
     mkdir -p "${dest%/*}"
     part=$(mktemp "$dest.XXXXXX")
     trap 'rm -f "$part"' EXIT
     curl -fL "$source" -o "$part"
-    printf '%s  %s\n' "$checksum" "$part" | md5sum -c -
+    printf '%s  %s\n' "$checksum" "$part" | "$checksum_tool" -c -
     mv -T "$part" "$dest"
 )
 

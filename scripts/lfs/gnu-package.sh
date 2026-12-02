@@ -5,15 +5,17 @@ source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
 cached_archive() {
-    local url checksum archive
+    local url checksum archive checksum_tool
     IFS=$'\t' read -r url checksum < <(awk -F '\t' -v name="$1" \
         '$1 == name && $2 == "archive" {print $3 "\t" $4}' manifests/lfs-packages.tsv)
-    [[ -n "$url" && "$checksum" =~ ^[0-9a-f]{32}$ ]] || {
+    [[ -n "$url" && "$checksum" =~ ^([0-9a-f]{32}|[0-9a-f]{64})$ ]] || {
         echo "Missing archive pin for $1" >&2
         return 1
     }
+    checksum_tool=md5sum
+    [[ ${#checksum} != 64 ]] || checksum_tool=sha256sum
     archive="$DOWNLOADS_DIR/archives/$checksum/${url##*/}"
-    printf '%s  %s\n' "$checksum" "$archive" | md5sum -c - >&2 || return 1
+    printf '%s  %s\n' "$checksum" "$archive" | "$checksum_tool" -c - >&2 || return 1
     printf '%s\n' "$archive"
 }
 
