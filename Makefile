@@ -30,7 +30,7 @@ export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
 export QEMU_MEMORY
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
-PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs rootfs-packages image run
+PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
 PACKAGE_EXTRA_TARGETS :=
 include $(wildcard recipes/*/package.mk)
@@ -64,12 +64,6 @@ llvm:
 
 qemu:
 	bash scripts/tools/build-qemu.sh
-
-linux-headers:
-	bash scripts/lfs/linux.sh headers
-
-kernel:
-	bash scripts/lfs/linux.sh kernel
 
 include rootfs.mk
 

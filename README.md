@@ -21,7 +21,7 @@ To prepare the tools and kernel from pinned sources, run these commands in order
 ```sh
 make fetch
 make tools
-make kernel
+make linux
 ```
 
 The fetch step requires network access to populate a fresh cache. Package targets can then use the cached sources and the MMIX toolchain.
