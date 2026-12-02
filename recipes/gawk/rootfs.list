@@ -1,0 +1,9 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/lib/gawk
+tree usr/libexec/awk
+tree usr/share/awk
+tree usr/share/info
+tree usr/share/man
+tree usr/share/locale
+tree usr/share/doc

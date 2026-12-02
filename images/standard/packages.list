@@ -8,6 +8,7 @@ dbus
 diffutils
 expat
 findutils
+gawk
 grep
 m4
 make
