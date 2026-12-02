@@ -2,8 +2,50 @@
 
 Each package lives in `recipes/<name>/`. GNU Make discovers its `build.sh`
 and reads its `package.mk`; adding a package does not require editing the
-root Makefile. Source pins remain in `manifests/` and adaptations in
-`recipes/<name>/patches/`.
+root Makefile. Source pins live in `recipes/<name>/sources.tsv` and adaptations
+in `recipes/<name>/patches/`. The upstream LFS baseline and host-tool pins remain
+in `manifests/`.
+
+## Sources
+
+A package's `sources.tsv` is the authoritative input for its source archives,
+upstream patches, separate documentation and dedicated build helpers. The tab-
+separated header is `name`, `kind`, `version`, `url`, `algorithm`, `digest`,
+`revision`. Use `-` for an inapplicable field; do not leave fields empty.
+
+Downloaded-file entries (including upstream patches) use `kind=archive`,
+an explicit version, `algorithm=md5` or
+`algorithm=sha256`, its lowercase hexadecimal digest, and `revision=-`.
+Git entries use `kind=git`, a full 40-character pinned commit in `revision`,
+and `algorithm=-` / `digest=-`. Their version may be `-` when no release is
+selected. Git branches are not substituted for pinned commits. URLs identify
+the upstream HTTP(S) resource without query strings or fragments.
+
+Source names are unique across package manifests and `manifests/tools.tsv`.
+An independent dependency owns its own pin. A helper used only by a recipe
+belongs to that recipe: Perl owns Perl-cross, and host-systemd-tools owns
+Gperf, Jinja2 and MarkupSafe. Systemd owns its separate manual archive.
+Shared build variants such as util-linux-bootstrap reuse the original
+package's manifest rather than duplicating source pins.
+
+`prepare_package NAME` reads the archive named NAME from that package's manifest.
+An optional second argument selects a different source name, as in
+`prepare_package host-systemd-tools gperf`. Additional inputs are read explicitly
+with `cached_archive OWNER SOURCE`, for example `cached_archive perl perl-cross`.
+Lookups do not fall back to another package or the upstream baseline.
+
+`make fetch` validates every manifest before updating caches or working trees,
+then discovers all `recipes/*/sources.tsv` automatically. The shared archive
+cache remains keyed by digest and filename; Git caches remain keyed by upstream
+URL, with pinned refs and per-entry locks. No cache migration is needed.
+`python3 scripts/sources.py list` provides a validated, normalized view without fetching.
+
+Linux has `recipes/linux/sources.tsv` but no ordinary package build script;
+`make kernel` and `make linux-headers` remain its entry points. A source-only
+directory does not become a Make package target. LLVM and QEMU retain the
+existing Git-only `name/kind/source/revision` format in `manifests/tools.tsv`.
+The LFS baseline and exclusion list are reference records, not build-input
+fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 
 ## Build and runtime dependencies
 

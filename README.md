@@ -1,6 +1,6 @@
 # MMIX Linux From Scratch
 
-This project provides recipes for building a Linux From Scratch (LFS) root filesystem for MMIX. It uses Clang and LLVM libc to build the target userspace and runs the MMIX Linux kernel under QEMU. The [source manifests](manifests/) pin the inputs. The [porting notes](docs/porting.md) record the LFS baseline, MMIX adaptations and build status.
+This project provides recipes for building a Linux From Scratch (LFS) root filesystem for MMIX. It uses Clang and LLVM libc to build the target userspace and runs the MMIX Linux kernel under QEMU. Package [recipes](recipes/) pin their sources; [manifests](manifests/) retain the LFS baseline and tool pins. The [porting notes](docs/porting.md) record the LFS baseline, MMIX adaptations and build status.
 
 ## Configuration
 
