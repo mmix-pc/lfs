@@ -1,6 +1,6 @@
 # Explicit image packages; runtime dependencies are expanded separately.
+base-files
 bash
-boot-files
 coreutils
 dbus
 diffutils

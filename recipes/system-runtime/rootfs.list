@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+file usr/lib/ld-llvm-mmix.so.1 0755
+file usr/lib/libc++abi.so.1 0755
+file usr/lib/libc.so.1 0755
+file usr/lib/libunwind.so.1 0755

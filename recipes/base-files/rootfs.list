@@ -8,10 +8,6 @@ link etc/os-release 0777 ../usr/lib/os-release
 file etc/passwd 0644
 file etc/shadow 0600
 file etc/shells 0644
-file usr/lib/ld-llvm-mmix.so.1 0755
-file usr/lib/libc++abi.so.1 0755
-file usr/lib/libc.so.1 0755
-file usr/lib/libunwind.so.1 0755
 file usr/lib/os-release 0644
 link etc/systemd/system/default.target 0777 ../../../usr/lib/systemd/system/multi-user.target
 file usr/lib/tmpfiles.d/boot.conf 0644
