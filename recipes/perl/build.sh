@@ -7,7 +7,7 @@ prepare_package perl
 cross=$(cached_archive perl-cross)
 target_environment
 tar -xf "$cross" --strip-components=1 -C "$work/src"
-apply_package_patches perl-cross "$work/src"
+apply_package_patches perl "$work/src" perl-cross
 
 # Compile/link probes see only the SDK and the selected target dependencies.
 deps="$work/deps"
