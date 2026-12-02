@@ -2,7 +2,7 @@
 
 Maintain formal documentation, code, comments and identifiers in English. Support MMIX only. Keep the root README focused on public setup, configuration, build and launch commands. Record package adaptations and evidence in docs/porting.md. Keep temporary task labels out of public files.
 
-Use GNU Make for public entry points and Bash for host-side scripts. Follow upstream build systems for individual packages. Keep dependencies pinned in manifests. Follow .editorconfig for four-space Bash indentation and tabs in Make recipes. Review scripts with bash -n and ShellCheck where available. Keep these instructions synchronized with build and formatting configuration.
+Use GNU Make for public entry points and Bash for host-side scripts. Follow upstream build systems for individual packages. Keep dependencies pinned in manifests. Keep each package in recipes/<name>/ with build.sh, package.mk and optional rootfs.list. Declare build and runtime dependencies separately; select production content only from that package stage. Follow .editorconfig for four-space Bash indentation and tabs in Make recipes. Review scripts with bash -n and ShellCheck where available. Keep these instructions synchronized with build and formatting configuration.
 
 Use LLVM_PREFIX to select the target SDK and scripts/lfs/target-build.sh to translate TARGET_OPTIMIZATION and TARGET_DEBUG for target userspace packages. Keep SDK, kernel and host-tool build policies separate.
 

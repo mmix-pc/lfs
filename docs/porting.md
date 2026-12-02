@@ -133,4 +133,11 @@ GDBM currently supplies the shared dependency; its standalone tools and document
 
 The Linux and LLVM pins were verified against the MMIX forks’ default branches. The QEMU pin records the fork revision selected at project creation. LFS archive rows use the upstream MD5 value for download integrity. The additional Perl-cross build helper uses its pinned release SHA-256; archive fetch and cache checks accept either digest length. Patch files maintained here belong under `patches/<package>/`. Each directory declares application order in its `series` file, with one patch filename per line. Blank lines and lines beginning with # are ignored. The build validates missing files, duplicates and unlisted patches before applying the series.
 
-Image assembly reads file payloads from `$(BUILD_DIR)/rootfs/`. The packager writes character devices from the layout directly into the archive using the kernel’s host tool `gen_init_cpio`. If the kernel build has not produced the tool yet, it is compiled from the configured Linux source. Package recipes install into private stages. The assembler copies the selected payloads and creates the directories and links declared in `manifests/rootfs-layout`. Replacing an existing staging tree uses GNU mv with atomic exchange support. Install reviewed static files from `rootfs-overlay/` individually. Use a separate staging tree and image for development fixtures.
+Package recipes publish a complete stage and a separate production selection.
+The [package rules](recipes.md) describe per-package ownership, runtime dependencies
+and conflict checks. `manifests/rootfs-base` defines the system skeleton, and
+`manifests/rootfs-packages` selects the image packages. Assembly publishes the
+production tree and its manifest/device metadata as one generation. The packager
+reads that generation under the build lock and emits device nodes using the
+kernel's host `gen_init_cpio` tool. Private development fixtures use separate
+staging trees and images.

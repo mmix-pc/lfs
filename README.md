@@ -14,7 +14,7 @@ The default ordinary user is `lfs` (UID/GID 1000), with `/home/lfs` and `/bin/ba
 
 ## Build and run
 
-Run `make help` to list project commands and available package targets. Make discovers packages from the [recipes directory](recipes/). Use `make <package>` with a name from that list.
+Run `make help` to list project commands and available package targets. Make discovers packages from the [recipes directory](recipes/). Use `make <package>` with a name from that list. `make rootfs-packages` lists the selected image packages and their runtime dependencies. See [package organization](docs/recipes.md) for recipe and installation rules.
 
 To prepare the tools and kernel from pinned sources, run these commands in order.
 
