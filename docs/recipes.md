@@ -3,7 +3,7 @@
 Each package lives in `recipes/<name>/`. GNU Make discovers its `build.sh`
 and reads its `package.mk`; adding a package does not require editing the
 root Makefile. Source pins remain in `manifests/` and adaptations in
-`patches/<name>/`.
+`recipes/<name>/patches/`.
 
 ## Build and runtime dependencies
 
@@ -31,6 +31,26 @@ closure, including cycles, independently of the build graph. `make rootfs-packag
 prints the resulting list. Declare script, service and dynamically loaded module
 dependencies explicitly; the ELF audit checks library closure but cannot discover
 all runtime dependencies.
+
+## Patches
+
+Local patches belong to `recipes/<name>/patches/`. Its `series` file determines
+application order; blank lines and lines starting with `#` are ignored. The
+shared helper validates missing, duplicate and unlisted patches before applying
+the series. `prepare_package` applies the package's series automatically.
+
+A build helper's patches live in a named subdirectory of its consuming package.
+For example, Perl overlays the pinned Perl-cross source and then calls:
+
+```bash
+apply_package_patches perl "$work/src" perl-cross
+```
+
+This selects `recipes/perl/patches/perl-cross/series` independently of Perl's own
+series. An explicitly named component must exist. Subdirectories are not applied
+recursively. A package without a patch directory needs no empty series file.
+Downloaded upstream patches remain pinned in the source manifest and stored in
+the shared download cache; they are not copied into the recipe directory.
 
 ## Production rules
 
