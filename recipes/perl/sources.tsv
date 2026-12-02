@@ -1,0 +1,3 @@
+name	kind	version	url	algorithm	digest	revision
+perl	archive	5.44.0	https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz	md5	55761cf1543af326492fd194647796d1	-
+perl-cross	archive	1.6.5	https://github.com/arsv/perl-cross/releases/download/1.6.5/perl-cross-1.6.5.tar.gz	sha256	81130cd4b8c6d9eb2a1959f37d44391a46ad6a6794fc41fed5441f74e85e3dd0	-

@@ -1,0 +1,3 @@
+name	kind	version	url	algorithm	digest	revision
+systemd	archive	261.2	https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz	md5	e3f04ccc83a28ec5e80c5432bb8329f5	-
+systemd-man-pages	archive	261.2	https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-261.2.tar.xz	md5	4c5533c1a2d0921dd4c5b5e6b8902570	-
