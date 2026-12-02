@@ -17,7 +17,7 @@ DOWNLOADS_DIR ?= $(CURDIR)/downloads
 
 LLVM_PREFIX ?= $(BUILD_DIR)/install/llvm
 QEMU_PREFIX ?= $(BUILD_DIR)/install/qemu
-QEMU_MEMORY ?= 512M
+QEMU_MEMORY ?= 1G
 LINUX_SOURCE ?= $(BUILD_DIR)/sources/linux
 JOBS ?= 4
 TARGET_OPTIMIZATION ?= 2
