@@ -1,4 +1,26 @@
-rootfs: bash boot-files coreutils dbus diffutils expat findutils grep m4 pcre2 perl sed shadow systemd util-linux
+# Runtime closure is separate from the prerequisites used to compile packages.
+ROOTFS_SELECTED := $(shell sed -e 's/\#.*//' manifests/rootfs-packages)
+rootfs-runtime = $(sort $(foreach package,$(1),$(ROOTFS_RUNTIME_$(package))))
+rootfs-closure = $(if $(filter-out $(1),$(call rootfs-runtime,$(1))),$(call rootfs-closure,$(sort $(1) $(call rootfs-runtime,$(1)))),$(sort $(1)))
+ROOTFS_PACKAGES := $(call rootfs-closure,$(ROOTFS_SELECTED))
 
-rootfs: manifests/rootfs-layout scripts/lfs/assemble-rootfs.sh scripts/lfs/check-rootfs-elf.py
+ifneq ($(filter-out $(PACKAGE_TARGETS),$(ROOTFS_PACKAGES)),)
+$(error Unknown rootfs packages: $(filter-out $(PACKAGE_TARGETS),$(ROOTFS_PACKAGES)))
+endif
+ifeq ($(strip $(ROOTFS_PACKAGES)),)
+$(error No rootfs packages selected)
+endif
+
+ROOTFS_RULES := $(addsuffix /rootfs.list,$(addprefix recipes/,$(ROOTFS_PACKAGES)))
+ifneq ($(filter-out $(wildcard $(ROOTFS_RULES)),$(ROOTFS_RULES)),)
+$(error Selected packages have no production rules: $(filter-out $(wildcard $(ROOTFS_RULES)),$(ROOTFS_RULES)))
+endif
+
+export ROOTFS_PACKAGES
+
+rootfs-packages:
+	@printf '%s\n' $(ROOTFS_PACKAGES)
+
+rootfs: $(ROOTFS_PACKAGES) $(ROOTFS_RULES)
+rootfs: manifests/rootfs-base manifests/rootfs-packages scripts/lfs/assemble-rootfs.sh scripts/lfs/rootfs-content.py scripts/lfs/check-rootfs-elf.py
 	bash scripts/lfs/assemble-rootfs.sh

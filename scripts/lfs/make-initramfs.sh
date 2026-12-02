@@ -13,10 +13,13 @@ fail() {
 exec {lock}<"$BUILD_DIR"
 flock --shared "$lock"
 rootfs="$BUILD_DIR/rootfs"
-if [[ ! -d "$rootfs" || -z "$(find "$rootfs" -mindepth 1 -printf x -quit)" ]]; then
-    echo "Stage production files in $rootfs first." >&2
-    exit 1
-fi
+[[ -d "$rootfs" ]] || fail "missing production tree: $rootfs"
+rootfs=$(realpath -e -- "$rootfs")
+[[ -n "$(find "$rootfs" -mindepth 1 -printf x -quit)" ]] || fail 'empty production tree'
+# Resolve the metadata beside this exact generation while holding the tree lock.
+generation=$(dirname -- "$rootfs")
+devices="$generation/devices.tsv"
+[[ -f "$devices" ]] || fail 'missing rootfs generation metadata; run make rootfs'
 
 mkdir -p "$OUT_DIR"
 image=$(mktemp "$OUT_DIR/.rootfs.XXXXXX")
@@ -64,7 +67,7 @@ while read -r type path mode numbers extra; do
     fi
     printf 'nod %s %s 0 0 c %s %s\n' "$path" "$mode" "$major" "$minor"
     emitted[$path]=char
-done < "$project_root/manifests/rootfs-layout" > "$work/devices.list"
+done < "$devices" > "$work/devices.list"
 
 # Append staged entries to the same newc archive, preserving arbitrary filenames and hard links.
 "$generator" -o "$work/rootfs.cpio" "$work/devices.list"

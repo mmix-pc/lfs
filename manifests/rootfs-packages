@@ -1,0 +1,16 @@
+# Explicit image packages; runtime dependencies are expanded separately.
+bash
+boot-files
+coreutils
+dbus
+diffutils
+expat
+findutils
+grep
+m4
+pcre2
+perl
+sed
+shadow
+systemd
+util-linux

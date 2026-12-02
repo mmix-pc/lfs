@@ -3,84 +3,39 @@ set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
 
-fail() {
-    echo "rootfs: $*" >&2
-    exit 1
-}
-
 mkdir -p "$BUILD_DIR"
 exec {lock}<"$BUILD_DIR"
 flock --exclusive "$lock"
 
-rootfs="$BUILD_DIR/rootfs"
-[[ ! -L "$rootfs" && ( ! -e "$rootfs" || -d "$rootfs" ) ]] || fail "expected a directory at $rootfs"
-work=$(mktemp -d "$(realpath -e -- "$BUILD_DIR")/.rootfs.XXXXXX")
+# A generation publishes the tree and its manifest/device metadata together.
+work=$(mktemp -d "$BUILD_DIR/.rootfs-generation.XXXXXX")
+trap '[[ ! -d "$work" ]] || { chmod -R u+rwX "$work"; rm -rf -- "$work"; }' EXIT
+read -r -a packages <<< "${ROOTFS_PACKAGES:?Select packages through make rootfs}"
+python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \
+    --base "$project_root/manifests/rootfs-base" --build "$BUILD_DIR" \
+    --recipes "$project_root/recipes" --output "$work" "${packages[@]}"
 
-cleanup() {
-    # A previous tree may contain read-only directories with children.
-    find "$work" -type d -exec chmod u+rwx -- {} \;
-    rm -rf -- "$work"
+rootfs="$work/tree"
+[[ -x "$rootfs/bin/sh" && "$rootfs/bin/sh" -ef "$rootfs/usr/bin/bash" ]] || {
+    echo 'rootfs: unresolved shell: /bin/sh' >&2; exit 1;
 }
+[[ -x "$rootfs/init" && "$rootfs/init" -ef "$rootfs/usr/lib/systemd/systemd" ]] || {
+    echo 'rootfs: unresolved systemd init' >&2; exit 1;
+}
+python3 "$project_root/scripts/lfs/check-rootfs-elf.py" "$rootfs" "$LLVM_PREFIX/bin/llvm-readelf"
 
-trap '[[ ! -d "$work" ]] || cleanup' EXIT
-declare -A entries=()
-links=()
-while read -r type path mode input extra; do
-    [[ -n "$type" && "$type" != '#'* ]] || continue
-    [[ -n "$path" && -z "$extra" && "$mode" =~ ^[0-7]{4}$ ]] || fail "invalid entry: $type $path"
-    [[ ! -v "entries[$path]" ]] || fail "duplicate destination: $path"
-    if [[ "$path" != . ]]; then
-        [[ "$path" =~ ^([a-zA-Z0-9._+@:/-]|\[|\])+$ && "/$path/" != *//* &&
-            "/$path/" != */../* && "/$path/" != */./* ]] || fail "invalid guest path: $path"
-        parent=$(dirname -- "$path")
-        [[ "${entries[$parent]:-}" == dir ]] || fail "missing directory: $parent"
+ln -s "${work##*/}/tree" "$work/current"
+if [[ -e "$BUILD_DIR/rootfs" || -L "$BUILD_DIR/rootfs" ]]; then
+    # Also supports the first migration from a directory to a generation link.
+    mv -T --exchange --no-copy -- "$work/current" "$BUILD_DIR/rootfs"
+    trap - EXIT
+    if [[ -L "$work/current" ]]; then
+        rm -- "$work/current"
+    else
+        mv -T -- "$work/current" "$work/previous-rootfs"
     fi
-    entries[$path]=$type
-    dest="$work/$path"
-
-    case "$type" in
-        dir)
-            [[ -z "$input" ]] || fail "unexpected directory input: $input"
-            if [[ "$path" != . ]]; then
-                mkdir -- "$dest"
-            fi
-            chmod "$mode" "$dest"
-            ;;
-        file)
-            source_file="$BUILD_DIR/$input"
-            [[ -f "$source_file" && ! -L "$source_file" ]] || fail "missing regular file: $source_file"
-            install -m "$mode" -T -- "$source_file" "$dest"
-            ;;
-        char)
-            # The packager emits this device directly into the archive.
-            [[ "$input" =~ ^[0-9]+:[0-9]+$ ]] || fail "invalid device numbers: $input"
-            ;;
-        link)
-            [[ "$mode" == 0777 && -n "$input" && "$input" != /* ]] || fail "invalid link: $path"
-            ln -sT -- "$input" "$dest"
-            links+=("$dest")
-            ;;
-        *) fail "unknown entry type: $type" ;;
-    esac
-done < "$project_root/manifests/rootfs-layout"
-
-for link in "${links[@]}"; do
-    # This procfs link becomes resolvable after PID 1 mounts /proc.
-    if [[ "$link" == "$work/etc/mtab" && $(readlink -- "$link") == ../proc/self/mounts ]]; then
-        continue
-    fi
-    resolved=$(realpath -e -- "$link") || fail "unresolved link: $link"
-    [[ "$resolved" == "$work" || "$resolved" == "$work/"* ]] || fail "link escapes guest root: $link"
-done
-
-[[ -x "$work/bin/sh" && "$work/bin/sh" -ef "$work/usr/bin/bash" ]] || fail "unresolved shell: /bin/sh"
-
-[[ -x "$work/init" && "$work/init" -ef "$work/usr/lib/systemd/systemd" ]] || fail "unresolved systemd init"
-
-python3 "$project_root/scripts/lfs/check-rootfs-elf.py" "$work" "$LLVM_PREFIX/bin/llvm-readelf"
-
-if [[ -d "$rootfs" ]]; then
-    mv -T --exchange --no-copy -- "$work" "$rootfs"
 else
-    mv -T -- "$work" "$rootfs"
+    mv -T -- "$work/current" "$BUILD_DIR/rootfs"
 fi
+# Previous generations are retained just like private package build directories.
+trap - EXIT

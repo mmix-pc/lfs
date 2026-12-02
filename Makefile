@@ -30,7 +30,7 @@ export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
 export QEMU_MEMORY
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
-PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs image run
+PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs rootfs-packages image run
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
 TARGET_CONFLICTS := $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS))
 
