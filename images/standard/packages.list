@@ -11,6 +11,7 @@ findutils
 grep
 m4
 make
+patch
 pcre2
 perl
 sed
