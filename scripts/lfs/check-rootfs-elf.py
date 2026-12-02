@@ -34,9 +34,11 @@ for path in root.rglob("*"):
             with path.open("rb") as stream:
                 shebang = stream.readline(256).strip()
             shell = re.fullmatch(br"#![ \t]*(/bin/(?:ba)?sh)(?:[ \t]+-)?", shebang)
-            if shell is None:
-                fail(path, "expected an MMIX executable or a supported shell script")
-            scripts[path] = in_guest(root / shell[1].decode().lstrip("/"))
+            perl = re.fullmatch(br"#![ \t]*(/usr/bin/perl)", shebang)
+            interpreter = shell or perl
+            if interpreter is None:
+                fail(path, "expected an MMIX executable or a supported shell or Perl script")
+            scripts[path] = in_guest(root / interpreter[1].decode().lstrip("/"))
         continue
     # EI_CLASS, EI_DATA and e_machine identify ELF64 big-endian MMIX.
     if header[4:6] != b"\x02\x02" or int.from_bytes(header[18:20], "big") != 80:
@@ -49,7 +51,7 @@ for path in root.rglob("*"):
 
 for path, interpreter in scripts.items():
     if interpreter not in objects or not os.access(interpreter, os.X_OK):
-        fail(path, "missing MMIX shell interpreter")
+        fail(path, "missing MMIX script interpreter")
 
 metadata = {}
 executables = []

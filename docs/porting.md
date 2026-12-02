@@ -111,6 +111,24 @@ The LLVM loader resolves dependency paths before reusing an already loaded file 
 
 The boot overlay supplies 30-minute service-start, device and udev-event timeouts, with matching watchdog overrides for journald and udevd. Service stop timeouts retain their upstream values. Root passwords can be provisioned privately, and /bin/passwd is installed for password updates.
 
+### Perl
+
+Perl 5.44.0 uses pinned Perl-cross 1.6.5 for cross configuration and separate
+native generators. The target enables threads, shared libperl and the LFS
+core/site/vendor paths. Compression modules use the selected Zlib and Bzip2;
+GDBM_File uses GDBM, while NDBM_File uses LLVM libc's header and implementation
+together to avoid GDBM compatibility symbols with a different datum ABI.
+Libxcrypt supplies crypt. Berkeley DB is not selected.
+
+Perl-cross link probes honor private dependency library paths. The recipe keeps
+Perl's aliasing and signed-overflow compiler requirements, generates Errno from
+the target sysroot, and implements Perl's timestamp operation with futimens and
+utimensat. Installed Config metadata contains guest paths rather than SDK or
+build paths. The image selects the interpreter, modules, utilities and manuals;
+CORE headers and native generators remain outside it. MMIX guest checks cover
+threads, compression, database persistence, timestamps, hashing and utilities.
+GDBM currently supplies the shared dependency; its standalone tools and documentation are not selected.
+
 ### Sources and image assembly
 
 The Linux and LLVM pins were verified against the MMIX forks’ default branches. The QEMU pin records the fork revision selected at project creation. LFS archive rows use the upstream MD5 value for download integrity. The additional Perl-cross build helper uses its pinned release SHA-256; archive fetch and cache checks accept either digest length. Patch files maintained here belong under `patches/<package>/`. Each directory declares application order in its `series` file, with one patch filename per line. Blank lines and lines beginning with # are ignored. The build validates missing files, duplicates and unlisted patches before applying the series.

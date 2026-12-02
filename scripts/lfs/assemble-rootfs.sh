@@ -30,7 +30,7 @@ while read -r type path mode input extra; do
     [[ -n "$path" && -z "$extra" && "$mode" =~ ^[0-7]{4}$ ]] || fail "invalid entry: $type $path"
     [[ ! -v "entries[$path]" ]] || fail "duplicate destination: $path"
     if [[ "$path" != . ]]; then
-        [[ "$path" =~ ^([a-zA-Z0-9._+@/-]|\[|\])+$ && "/$path/" != *//* &&
+        [[ "$path" =~ ^([a-zA-Z0-9._+@:/-]|\[|\])+$ && "/$path/" != *//* &&
             "/$path/" != */../* && "/$path/" != */./* ]] || fail "invalid guest path: $path"
         parent=$(dirname -- "$path")
         [[ "${entries[$parent]:-}" == dir ]] || fail "missing directory: $parent"
