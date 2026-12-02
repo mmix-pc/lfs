@@ -1,0 +1,63 @@
+--- a/doio.c
++++ b/doio.c
+@@ -2827,11 +2827,14 @@
+             }
+         }
+         break;
+-#if defined(HAS_UTIME) || defined(HAS_FUTIMES)
++#if defined(HAS_UTIME) || defined(HAS_FUTIMES) || defined(__LLVM_LIBC__)
+     case OP_UTIME:
+         APPLY_TAINT_PROPER();
+         if (sp - mark > 2) {
+-#if defined(HAS_FUTIMES)
++#if defined(__LLVM_LIBC__)
++            struct timespec utbuf[2];
++            struct timespec *utbufp = utbuf;
++#elif defined(HAS_FUTIMES)
+             struct timeval utbuf[2];
+             void *utbufp = utbuf;
+ #elif defined(I_UTIME) || defined(VMS)
+@@ -2856,7 +2859,10 @@
+                 utbufp = NULL;
+            else {
+                 Zero(&utbuf, sizeof utbuf, char);
+-#ifdef HAS_FUTIMES
++#if defined(__LLVM_LIBC__)
++                utbuf[0].tv_sec = (time_t)SvIV(accessed);
++                utbuf[1].tv_sec = (time_t)SvIV(modified);
++#elif defined(HAS_FUTIMES)
+                 utbuf[0].tv_sec = (time_t)SvIV(accessed);  /* time accessed */
+                 utbuf[0].tv_usec = 0;
+                 utbuf[1].tv_sec = (time_t)SvIV(modified);  /* time modified */
+@@ -2875,13 +2881,18 @@
+                 GV* gv;
+                 if ((gv = MAYBE_DEREF_GV(*mark))) {
+                     if (GvIO(gv) && IoIFP(GvIOp(gv))) {
+-#ifdef HAS_FUTIMES
++#if defined(HAS_FUTIMES) || defined(__LLVM_LIBC__)
+                         int fd =  PerlIO_fileno(IoIFP(GvIOn(gv)));
+                         APPLY_TAINT_PROPER();
+                         if (fd < 0) {
+                             SETERRNO(EBADF,RMS_IFI);
+                             tot--;
+-                        } else if (futimes(fd, (struct timeval *) utbufp))
++                        }
++#ifdef __LLVM_LIBC__
++                        else if (futimens(fd, utbufp))
++#else
++                        else if (futimes(fd, (struct timeval *) utbufp))
++#endif
+                             tot--;
+ #else
+                         die(PL_no_func, "futimes");
+@@ -2899,7 +2910,9 @@
+                         tot--;
+                     }
+                     else
+-#ifdef HAS_FUTIMES
++#ifdef __LLVM_LIBC__
++                    if (utimensat(AT_FDCWD, name, utbufp, 0))
++#elif defined(HAS_FUTIMES)
+                     if (utimes(name, (struct timeval *)utbufp))
+ #else
+                     if (PerlLIO_utime(name, utbufp))
