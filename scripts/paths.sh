@@ -12,3 +12,12 @@ LINUX_SOURCE=$(realpath -ms -- "${LINUX_SOURCE:-$BUILD_DIR/sources/linux}")
 
 mkdir -p "$TMP_DIR"
 export TMPDIR="$TMP_DIR"
+
+# Keep each image's generations and archives separate from shared package builds.
+IMAGE=${IMAGE:-standard}
+if [[ ! "$IMAGE" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
+    echo "Invalid image name: $IMAGE" >&2
+    return 1
+fi
+IMAGE_BUILD_DIR="$BUILD_DIR/images/$IMAGE"
+IMAGE_OUT_DIR="$OUT_DIR/$IMAGE"

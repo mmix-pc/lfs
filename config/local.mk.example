@@ -6,6 +6,9 @@
 # LINUX_SOURCE defaults to $(BUILD_DIR)/sources/linux.
 # LINUX_SOURCE := /path/to/external/mmix-linux
 
+# Image recipe under images/; defaults to standard.
+# IMAGE := standard
+
 # Guest memory for the in-memory root filesystem and running services.
 # QEMU_MEMORY := 1G
 

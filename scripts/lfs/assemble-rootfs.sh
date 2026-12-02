@@ -3,12 +3,12 @@ set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
 
-mkdir -p "$BUILD_DIR"
-exec {lock}<"$BUILD_DIR"
+mkdir -p "$IMAGE_BUILD_DIR"
+exec {lock}<"$IMAGE_BUILD_DIR"
 flock --exclusive "$lock"
 
 # A generation publishes the tree and its manifest/device metadata together.
-work=$(mktemp -d "$BUILD_DIR/.rootfs-generation.XXXXXX")
+work=$(mktemp -d "$IMAGE_BUILD_DIR/.rootfs-generation.XXXXXX")
 trap '[[ ! -d "$work" ]] || { chmod -R u+rwX "$work"; rm -rf -- "$work"; }' EXIT
 read -r -a packages <<< "${ROOTFS_PACKAGES:?Select packages through make rootfs}"
 python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \
@@ -25,9 +25,9 @@ rootfs="$work/tree"
 python3 "$project_root/scripts/lfs/check-rootfs-elf.py" "$rootfs" "$LLVM_PREFIX/bin/llvm-readelf"
 
 ln -s "${work##*/}/tree" "$work/current"
-if [[ -e "$BUILD_DIR/rootfs" || -L "$BUILD_DIR/rootfs" ]]; then
+if [[ -e "$IMAGE_BUILD_DIR/rootfs" || -L "$IMAGE_BUILD_DIR/rootfs" ]]; then
     # Also supports the first migration from a directory to a generation link.
-    mv -T --exchange --no-copy -- "$work/current" "$BUILD_DIR/rootfs"
+    mv -T --exchange --no-copy -- "$work/current" "$IMAGE_BUILD_DIR/rootfs"
     trap - EXIT
     if [[ -L "$work/current" ]]; then
         rm -- "$work/current"
@@ -35,7 +35,7 @@ if [[ -e "$BUILD_DIR/rootfs" || -L "$BUILD_DIR/rootfs" ]]; then
         mv -T -- "$work/current" "$work/previous-rootfs"
     fi
 else
-    mv -T -- "$work/current" "$BUILD_DIR/rootfs"
+    mv -T -- "$work/current" "$IMAGE_BUILD_DIR/rootfs"
 fi
 # Previous generations are retained just like private package build directories.
 trap - EXIT

@@ -9,10 +9,10 @@ fail() {
 }
 
 # Hold the selected tree until the archive has finished reading its files.
-[[ -d "$BUILD_DIR" ]] || { echo "Missing build directory: $BUILD_DIR" >&2; exit 1; }
-exec {lock}<"$BUILD_DIR"
+[[ -d "$IMAGE_BUILD_DIR" ]] || { echo "Missing image build directory: $IMAGE_BUILD_DIR" >&2; exit 1; }
+exec {lock}<"$IMAGE_BUILD_DIR"
 flock --shared "$lock"
-rootfs="$BUILD_DIR/rootfs"
+rootfs="$IMAGE_BUILD_DIR/rootfs"
 [[ -d "$rootfs" ]] || fail "missing production tree: $rootfs"
 rootfs=$(realpath -e -- "$rootfs")
 [[ -n "$(find "$rootfs" -mindepth 1 -printf x -quit)" ]] || fail 'empty production tree'
@@ -21,8 +21,8 @@ generation=$(dirname -- "$rootfs")
 devices="$generation/devices.tsv"
 [[ -f "$devices" ]] || fail 'missing rootfs generation metadata; run make rootfs'
 
-mkdir -p "$OUT_DIR"
-image=$(mktemp "$OUT_DIR/.rootfs.XXXXXX")
+mkdir -p "$IMAGE_OUT_DIR"
+image=$(mktemp "$IMAGE_OUT_DIR/.rootfs.XXXXXX")
 work=$(mktemp -d "$TMP_DIR/initramfs.XXXXXX") || { rm -f "$image"; exit 1; }
 trap 'rm -rf -- "$work"; rm -f -- "$image"' EXIT
 
@@ -73,4 +73,4 @@ find . -print0 | LC_ALL=C sort -z | while IFS= read -r -d '' entry; do
 done | cpio --null -oA -H newc --force-local -F "$work/rootfs.cpio" --owner=0:0
 
 gzip -nc -- "$work/rootfs.cpio" > "$image"
-mv -fT -- "$image" "$OUT_DIR/rootfs.cpio.gz"
+mv -fT -- "$image" "$IMAGE_OUT_DIR/rootfs.cpio.gz"

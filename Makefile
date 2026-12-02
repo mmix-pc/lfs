@@ -18,6 +18,7 @@ DOWNLOADS_DIR ?= $(CURDIR)/downloads
 LLVM_PREFIX ?= $(BUILD_DIR)/install/llvm
 QEMU_PREFIX ?= $(BUILD_DIR)/install/qemu
 QEMU_MEMORY ?= 1G
+IMAGE ?= standard
 LINUX_SOURCE ?= $(BUILD_DIR)/sources/linux
 JOBS ?= 4
 TARGET_OPTIMIZATION ?= 2
@@ -27,7 +28,7 @@ ROOT_PASSWORD_HASH_FILE ?=
 
 export BUILD_DIR OUT_DIR TMP_DIR DOWNLOADS_DIR
 export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
-export QEMU_MEMORY
+export QEMU_MEMORY IMAGE
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run
@@ -50,6 +51,7 @@ PACKAGE_EXTRA_TARGETS := $(sort $(PACKAGE_EXTRA_TARGETS))
 .PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)
 
 help:
+	@printf 'Images: %s (selected: %s)\n' '$(IMAGE_NAMES)' '$(IMAGE)'
 	@printf 'Project targets: %s\n' '$(PROJECT_TARGETS)'
 	@printf 'Package targets: %s\n' '$(PACKAGE_TARGETS)'
 	@printf 'Package extra targets: %s\n' '$(PACKAGE_EXTRA_TARGETS)'
@@ -65,13 +67,7 @@ llvm:
 qemu:
 	bash scripts/tools/build-qemu.sh
 
-include rootfs.mk
-
-image: rootfs
-	bash scripts/lfs/make-initramfs.sh
-
-run:
-	bash scripts/lfs/run-qemu.sh
+include images/images.mk
 
 ifneq ($(PACKAGE_TARGETS),)
 $(PACKAGE_TARGETS): %: recipes/%/build.sh
