@@ -139,5 +139,6 @@ and conflict checks. `manifests/rootfs-base` defines the system skeleton, and
 `manifests/rootfs-packages` selects the image packages. Assembly publishes the
 production tree and its manifest/device metadata as one generation. The packager
 reads that generation under the build lock and emits device nodes using the
-kernel's host `gen_init_cpio` tool. Private development fixtures use separate
+kernel's host `gen_init_cpio` tool, built by the Linux recipe's helper in a
+private packaging directory independently of the kernel build. Private development fixtures use separate
 staging trees and images.

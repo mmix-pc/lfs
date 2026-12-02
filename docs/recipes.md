@@ -40,18 +40,19 @@ cache remains keyed by digest and filename; Git caches remain keyed by upstream
 URL, with pinned refs and per-entry locks. No cache migration is needed.
 `python3 scripts/sources.py list` provides a validated, normalized view without fetching.
 
-Linux has `recipes/linux/sources.tsv` but no ordinary package build script;
-`make kernel` and `make linux-headers` remain its entry points. A source-only
-directory does not become a Make package target. LLVM and QEMU retain the
+Linux uses the normal `make linux` package target and declares the independent
+`make linux-headers` target in its `package.mk`. It publishes a boot artifact
+rather than rootfs files, as described below. LLVM and QEMU retain the
 existing Git-only `name/kind/source/revision` format in `manifests/tools.tsv`.
 The LFS baseline and exclusion list are reference records, not build-input
 fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 
 ## Build and runtime dependencies
 
-`build.sh` installs the complete upstream result into a private `stage/`.
-Recipes use the shared package helpers and finish with `publish_package`, which
-creates the production selection before publishing the build directory.
+`build.sh` follows the package's upstream build system. Recipes producing rootfs
+content install the complete upstream result into a private `stage/`, use the
+shared package helpers and finish with `publish_package`, which creates the
+production selection before publishing the build directory.
 Build outputs, generators and tests must not be installed from `scratch/`.
 
 `package.mk` declares ordinary Make prerequisites for compilation and a separate
@@ -74,6 +75,12 @@ prints the resulting list. Declare script, service and dynamically loaded module
 dependencies explicitly; the ELF audit checks library closure but cannot discover
 all runtime dependencies.
 
+Package-specific auxiliary commands are registered in `package.mk` with
+`PACKAGE_EXTRA_TARGETS += <target>`, alongside their rules. The root Makefile
+includes them in help and `.PHONY` automatically. Extra target names must be
+unique across packages and cannot overlap project commands or main package
+targets. Adding an auxiliary command does not require editing the root Makefile.
+
 ## Patches
 
 Local patches belong to `recipes/<name>/patches/`. Its `series` file determines
@@ -93,6 +100,31 @@ series. An explicitly named component must exist. Subdirectories are not applied
 recursively. A package without a patch directory needs no empty series file.
 Downloaded upstream patches remain pinned in the source manifest and stored in
 the shared download cache; they are not copied into the recipe directory.
+
+## Kernel and boot artifacts
+
+The Linux recipe uses read-only `LINUX_SOURCE`, the selected SDK and Kbuild's
+separate output directory. `make linux` merges `config/linux/*.config`, checks
+the resolved configuration, builds the MMIX kernel and atomically publishes
+`$(OUT_DIR)/vmlinux`. Its internal object directory remains
+`$(BUILD_DIR)/lfs/linux` for incremental builds. Concurrent kernel builds in the
+same workspace are serialized. There is no `kernel` alias.
+
+Kernel compilation keeps its own flags and configuration; userspace optimization
+and libc options do not apply. The recipe does not invoke the SDK build. The SDK
+builder can consume Linux source without requiring a compiled kernel, avoiding
+a build dependency cycle.
+
+`make linux-headers` only exports UAPI headers into `$(BUILD_DIR)/lfs/uapi/usr`,
+using a separate Kbuild output directory and lock. It requires no target SDK or
+kernel build and does not replace the SDK builder's own header export.
+
+The Linux package has no `rootfs.list` and is not selected by the rootfs runtime
+closure. QEMU consumes `vmlinux` separately from the initramfs. Image packaging
+calls `recipes/linux/build-initramfs-tool.sh` to compile the kernel's host
+`gen_init_cpio` utility into its private temporary directory; it neither reads
+kernel object directories nor triggers a kernel build. Building an image and
+building a kernel remain separate operations.
 
 ## Production rules
 
@@ -123,7 +155,7 @@ header directory. Conflicting explicit and tree declarations are rejected;
 use `mode` for permission changes. Ordinary parent directories are inferred.
 Source traversal through symlinks and `..` paths is rejected.
 
-Packages without `rootfs.list` export no production payload. Selecting one for
+Packages without `rootfs.list` export no rootfs payload. Selecting one for
 an image is an error. SDK libraries, accounts and boot integration belong to
 `boot-files`; system-level directories, layout links and the console device
 belong to `manifests/rootfs-base`. Package-owned empty directories belong to the
