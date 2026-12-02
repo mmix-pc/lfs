@@ -1,0 +1,7 @@
+# Production selection from this package stage.
+tree usr/share/locale
+file usr/bin/grep 0755
+file usr/bin/egrep 0755
+file usr/bin/fgrep 0755
+file usr/share/info/grep.info 0644
+file usr/share/man/man1/grep.1 0644

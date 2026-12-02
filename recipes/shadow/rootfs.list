@@ -1,0 +1,226 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/locale
+tree usr/share/man/ja
+tree usr/share/man/ko
+tree usr/share/man/man1
+tree usr/share/man/man5
+tree usr/share/man/pl
+tree usr/share/man/pt_BR
+tree usr/share/man/tr
+tree usr/share/man/zh_TW
+tree usr/share/man/de/man1
+tree usr/share/man/de/man5
+tree usr/share/man/fr/man1
+tree usr/share/man/fr/man5
+tree usr/share/man/hu/man1
+tree usr/share/man/it/man1
+tree usr/share/man/it/man5
+tree usr/share/man/ru/man1
+tree usr/share/man/ru/man5
+tree usr/share/man/sv/man1
+tree usr/share/man/sv/man5
+tree usr/share/man/uk/man1
+tree usr/share/man/uk/man5
+tree usr/share/man/zh_CN/man1
+tree usr/share/man/zh_CN/man5
+mode usr/bin/su 4755
+mode usr/bin/chage 4755
+mode usr/bin/chfn 4755
+mode usr/bin/chsh 4755
+mode usr/bin/gpasswd 4755
+mode usr/bin/newgrp 4755
+mode usr/bin/passwd 4755
+mode usr/bin/newgidmap 4755
+mode usr/bin/newuidmap 4755
+link usr/lib/libsubid.so 0777 libsubid.so.6.0.0
+link usr/lib/libsubid.so.6 0777 libsubid.so.6.0.0
+file usr/lib/libsubid.so.6.0.0 0755
+file usr/sbin/chgpasswd 0755
+file usr/sbin/chpasswd 0755
+file usr/sbin/groupadd 0755
+file usr/sbin/groupdel 0755
+file usr/sbin/groupmod 0755
+file usr/sbin/grpck 0755
+file usr/sbin/grpconv 0755
+file usr/sbin/grpunconv 0755
+file usr/sbin/newusers 0755
+file usr/sbin/pwck 0755
+file usr/sbin/pwconv 0755
+file usr/sbin/pwunconv 0755
+file usr/sbin/useradd 0755
+file usr/sbin/userdel 0755
+file usr/sbin/usermod 0755
+link usr/sbin/vigr 0777 vipw
+file usr/sbin/vipw 0755
+file usr/share/man/cs/man1/gpasswd.1 0644
+file usr/share/man/cs/man1/su.1 0644
+file usr/share/man/cs/man5/faillog.5 0644
+file usr/share/man/cs/man5/gshadow.5 0644
+file usr/share/man/cs/man5/shadow.5 0644
+file usr/share/man/cs/man8/faillog.8 0644
+file usr/share/man/cs/man8/groupadd.8 0644
+file usr/share/man/cs/man8/groupdel.8 0644
+file usr/share/man/cs/man8/groupmod.8 0644
+file usr/share/man/cs/man8/grpck.8 0644
+file usr/share/man/cs/man8/vipw.8 0644
+file usr/share/man/da/man1/chfn.1 0644
+file usr/share/man/da/man1/newgrp.1 0644
+file usr/share/man/da/man1/sg.1 0644
+file usr/share/man/da/man5/gshadow.5 0644
+file usr/share/man/da/man8/groupdel.8 0644
+file usr/share/man/da/man8/vigr.8 0644
+file usr/share/man/da/man8/vipw.8 0644
+file usr/share/man/de/man3/shadow.3 0644
+file usr/share/man/de/man8/chgpasswd.8 0644
+file usr/share/man/de/man8/chpasswd.8 0644
+file usr/share/man/de/man8/faillog.8 0644
+file usr/share/man/de/man8/groupadd.8 0644
+file usr/share/man/de/man8/groupdel.8 0644
+file usr/share/man/de/man8/groupmod.8 0644
+file usr/share/man/de/man8/grpck.8 0644
+file usr/share/man/de/man8/grpconv.8 0644
+file usr/share/man/de/man8/grpunconv.8 0644
+file usr/share/man/de/man8/newusers.8 0644
+file usr/share/man/de/man8/pwck.8 0644
+file usr/share/man/de/man8/pwconv.8 0644
+file usr/share/man/de/man8/pwunconv.8 0644
+file usr/share/man/de/man8/useradd.8 0644
+file usr/share/man/de/man8/userdel.8 0644
+file usr/share/man/de/man8/usermod.8 0644
+file usr/share/man/de/man8/vigr.8 0644
+file usr/share/man/de/man8/vipw.8 0644
+file usr/share/man/fi/man1/chfn.1 0644
+file usr/share/man/fi/man1/chsh.1 0644
+file usr/share/man/fi/man1/su.1 0644
+file usr/share/man/fr/man3/shadow.3 0644
+file usr/share/man/fr/man8/chgpasswd.8 0644
+file usr/share/man/fr/man8/chpasswd.8 0644
+file usr/share/man/fr/man8/faillog.8 0644
+file usr/share/man/fr/man8/groupadd.8 0644
+file usr/share/man/fr/man8/groupdel.8 0644
+file usr/share/man/fr/man8/groupmod.8 0644
+file usr/share/man/fr/man8/grpck.8 0644
+file usr/share/man/fr/man8/grpconv.8 0644
+file usr/share/man/fr/man8/grpunconv.8 0644
+file usr/share/man/fr/man8/newusers.8 0644
+file usr/share/man/fr/man8/pwck.8 0644
+file usr/share/man/fr/man8/pwconv.8 0644
+file usr/share/man/fr/man8/pwunconv.8 0644
+file usr/share/man/fr/man8/useradd.8 0644
+file usr/share/man/fr/man8/userdel.8 0644
+file usr/share/man/fr/man8/usermod.8 0644
+file usr/share/man/fr/man8/vigr.8 0644
+file usr/share/man/fr/man8/vipw.8 0644
+file usr/share/man/id/man1/chsh.1 0644
+file usr/share/man/id/man1/login.1 0644
+file usr/share/man/id/man8/useradd.8 0644
+file usr/share/man/it/man3/shadow.3 0644
+file usr/share/man/it/man8/chgpasswd.8 0644
+file usr/share/man/it/man8/chpasswd.8 0644
+file usr/share/man/it/man8/faillog.8 0644
+file usr/share/man/it/man8/groupadd.8 0644
+file usr/share/man/it/man8/groupdel.8 0644
+file usr/share/man/it/man8/groupmod.8 0644
+file usr/share/man/it/man8/grpck.8 0644
+file usr/share/man/it/man8/grpconv.8 0644
+file usr/share/man/it/man8/grpunconv.8 0644
+file usr/share/man/it/man8/newusers.8 0644
+file usr/share/man/it/man8/pwck.8 0644
+file usr/share/man/it/man8/pwconv.8 0644
+file usr/share/man/it/man8/pwunconv.8 0644
+file usr/share/man/it/man8/useradd.8 0644
+file usr/share/man/it/man8/userdel.8 0644
+file usr/share/man/it/man8/usermod.8 0644
+file usr/share/man/it/man8/vigr.8 0644
+file usr/share/man/it/man8/vipw.8 0644
+file usr/share/man/man3/shadow.3 0644
+file usr/share/man/man8/chgpasswd.8 0644
+file usr/share/man/man8/chpasswd.8 0644
+file usr/share/man/man8/faillog.8 0644
+file usr/share/man/man8/groupadd.8 0644
+file usr/share/man/man8/groupdel.8 0644
+file usr/share/man/man8/groupmod.8 0644
+file usr/share/man/man8/grpck.8 0644
+file usr/share/man/man8/grpconv.8 0644
+file usr/share/man/man8/grpunconv.8 0644
+file usr/share/man/man8/newusers.8 0644
+file usr/share/man/man8/pwck.8 0644
+file usr/share/man/man8/pwconv.8 0644
+file usr/share/man/man8/pwunconv.8 0644
+file usr/share/man/man8/useradd.8 0644
+file usr/share/man/man8/userdel.8 0644
+file usr/share/man/man8/usermod.8 0644
+file usr/share/man/man8/vigr.8 0644
+file usr/share/man/man8/vipw.8 0644
+file usr/share/man/ru/man3/shadow.3 0644
+file usr/share/man/ru/man8/chgpasswd.8 0644
+file usr/share/man/ru/man8/chpasswd.8 0644
+file usr/share/man/ru/man8/faillog.8 0644
+file usr/share/man/ru/man8/groupadd.8 0644
+file usr/share/man/ru/man8/groupdel.8 0644
+file usr/share/man/ru/man8/groupmod.8 0644
+file usr/share/man/ru/man8/grpck.8 0644
+file usr/share/man/ru/man8/grpconv.8 0644
+file usr/share/man/ru/man8/grpunconv.8 0644
+file usr/share/man/ru/man8/newusers.8 0644
+file usr/share/man/ru/man8/pwck.8 0644
+file usr/share/man/ru/man8/pwconv.8 0644
+file usr/share/man/ru/man8/pwunconv.8 0644
+file usr/share/man/ru/man8/useradd.8 0644
+file usr/share/man/ru/man8/userdel.8 0644
+file usr/share/man/ru/man8/usermod.8 0644
+file usr/share/man/ru/man8/vigr.8 0644
+file usr/share/man/ru/man8/vipw.8 0644
+file usr/share/man/sv/man3/shadow.3 0644
+file usr/share/man/sv/man8/faillog.8 0644
+file usr/share/man/sv/man8/groupadd.8 0644
+file usr/share/man/sv/man8/groupdel.8 0644
+file usr/share/man/sv/man8/groupmod.8 0644
+file usr/share/man/sv/man8/grpck.8 0644
+file usr/share/man/sv/man8/pwck.8 0644
+file usr/share/man/sv/man8/userdel.8 0644
+file usr/share/man/sv/man8/vigr.8 0644
+file usr/share/man/sv/man8/vipw.8 0644
+file usr/share/man/uk/man3/shadow.3 0644
+file usr/share/man/uk/man8/chgpasswd.8 0644
+file usr/share/man/uk/man8/chpasswd.8 0644
+file usr/share/man/uk/man8/faillog.8 0644
+file usr/share/man/uk/man8/groupadd.8 0644
+file usr/share/man/uk/man8/groupdel.8 0644
+file usr/share/man/uk/man8/groupmod.8 0644
+file usr/share/man/uk/man8/grpck.8 0644
+file usr/share/man/uk/man8/grpconv.8 0644
+file usr/share/man/uk/man8/grpunconv.8 0644
+file usr/share/man/uk/man8/newusers.8 0644
+file usr/share/man/uk/man8/pwck.8 0644
+file usr/share/man/uk/man8/pwconv.8 0644
+file usr/share/man/uk/man8/pwunconv.8 0644
+file usr/share/man/uk/man8/useradd.8 0644
+file usr/share/man/uk/man8/userdel.8 0644
+file usr/share/man/uk/man8/usermod.8 0644
+file usr/share/man/uk/man8/vigr.8 0644
+file usr/share/man/uk/man8/vipw.8 0644
+file usr/share/man/zh_CN/man3/shadow.3 0644
+file usr/share/man/zh_CN/man8/chgpasswd.8 0644
+file usr/share/man/zh_CN/man8/chpasswd.8 0644
+file usr/share/man/zh_CN/man8/faillog.8 0644
+file usr/share/man/zh_CN/man8/groupadd.8 0644
+file usr/share/man/zh_CN/man8/groupdel.8 0644
+file usr/share/man/zh_CN/man8/groupmod.8 0644
+file usr/share/man/zh_CN/man8/grpck.8 0644
+file usr/share/man/zh_CN/man8/grpconv.8 0644
+file usr/share/man/zh_CN/man8/grpunconv.8 0644
+file usr/share/man/zh_CN/man8/newusers.8 0644
+file usr/share/man/zh_CN/man8/pwck.8 0644
+file usr/share/man/zh_CN/man8/pwconv.8 0644
+file usr/share/man/zh_CN/man8/pwunconv.8 0644
+file usr/share/man/zh_CN/man8/useradd.8 0644
+file usr/share/man/zh_CN/man8/userdel.8 0644
+file usr/share/man/zh_CN/man8/usermod.8 0644
+file usr/share/man/zh_CN/man8/vigr.8 0644
+file usr/share/man/zh_CN/man8/vipw.8 0644
+dir usr/share/man/hu/man5 0755
+dir usr/share/man/ko/man5 0755
+dir usr/share/man/zh_TW/man5 0755
+dir etc/skel 0755

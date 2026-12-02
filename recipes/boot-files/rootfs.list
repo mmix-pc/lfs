@@ -1,0 +1,50 @@
+# Production selection from this package stage.
+link init 0777 usr/lib/systemd/systemd
+file etc/fstab 0644
+file etc/group 0644
+file etc/hostname 0644
+file etc/machine-id 0644
+link etc/os-release 0777 ../usr/lib/os-release
+file etc/passwd 0644
+file etc/shadow 0600
+file etc/shells 0644
+file usr/lib/ld-llvm-mmix.so.1 0755
+file usr/lib/libc++abi.so.1 0755
+file usr/lib/libc.so.1 0755
+file usr/lib/libunwind.so.1 0755
+file usr/lib/os-release 0644
+link etc/systemd/system/default.target 0777 ../../../usr/lib/systemd/system/multi-user.target
+file usr/lib/tmpfiles.d/boot.conf 0644
+link etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service 0777 ../../../../usr/lib/systemd/system/serial-getty@.service
+link etc/systemd/system/multi-user.target.wants/dbus.service 0777 ../../../../usr/lib/systemd/system/dbus.service
+link etc/systemd/system/multi-user.target.wants/getty.target 0777 ../../../../usr/lib/systemd/system/getty.target
+link etc/systemd/system/sockets.target.wants/dbus.socket 0777 ../../../../usr/lib/systemd/system/dbus.socket
+link etc/systemd/system/sockets.target.wants/systemd-journald-dev-log.socket 0777 ../../../../usr/lib/systemd/system/systemd-journald-dev-log.socket
+link etc/systemd/system/sockets.target.wants/systemd-journald.socket 0777 ../../../../usr/lib/systemd/system/systemd-journald.socket
+link etc/systemd/system/sockets.target.wants/systemd-udevd-control.socket 0777 ../../../../usr/lib/systemd/system/systemd-udevd-control.socket
+link etc/systemd/system/sockets.target.wants/systemd-udevd-kernel.socket 0777 ../../../../usr/lib/systemd/system/systemd-udevd-kernel.socket
+link etc/systemd/system/sockets.target.wants/systemd-udevd-varlink.socket 0777 ../../../../usr/lib/systemd/system/systemd-udevd-varlink.socket
+link etc/systemd/system/sysinit.target.wants/systemd-journal-flush.service 0777 ../../../../usr/lib/systemd/system/systemd-journal-flush.service
+link etc/systemd/system/sysinit.target.wants/systemd-journald.service 0777 ../../../../usr/lib/systemd/system/systemd-journald.service
+link etc/systemd/system/sysinit.target.wants/systemd-machine-id-commit.service 0777 ../../../../usr/lib/systemd/system/systemd-machine-id-commit.service
+link etc/systemd/system/sysinit.target.wants/systemd-random-seed.service 0777 ../../../../usr/lib/systemd/system/systemd-random-seed.service
+link etc/systemd/system/sysinit.target.wants/systemd-sysctl.service 0777 ../../../../usr/lib/systemd/system/systemd-sysctl.service
+link etc/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup-dev-early.service 0777 ../../../../usr/lib/systemd/system/systemd-tmpfiles-setup-dev-early.service
+link etc/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup-dev.service 0777 ../../../../usr/lib/systemd/system/systemd-tmpfiles-setup-dev.service
+link etc/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup.service 0777 ../../../../usr/lib/systemd/system/systemd-tmpfiles-setup.service
+link etc/systemd/system/sysinit.target.wants/systemd-udev-trigger.service 0777 ../../../../usr/lib/systemd/system/systemd-udev-trigger.service
+link etc/systemd/system/sysinit.target.wants/systemd-update-utmp.service 0777 ../../../../usr/lib/systemd/system/systemd-update-utmp.service
+link etc/mtab 0777 ../proc/self/mounts
+file usr/lib/systemd/system.conf.d/50-mmix-timeouts.conf 0644
+file usr/lib/udev/udev.conf.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-sysctl.service.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-journal-flush.service.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-machine-id-commit.service.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-random-seed.service.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-journald.service.d/50-mmix-timeouts.conf 0644
+file usr/lib/systemd/system/systemd-udevd.service.d/50-mmix-timeouts.conf 0644
+file etc/login.defs 0644
+file etc/default/useradd 0644
+file etc/gshadow 0600
+file etc/subuid 0644
+file etc/subgid 0644

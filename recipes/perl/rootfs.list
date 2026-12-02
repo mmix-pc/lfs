@@ -1,0 +1,6 @@
+# Use upstream-installed runtime trees, excluding development headers.
+tree usr/bin
+tree usr/lib/perl5/5.44/core_perl
+exclude usr/lib/perl5/5.44/core_perl/CORE
+file usr/lib/perl5/5.44/core_perl/CORE/libperl.so 0755
+tree usr/share/man

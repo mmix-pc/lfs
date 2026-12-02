@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/liblz4.so 0777 liblz4.so.1.10.0
+link usr/lib/liblz4.so.1 0777 liblz4.so.1.10.0
+file usr/lib/liblz4.so.1.10.0 0755

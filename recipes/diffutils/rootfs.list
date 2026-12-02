@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/locale
+tree usr/share/man
+file usr/share/info/diffutils.info 0644

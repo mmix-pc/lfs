@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+link usr/lib/libbz2.so 0777 libbz2.so.1.0.8
+link usr/lib/libbz2.so.1 0777 libbz2.so.1.0.8
+link usr/lib/libbz2.so.1.0 0777 libbz2.so.1.0.8
+file usr/lib/libbz2.so.1.0.8 0755

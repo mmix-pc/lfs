@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+tree usr/share/man
+link usr/lib/libcrypt.so.2 0777 libcrypt.so.2.0.0
+file usr/lib/libcrypt.so.2.0.0 0755
+link usr/lib/libcrypt.so 0777 libcrypt.so.2.0.0

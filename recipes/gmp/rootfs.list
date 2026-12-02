@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libgmp.so 0777 libgmp.so.10.5.0
+link usr/lib/libgmp.so.10 0777 libgmp.so.10.5.0
+file usr/lib/libgmp.so.10.5.0 0755

@@ -1,0 +1,20 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/doc
+mode usr/share/doc/dbus/examples/GetAllMatchRules.py 0644
+link usr/lib/libdbus-1.so.3 0777 libdbus-1.so.3.38.3
+file usr/lib/libdbus-1.so.3.38.3 0755
+file usr/share/dbus-1/system.conf 0644
+link var/lib/dbus/machine-id 0777 ../../../etc/machine-id
+file usr/lib/systemd/system/dbus.service 0644
+file usr/lib/systemd/system/dbus.socket 0644
+link usr/lib/libdbus-1.so 0777 libdbus-1.so.3
+link usr/lib/systemd/system/sockets.target.wants/dbus.socket 0777 ../dbus.socket
+file usr/lib/systemd/user/dbus.socket 0644
+link usr/lib/systemd/user/sockets.target.wants/dbus.socket 0777 ../dbus.socket
+file usr/share/dbus-1/session.conf 0644
+file usr/share/xml/dbus-1/busconfig.dtd 0644
+file usr/share/xml/dbus-1/catalog.xml 0644
+file usr/share/xml/dbus-1/introspect.dtd 0644
+dir etc/dbus-1/system.d 0755
+dir usr/share/dbus-1/system-services 0755

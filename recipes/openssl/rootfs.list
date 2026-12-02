@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+link usr/lib/libcrypto.so 0777 libcrypto.so.4
+file usr/lib/libcrypto.so.4 0755
+link usr/lib/libssl.so 0777 libssl.so.4
+file usr/lib/libssl.so.4 0755

@@ -1,0 +1,6 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/locale
+tree usr/share/man
+file usr/libexec/coreutils/libstdbuf.so 0755
+file usr/share/info/coreutils.info 0644

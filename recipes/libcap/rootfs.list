@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libcap.so 0777 libcap.so.2
+link usr/lib/libcap.so.2 0777 libcap.so.2.78
+file usr/lib/libcap.so.2.78 0755

@@ -1,0 +1,6 @@
+# Production selection from this package stage.
+tree usr/share/locale
+file usr/bin/sed 0755
+file usr/share/doc/sed-4.10/sed.html 0644
+file usr/share/info/sed.info 0644
+file usr/share/man/man1/sed.1 0644

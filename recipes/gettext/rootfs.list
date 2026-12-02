@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libintl.so 0777 libintl.so.8.4.6
+link usr/lib/libintl.so.8 0777 libintl.so.8.4.6
+file usr/lib/libintl.so.8.4.6 0755

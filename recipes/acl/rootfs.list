@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libacl.so 0777 libacl.so.1.2.2400
+link usr/lib/libacl.so.1 0777 libacl.so.1.2.2400
+file usr/lib/libacl.so.1.2.2400 0755

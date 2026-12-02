@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libgdbm.so 0777 libgdbm.so.6.0.0
+link usr/lib/libgdbm.so.6 0777 libgdbm.so.6.0.0
+file usr/lib/libgdbm.so.6.0.0 0755

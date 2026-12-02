@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+link usr/lib/libzstd.so 0777 libzstd.so.1
+link usr/lib/libzstd.so.1 0777 libzstd.so.1.5.7
+file usr/lib/libzstd.so.1.5.7 0755

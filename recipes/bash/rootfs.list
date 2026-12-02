@@ -1,0 +1,49 @@
+# Production selection from this package stage.
+tree usr/share/doc
+tree usr/share/locale
+file usr/bin/bash 0755
+link usr/bin/sh 0777 bash
+file usr/bin/bashbug 0755
+file usr/lib/bash/accept 0755
+file usr/lib/bash/basename 0755
+file usr/lib/bash/chmod 0755
+file usr/lib/bash/csv 0755
+file usr/lib/bash/cut 0755
+file usr/lib/bash/dirname 0755
+file usr/lib/bash/dsv 0755
+file usr/lib/bash/fdflags 0755
+file usr/lib/bash/finfo 0755
+file usr/lib/bash/fltexpr 0755
+file usr/lib/bash/getconf 0755
+file usr/lib/bash/head 0755
+file usr/lib/bash/id 0755
+file usr/lib/bash/kv 0755
+file usr/lib/bash/ln 0755
+file usr/lib/bash/logname 0755
+file usr/lib/bash/mkdir 0755
+file usr/lib/bash/mkfifo 0755
+file usr/lib/bash/mktemp 0755
+file usr/lib/bash/mypid 0755
+file usr/lib/bash/pathchk 0755
+file usr/lib/bash/print 0755
+file usr/lib/bash/printenv 0755
+file usr/lib/bash/push 0755
+file usr/lib/bash/realpath 0755
+file usr/lib/bash/rm 0755
+file usr/lib/bash/rmdir 0755
+file usr/lib/bash/seq 0755
+file usr/lib/bash/setpgid 0755
+file usr/lib/bash/sleep 0755
+file usr/lib/bash/stat 0755
+file usr/lib/bash/strftime 0755
+file usr/lib/bash/strptime 0755
+file usr/lib/bash/sync 0755
+file usr/lib/bash/tee 0755
+file usr/lib/bash/truefalse 0755
+file usr/lib/bash/tty 0755
+file usr/lib/bash/uname 0755
+file usr/lib/bash/unlink 0755
+file usr/lib/bash/whoami 0755
+file usr/share/info/bash.info 0644
+file usr/share/man/man1/bash.1 0644
+file usr/share/man/man1/bashbug.1 0644

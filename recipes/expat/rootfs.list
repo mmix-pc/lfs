@@ -1,0 +1,7 @@
+# Production selection from this package stage.
+tree usr/share/doc
+link usr/lib/libexpat.so.1 0777 libexpat.so.1.12.3
+file usr/lib/libexpat.so.1.12.3 0755
+file usr/bin/xmlwf 0755
+link usr/lib/libexpat.so 0777 libexpat.so.1
+file usr/share/man/man1/xmlwf.1 0644

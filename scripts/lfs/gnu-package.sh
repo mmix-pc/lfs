@@ -69,6 +69,8 @@ publish_package() {
         test -x "$work/stage/usr/bin/$program"
     done
     (cd "$work/stage" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort) > "$work/inventory.txt"
+    python3 "$project_root/scripts/lfs/rootfs-content.py" prepare \
+        --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
     ln -s "${work##*/}" "$work/current"
     mv -Tf "$work/current" "$BUILD_DIR/lfs/$package"
 }

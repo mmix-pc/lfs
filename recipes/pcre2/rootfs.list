@@ -1,0 +1,17 @@
+# Production selection from this package stage.
+tree usr/share/doc
+tree usr/share/man
+file usr/bin/pcre2grep 0755
+file usr/bin/pcre2test 0755
+link usr/lib/libpcre2-16.so 0777 libpcre2-16.so.0.15.0
+link usr/lib/libpcre2-16.so.0 0777 libpcre2-16.so.0.15.0
+file usr/lib/libpcre2-16.so.0.15.0 0755
+link usr/lib/libpcre2-32.so 0777 libpcre2-32.so.0.15.0
+link usr/lib/libpcre2-32.so.0 0777 libpcre2-32.so.0.15.0
+file usr/lib/libpcre2-32.so.0.15.0 0755
+link usr/lib/libpcre2-8.so 0777 libpcre2-8.so.0.15.0
+link usr/lib/libpcre2-8.so.0 0777 libpcre2-8.so.0.15.0
+file usr/lib/libpcre2-8.so.0.15.0 0755
+link usr/lib/libpcre2-posix.so 0777 libpcre2-posix.so.3.0.7
+link usr/lib/libpcre2-posix.so.3 0777 libpcre2-posix.so.3.0.7
+file usr/lib/libpcre2-posix.so.3.0.7 0755
