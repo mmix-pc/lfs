@@ -1,0 +1,8 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/aclocal-1.18
+tree usr/share/automake-1.18
+tree usr/share/doc
+tree usr/share/info
+tree usr/share/man
+tree usr/share/aclocal
