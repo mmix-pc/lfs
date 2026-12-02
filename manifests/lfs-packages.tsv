@@ -32,3 +32,4 @@ systemd-man-pages	archive	https://anduin.linuxfromscratch.org/LFS/systemd-man-pa
 xz	archive	https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.xz	a02753f34e5546d20213b87f876a0933
 zstd	archive	https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz	780fc1896922b1bc52a4e90980cdda48
 m4	archive	https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.xz	8051eef7239b2f187791f2ab0034d6b7
+gdbm	archive	https://ftp.gnu.org/gnu/gdbm/gdbm-1.26.tar.gz	aaa600665bc89e2febb3c7bd90679115
