@@ -26,11 +26,8 @@ image=$(mktemp "$OUT_DIR/.rootfs.XXXXXX")
 work=$(mktemp -d "$TMP_DIR/initramfs.XXXXXX") || { rm -f "$image"; exit 1; }
 trap 'rm -rf -- "$work"; rm -f -- "$image"' EXIT
 
-generator="$BUILD_DIR/lfs/linux/usr/gen_init_cpio"
-if [[ ! -x "$generator" ]]; then
-    generator="$work/gen_init_cpio"
-    cc -O2 "$LINUX_SOURCE/usr/gen_init_cpio.c" -o "$generator"
-fi
+generator="$work/gen_init_cpio"
+bash "$project_root/recipes/linux/build-initramfs-tool.sh" "$generator"
 
 cd "$rootfs"
 declare -A emitted=()
