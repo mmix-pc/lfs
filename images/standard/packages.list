@@ -1,4 +1,5 @@
 # Explicit image packages; runtime dependencies are expanded separately.
+autoconf
 base-files
 bash
 coreutils

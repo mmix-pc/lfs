@@ -1,0 +1,6 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share/autoconf
+tree usr/share/info
+tree usr/share/man
+tree usr/share/emacs
