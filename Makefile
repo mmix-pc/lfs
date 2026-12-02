@@ -31,7 +31,7 @@ export QEMU_MEMORY
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs image run
-PACKAGE_TARGETS := $(sort $(patsubst recipes/%.sh,%,$(wildcard recipes/*.sh)))
+PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
 TARGET_CONFLICTS := $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS))
 
 ifneq ($(TARGET_CONFLICTS),)
@@ -61,6 +61,7 @@ linux-headers:
 kernel:
 	bash scripts/lfs/linux.sh kernel
 
+include $(wildcard recipes/*/package.mk)
 include rootfs.mk
 
 image: rootfs
@@ -70,8 +71,6 @@ run:
 	bash scripts/lfs/run-qemu.sh
 
 ifneq ($(PACKAGE_TARGETS),)
-$(PACKAGE_TARGETS): %: recipes/%.sh
-	bash "recipes/$@.sh"
+$(PACKAGE_TARGETS): %: recipes/%/build.sh
+	bash "recipes/$@/build.sh"
 endif
-
-include $(wildcard recipes/*.mk)
