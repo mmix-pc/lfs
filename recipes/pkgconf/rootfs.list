@@ -1,0 +1,7 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/lib
+tree usr/share/aclocal
+tree usr/share/man
+tree usr/share/doc
+exclude usr/lib/pkgconfig

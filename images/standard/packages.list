@@ -15,6 +15,7 @@ make
 patch
 pcre2
 perl
+pkgconf
 sed
 shadow
 systemd
