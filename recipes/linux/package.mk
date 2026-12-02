@@ -1,5 +1,5 @@
 # Kbuild uses the configured SDK; source preparation does not build that SDK.
-linux: $(wildcard config/linux/*.config)
+linux: $(wildcard recipes/linux/config/*.config)
 
 PACKAGE_EXTRA_TARGETS += linux-headers
 

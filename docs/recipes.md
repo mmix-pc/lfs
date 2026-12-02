@@ -104,7 +104,7 @@ the shared download cache; they are not copied into the recipe directory.
 ## Kernel and boot artifacts
 
 The Linux recipe uses read-only `LINUX_SOURCE`, the selected SDK and Kbuild's
-separate output directory. `make linux` merges `config/linux/*.config`, checks
+separate output directory. `make linux` merges `recipes/linux/config/*.config`, checks
 the resolved configuration, builds the MMIX kernel and atomically publishes
 `$(OUT_DIR)/vmlinux`. Its internal object directory remains
 `$(BUILD_DIR)/lfs/linux` for incremental builds. Concurrent kernel builds in the

@@ -14,7 +14,7 @@ export PATH="$PATH:$prefix/bin"
 args=(-C "$src" ARCH=mmix O="$object_dir" LLVM="$prefix/bin/"
     CC="$prefix/bin/clang --no-default-config --target=mmix-unknown-linux"
     HOSTCC=cc HOSTCXX=c++ CROSS_COMPILE=mmix-unknown-linux-)
-fragments=("$project_root"/config/linux/*.config)
+fragments=("$project_root"/recipes/linux/config/*.config)
 work=$(mktemp -d "$TMP_DIR/kernel-config.XXXXXX")
 publication=
 cleanup() {
