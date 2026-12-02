@@ -68,7 +68,7 @@ The lists need not match: GDBM builds its tools with Readline, but its selected
 shared library does not require those tools. Host helpers and bootstrap packages
 have no production selection and are not runtime dependencies.
 
-`manifests/rootfs-packages` names the explicitly selected image packages, one
+`images/$(IMAGE)/packages.list` names the explicitly selected image packages, one
 per line. Blank lines and `#` comments are allowed. Make expands their runtime
 closure, including cycles, independently of the build graph. `make rootfs-packages`
 prints the resulting list. Declare script, service and dynamically loaded module
@@ -157,9 +157,9 @@ Source traversal through symlinks and `..` paths is rejected.
 
 Packages without `rootfs.list` export no rootfs payload. Selecting one for
 an image is an error. System runtime libraries belong to `system-runtime`;
-accounts and boot integration belong to `base-files`; system-level directories,
-layout links and the console device belong to `manifests/rootfs-base`. Package-owned empty directories belong to the
-package's rules. Project-owned system configuration templates live in
+accounts, boot integration, system-level directories, layout links and console
+device metadata belong to `base-files`. Package-owned empty directories belong
+to the package's rules. Project-owned system configuration templates live in
 `recipes/base-files/files/` and are explicitly installed into the `base-files`
 stage. This package owns the system's default account and boot policies,
 including configuration consumed by other packages.
@@ -189,13 +189,28 @@ Links are checked after all packages have been combined, followed by the shell,
 init and ELF dependency checks. The procfs `etc/mtab` link is the explicit exception
 to build-time link resolution.
 
-Each successful assembly creates `$(BUILD_DIR)/.rootfs-generation.*/` containing
-`tree/`, `manifest.tsv` and `devices.tsv`. An atomic exchange publishes
-`$(BUILD_DIR)/rootfs` as a link to that tree. The first migration preserves an
-existing directory as `previous-rootfs` inside the new generation. Older
-package and rootfs generations are retained for local inspection.
+Shared image rules live in `images/images.mk`, included by the top-level
+Makefile. They provide recipe discovery, runtime dependency expansion, validation
+and the `rootfs`, `rootfs-packages`, `image` and `run` targets.
 
-The image packager holds the build lock and reads only that production tree
+Image recipes live under `images/<name>/`. Their `image.mk` declares
+`IMAGE_PACKAGES` (the package list), using a project-relative path. The selected
+packages provide the entire filesystem layout; assembly injects no separate
+base rules. `IMAGE` defaults to `standard`. Adding a recipe requires
+no changes to the top-level Makefile. Package builds are shared; variants with
+different account or service policies need separate configuration packages or
+isolated package builds, rather than overwriting another package's files.
+
+Each successful assembly creates a `.rootfs-generation.*/` directory under
+`$(BUILD_DIR)/images/$(IMAGE)/`, containing `tree/`, `manifest.tsv` and
+`devices.tsv`. An atomic exchange publishes `rootfs` beside these generations
+as a link to the selected tree. Older generations remain available for inspection.
+Legacy outputs in `$(BUILD_DIR)/rootfs` are not migrated or modified.
+
+The image packager holds the selected image's lock and reads only its production tree
 and the device metadata beside it. Source rules are not reread during packaging;
 metadata and payload always come from the same generation. Development fixtures
 must use a separate build directory and generation, never the production tree.
+
+Archives are published to `$(OUT_DIR)/$(IMAGE)/rootfs.cpio.gz`. `make run`
+uses this archive and the shared kernel `$(OUT_DIR)/vmlinux`.

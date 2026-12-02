@@ -135,8 +135,8 @@ The Linux and LLVM pins were verified against the MMIX forks’ default branches
 
 Package recipes publish a complete stage and a separate production selection.
 The [package rules](recipes.md) describe per-package ownership, runtime dependencies
-and conflict checks. `manifests/rootfs-base` defines the system skeleton, and
-`manifests/rootfs-packages` selects the image packages. Assembly publishes the
+and conflict checks. `recipes/base-files/rootfs.list` defines the system skeleton, and
+`images/standard/packages.list` selects the image packages. Assembly publishes the
 production tree and its manifest/device metadata as one generation. The packager
 reads that generation under the build lock and emits device nodes using the
 kernel's host `gen_init_cpio` tool, built by the Linux recipe's helper in a
