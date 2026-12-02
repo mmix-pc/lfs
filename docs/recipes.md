@@ -156,11 +156,13 @@ use `mode` for permission changes. Ordinary parent directories are inferred.
 Source traversal through symlinks and `..` paths is rejected.
 
 Packages without `rootfs.list` export no rootfs payload. Selecting one for
-an image is an error. SDK libraries, accounts and boot integration belong to
-`boot-files`; system-level directories, layout links and the console device
-belong to `manifests/rootfs-base`. Package-owned empty directories belong to the
-package's rules. Files from `rootfs-overlay/` are explicitly staged by their
-owning build recipe.
+an image is an error. System runtime libraries belong to `system-runtime`;
+accounts and boot integration belong to `base-files`; system-level directories,
+layout links and the console device belong to `manifests/rootfs-base`. Package-owned empty directories belong to the
+package's rules. Project-owned system configuration templates live in
+`recipes/base-files/files/` and are explicitly installed into the `base-files`
+stage. This package owns the system's default account and boot policies,
+including configuration consumed by other packages.
 
 ## Generated outputs and assembly
 
