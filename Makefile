@@ -32,17 +32,27 @@ export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools llvm qemu linux-headers kernel rootfs rootfs-packages image run
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
-TARGET_CONFLICTS := $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS))
+PACKAGE_EXTRA_TARGETS :=
+include $(wildcard recipes/*/package.mk)
+
+TARGET_CONFLICTS := $(sort $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)) $(filter $(PACKAGE_TARGETS),$(PACKAGE_EXTRA_TARGETS)))
+EXTRA_TARGET_DUPLICATES := $(foreach target,$(sort $(PACKAGE_EXTRA_TARGETS)),$(if $(word 2,$(filter $(target),$(PACKAGE_EXTRA_TARGETS))),$(target)))
 
 ifneq ($(TARGET_CONFLICTS),)
-$(error Package recipes use reserved project target names: $(TARGET_CONFLICTS))
+$(error Package target names conflict: $(TARGET_CONFLICTS))
 endif
 
-.PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS)
+ifneq ($(strip $(EXTRA_TARGET_DUPLICATES)),)
+$(error Package extra targets declared more than once: $(strip $(EXTRA_TARGET_DUPLICATES)))
+endif
+
+PACKAGE_EXTRA_TARGETS := $(sort $(PACKAGE_EXTRA_TARGETS))
+.PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)
 
 help:
 	@printf 'Project targets: %s\n' '$(PROJECT_TARGETS)'
 	@printf 'Package targets: %s\n' '$(PACKAGE_TARGETS)'
+	@printf 'Package extra targets: %s\n' '$(PACKAGE_EXTRA_TARGETS)'
 
 fetch:
 	bash scripts/fetch.sh
@@ -61,7 +71,6 @@ linux-headers:
 kernel:
 	bash scripts/lfs/linux.sh kernel
 
-include $(wildcard recipes/*/package.mk)
 include rootfs.mk
 
 image: rootfs
