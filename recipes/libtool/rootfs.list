@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+tree usr/lib
+exclude usr/lib/pkgconfig
+tree usr/share
+tree usr/bin
