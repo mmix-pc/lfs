@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+
+prepare_package mpc
+target_environment
+export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+
+gmp=$(realpath -e "$BUILD_DIR/lfs/gmp/stage")
+mpfr=$(realpath -e "$BUILD_DIR/lfs/mpfr/stage")
+export CPPFLAGS="-I$gmp/usr/include -I$mpfr/usr/include"
+export LDFLAGS="-L$gmp/usr/lib -L$mpfr/usr/lib -Wl,-rpath-link,$gmp/usr/lib"
+configure_shared --with-gmp="$gmp/usr" --with-mpfr="$mpfr/usr" \
+    --docdir=/usr/share/doc/mpc-1.4.1
+make -j "${JOBS:-4}"
+make html
+make DESTDIR="$work/stage" install install-html
+rm "$work/stage/usr/lib/libmpc.la"
+publish_package

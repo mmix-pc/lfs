@@ -1,3 +1,3 @@
-# No additional build dependencies.
+gmp: host-texinfo
 
 ROOTFS_RUNTIME_gmp :=
