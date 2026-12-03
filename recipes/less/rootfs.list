@@ -1,0 +1,4 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share
+tree usr/libexec
