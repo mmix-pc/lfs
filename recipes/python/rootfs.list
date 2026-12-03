@@ -1,0 +1,7 @@
+tree usr/bin
+exclude usr/bin/python3-config
+exclude usr/bin/python3.14-config
+tree usr/lib
+exclude usr/lib/pkgconfig
+exclude usr/lib/python3.14/config-3.14
+tree usr/share/man

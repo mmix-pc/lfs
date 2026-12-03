@@ -1,0 +1,151 @@
+--- /dev/null
++++ b/Include/internal/pycore_pthread_id.h
+@@ -0,0 +1,33 @@
++/* Round-trip pthread handles through CPython's integer thread identifiers. */
++#ifndef Py_INTERNAL_PTHREAD_ID_H
++#define Py_INTERNAL_PTHREAD_ID_H
++#if !defined(MS_WINDOWS) && !defined(HAVE_PTHREAD_STUBS)
++#include <pthread.h>
++#include <stdint.h>
++#include <string.h>
++static inline uintptr_t
++_PyPthread_AsUint(pthread_t thread)
++{
++#ifdef __LLVM_LIBC__
++    _Static_assert(sizeof(thread) == sizeof(uintptr_t), "pthread handle size");
++    uintptr_t value;
++    memcpy(&value, &thread, sizeof(value));
++    return value;
++#else
++    return (uintptr_t)thread;
++#endif
++}
++static inline pthread_t
++_PyPthread_FromUint(uintptr_t value)
++{
++#ifdef __LLVM_LIBC__
++    _Static_assert(sizeof(pthread_t) == sizeof(value), "pthread handle size");
++    pthread_t thread;
++    memcpy(&thread, &value, sizeof(thread));
++    return thread;
++#else
++    return (pthread_t)value;
++#endif
++}
++#endif
++#endif
+--- a/Python/thread_pthread.h
++++ b/Python/thread_pthread.h
+@@ -1,3 +1,4 @@
++#include "pycore_pthread_id.h"
+ #include "pycore_interp.h"        // _PyInterpreterState.threads.stacksize
+ #include "pycore_pythread.h"      // _POSIX_SEMAPHORES
+ #include "pycore_time.h"          // _PyTime_FromMicrosecondsClamup()
+@@ -311,7 +312,9 @@
+ static PyThread_ident_t
+ _pthread_t_to_ident(pthread_t value) {
+ // Cast through an integer type of the same size to avoid sign-extension.
+-#if SIZEOF_PTHREAD_T == SIZEOF_VOID_P
++#if defined(__LLVM_LIBC__)
++    return _PyPthread_AsUint(value);
++#elif SIZEOF_PTHREAD_T == SIZEOF_VOID_P
+     return (uintptr_t) value;
+ #elif SIZEOF_PTHREAD_T == SIZEOF_LONG
+     return (unsigned long) value;
+@@ -327,20 +330,20 @@
+ int
+ PyThread_start_joinable_thread(void (*func)(void *), void *arg,
+                                PyThread_ident_t* ident, PyThread_handle_t* handle) {
+-    pthread_t th = (pthread_t) 0;
++    pthread_t th = {0};
+     if (do_start_joinable_thread(func, arg, &th)) {
+         return -1;
+     }
+     *ident = _pthread_t_to_ident(th);
+-    *handle = (PyThread_handle_t) th;
+-    assert(th == (pthread_t) *handle);
++    *handle = (PyThread_handle_t)_PyPthread_AsUint(th);
++    assert(pthread_equal(th, _PyPthread_FromUint(*handle)));
+     return 0;
+ }
+
+ unsigned long
+ PyThread_start_new_thread(void (*func)(void *), void *arg)
+ {
+-    pthread_t th = (pthread_t) 0;
++    pthread_t th = {0};
+     if (do_start_joinable_thread(func, arg, &th)) {
+         return PYTHREAD_INVALID_THREAD_ID;
+     }
+@@ -350,12 +353,12 @@
+
+ int
+ PyThread_join_thread(PyThread_handle_t th) {
+-    return pthread_join((pthread_t) th, NULL);
++    return pthread_join(_PyPthread_FromUint(th), NULL);
+ }
+
+ int
+ PyThread_detach_thread(PyThread_handle_t th) {
+-    return pthread_detach((pthread_t) th);
++    return pthread_detach(_PyPthread_FromUint(th));
+ }
+
+ /* XXX This implementation is considered (to quote Tim Peters) "inherently
+--- a/Python/traceback.c
++++ b/Python/traceback.c
+@@ -2,6 +2,7 @@
+ /* Traceback implementation */
+
+ #include "Python.h"
++#include "pycore_pthread_id.h"
+ #include "pycore_call.h"          // _PyObject_CallMethodFormat()
+ #include "pycore_fileutils.h"     // _Py_BEGIN_SUPPRESS_IPH
+ #include "pycore_frame.h"         // PyFrameObject
+@@ -1193,7 +1194,7 @@
+ #ifndef MS_WINDOWS
+ #if defined(HAVE_PTHREAD_GETNAME_NP) || defined(HAVE_PTHREAD_GET_NAME_NP)
+     char name[100];
+-    pthread_t thread = (pthread_t)tstate->thread_id;
++    pthread_t thread = _PyPthread_FromUint(tstate->thread_id);
+ #ifdef HAVE_PTHREAD_GETNAME_NP
+     int rc = pthread_getname_np(thread, name, Py_ARRAY_LENGTH(name));
+ #else /* defined(HAVE_PTHREAD_GET_NAME_NP) */
+--- a/Modules/signalmodule.c
++++ b/Modules/signalmodule.c
+@@ -4,6 +4,7 @@
+ /* XXX Signals should be recorded per thread, now we have thread state. */
+
+ #include "Python.h"
++#include "pycore_pthread_id.h"
+ #include "pycore_call.h"          // _PyObject_Call()
+ #include "pycore_ceval.h"         // _PyEval_SignalReceived()
+ #include "pycore_emscripten_signal.h"  // _Py_CHECK_EMSCRIPTEN_SIGNALS
+@@ -1291,7 +1292,7 @@
+         return NULL;
+     }
+
+-    err = pthread_kill((pthread_t)thread_id, signalnum);
++    err = pthread_kill(_PyPthread_FromUint(thread_id), signalnum);
+     if (err != 0) {
+         errno = err;
+         PyErr_SetFromErrno(PyExc_OSError);
+--- a/Modules/timemodule.c
++++ b/Modules/timemodule.c
+@@ -1,6 +1,7 @@
+ /* Time module */
+
+ #include "Python.h"
++#include "pycore_pthread_id.h"
+ #include "pycore_fileutils.h"     // _Py_BEGIN_SUPPRESS_IPH
+ #include "pycore_moduleobject.h"  // _PyModule_GetState()
+ #include "pycore_namespace.h"     // _PyNamespace_New()
+@@ -372,7 +373,7 @@
+     if (!PyArg_ParseTuple(args, "k:pthread_getcpuclockid", &thread_id)) {
+         return NULL;
+     }
+-    err = pthread_getcpuclockid((pthread_t)thread_id, &clk_id);
++    err = pthread_getcpuclockid(_PyPthread_FromUint(thread_id), &clk_id);
+     if (err) {
+         errno = err;
+         PyErr_SetFromErrno(PyExc_OSError);

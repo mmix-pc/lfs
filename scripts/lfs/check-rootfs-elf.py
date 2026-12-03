@@ -35,9 +35,10 @@ for path in root.rglob("*"):
                 shebang = stream.readline(256).strip()
             shell = re.fullmatch(br"#![ \t]*(/bin/(?:ba)?sh)(?:[ \t]+-)?", shebang)
             perl = re.fullmatch(br"#![ \t]*(/usr/bin/perl)", shebang)
-            interpreter = shell or perl
+            python = re.fullmatch(br"#![ \t]*(/usr/bin/python3(?:\.[0-9]+)?)", shebang)
+            interpreter = shell or perl or python
             if interpreter is None:
-                fail(path, "expected an MMIX executable or a supported shell or Perl script")
+                fail(path, "expected an MMIX executable or a supported shell, Perl or Python script")
             scripts[path] = in_guest(root / interpreter[1].decode().lstrip("/"))
         continue
     # EI_CLASS, EI_DATA and e_machine identify ELF64 big-endian MMIX.

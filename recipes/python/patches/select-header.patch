@@ -1,0 +1,10 @@
+--- a/Modules/selectmodule.c
++++ b/Modules/selectmodule.c
+@@ -19,6 +19,7 @@
+ #include <stdbool.h>
+ #include <stddef.h>               // offsetof()
+ #ifndef MS_WINDOWS
++#  include <sys/select.h>
+ #  include <unistd.h>             // close()
+ #endif
+

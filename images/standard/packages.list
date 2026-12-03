@@ -20,6 +20,7 @@ patch
 pcre2
 perl
 pkgconf
+python
 sed
 shadow
 sqlite
