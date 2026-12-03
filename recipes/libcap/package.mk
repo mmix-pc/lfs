@@ -1,3 +1,3 @@
 # No additional build dependencies.
 
-ROOTFS_RUNTIME_libcap :=
+ROOTFS_RUNTIME_libcap := bash

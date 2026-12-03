@@ -2,3 +2,19 @@
 link usr/lib/libcap.so 0777 libcap.so.2
 link usr/lib/libcap.so.2 0777 libcap.so.2.78
 file usr/lib/libcap.so.2.78 0755
+tree usr/sbin
+tree usr/share/man
+tree usr/share/doc
+exclude usr/share/man/man3/__psx_syscall.3
+exclude usr/share/man/man3/libpsx.3
+exclude usr/share/man/man3/psx_load_syscalls.3
+exclude usr/share/man/man3/psx_set_sensitivity.3
+exclude usr/share/man/man3/psx_syscall.3
+exclude usr/share/man/man3/psx_syscall3.3
+exclude usr/share/man/man3/psx_syscall6.3
+exclude usr/share/man/man8/captree.8
+exclude usr/share/man/man8/pam_cap.8
+
+link usr/lib/libpsx.so 0777 libpsx.so.2
+link usr/lib/libpsx.so.2 0777 libpsx.so.2.78
+file usr/lib/libpsx.so.2.78 0755

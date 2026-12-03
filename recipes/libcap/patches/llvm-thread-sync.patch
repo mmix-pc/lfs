@@ -1,0 +1,83 @@
+--- a/libcap/Makefile
++++ b/libcap/Makefile
+@@ -15,7 +15,11 @@
+
+ CAPFILES=cap_alloc cap_proc cap_extint cap_flag cap_text cap_file cap_syscalls
+ CAPMAGICOBJ=cap_magic.o
++ifeq ($(LLVM_LIBC_THREAD_SYNC),yes)
++PSXFILES=../psx/psx_llvm ../psx/wrap/psx_wrap
++else
+ PSXFILES=../psx/psx ../psx/psx_calls ../psx/wrap/psx_wrap
++endif
+ PSXMAGICOBJ=psx_magic.o
+
+ # Always build libcap sources this way:
+--- /dev/null
++++ b/psx/psx_llvm.c
+@@ -0,0 +1,56 @@
++/* LLVM libc backend for bounded process-wide thread operations.
++ * SPDX-License-Identifier: BSD-3-Clause
++ */
++#include <errno.h>
++#include <stdarg.h>
++#include <sys/psx_syscall.h>
++#include <llvm-libc/thread_sync.h>
++
++static int available(void) {
++    struct __llvm_libc_thread_sync_info_v1 info;
++    if (__llvm_libc_thread_sync_query_v1(&info, sizeof(info))) return 0;
++    if (info.version != 1 || info.size != sizeof(info) ||
++        info.scope != LLVM_LIBC_THREAD_SYNC_CLOSED_RUNTIME ||
++        info.failure_policy != LLVM_LIBC_THREAD_SYNC_FATAL_127 ||
++        (info.operations & 63) != 63) {
++        errno = ENOTSUP;
++        return 0;
++    }
++    return 1;
++}
++long psx_syscall6(long n, long a, long b, long c, long d, long e, long f) {
++    if (!available()) return -1;
++    return __llvm_libc_thread_sync_syscall6_v1(n, a, b, c, d, e, f);
++}
++long psx_syscall3(long n, long a, long b, long c) {
++    return psx_syscall6(n, a, b, c, 0, 0, 0);
++}
++long __psx_syscall(long n, ...) {
++    long args[7];
++    va_list ap;
++    va_start(ap, n);
++    for (int i = 0; i < 7; ++i) args[i] = va_arg(ap, long);
++    va_end(ap);
++    if (args[6] < 0 || args[6] > 6) { errno = EINVAL; return -1; }
++    for (int i = args[6]; i < 6; ++i) args[i] = 0;
++    return psx_syscall6(n, args[0], args[1], args[2], args[3], args[4], args[5]);
++}
++void psx_load_syscalls(long (**call3)(long,long,long,long),
++                      long (**call6)(long,long,long,long,long,long,long)) {
++    *call3 = psx_syscall3;
++    *call6 = psx_syscall6;
++}
++int psx_set_sensitivity(psx_sensitivity_t level) {
++    if (level < PSX_IGNORE || level > PSX_ERROR) { errno = EINVAL; return -1; }
++    /* Mandatory libc consistency cannot be weakened by these legacy modes. */
++    return 0;
++}
++
++/* Retain libpsx's legacy --wrap linkage, without owning thread membership. */
++#include <pthread.h>
++extern int __real_pthread_create(pthread_t *, const pthread_attr_t *,
++                                 void *(*)(void *), void *);
++int __wrap_pthread_create(pthread_t *t, const pthread_attr_t *a,
++                         void *(*fn)(void *), void *arg) {
++    return __real_pthread_create(t, a, fn, arg);
++}
+--- a/libcap/libpsx.pc.in
++++ b/libcap/libpsx.pc.in
+@@ -6,6 +6,6 @@
+ Name: libpsx
+ Description: libpsx - linux posix syscall API for threads
+ Version: @VERSION@
+-Libs: -L${libdir} -Wl,--no-as-needed -Wl,--whole-archive -lpsx -Wl,--no-whole-archive -Wl,--as-needed -lpthread
++Libs: -L${libdir} -Wl,--no-as-needed -Wl,--whole-archive -lpsx -Wl,--no-whole-archive -Wl,--as-needed -pthread
+ Libs.private: @deps@
+ Cflags: -I${includedir}

@@ -1,0 +1,28 @@
+Libpsx with LLVM libc
+====================
+
+This build uses LLVM libc's versioned thread synchronization extension.
+All threads must belong to LLVM libc's managed lifecycle. Go/CGo and unmanaged
+clone threads are unsupported. Procfs must be mounted. The capset path also
+requires process_vm_readv; sandbox policies must allow the backend's syscalls.
+
+Supported operations are capset V3 with pid zero, PR_SET_KEEPCAPS,
+PR_SET_SECUREBITS, PR_CAPBSET_DROP, PR_CAP_AMBIENT RAISE/LOWER/CLEAR_ALL,
+and getpid as a uniform-result control. Unused arguments must be zero.
+Unsupported requests fail with ENOTSUP; there is no caller-only fallback.
+This is not a general arbitrary-syscall broadcast implementation.
+
+A partially applied inconsistent operation terminates the process with status
+127. PSX_IGNORE and PSX_WARNING cannot weaken this policy. Calls from signal
+handlers, forced cleanup, vfork children or exec-only fork children are rejected.
+
+Dynamic consumers must load libpsx before libcap, for example:
+    clang program.c -Wl,--no-as-needed -lpsx -lcap
+The reverse order can bind libcap's weak fallback and leave changes thread-local.
+Validate worker capabilities, not just the calling thread's successful return.
+The optional -Wl,--wrap=pthread_create form delegates to libc thread creation.
+
+Static consumers need the package build's static archives (not installed in the
+production rootfs) and must retain the libpsx objects with --whole-archive.
+The upstream generic libpsx manuals are not installed because their arbitrary
+syscall and sensitivity semantics do not describe this bounded backend.
