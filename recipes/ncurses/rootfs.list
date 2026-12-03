@@ -1,14 +1,5 @@
 # Production selection from this package stage.
-link usr/lib/libncursesw.so 0777 libncursesw.so.6
-link usr/lib/libncursesw.so.6 0777 libncursesw.so.6.6
-file usr/lib/libncursesw.so.6.6 0755
-link usr/lib/libpanelw.so 0777 libpanelw.so.6
-link usr/lib/libpanelw.so.6 0777 libpanelw.so.6.6
-file usr/lib/libpanelw.so.6.6 0755
-file usr/share/terminfo/d/dumb 0644
-file usr/share/terminfo/l/linux 0644
-file usr/share/terminfo/v/vt100 0644
-file usr/share/terminfo/v/vt102 0644
-file usr/share/terminfo/v/vt220 0644
-file usr/share/terminfo/x/xterm 0644
-file usr/share/terminfo/x/xterm-256color 0644
+tree usr/bin
+tree usr/lib
+exclude usr/lib/pkgconfig
+tree usr/share

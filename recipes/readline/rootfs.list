@@ -5,3 +5,5 @@ file usr/lib/libreadline.so.8.3 0755
 link usr/lib/libhistory.so 0777 libhistory.so.8
 link usr/lib/libhistory.so.8 0777 libhistory.so.8.3
 file usr/lib/libhistory.so.8.3 0755
+tree usr/bin
+tree usr/share

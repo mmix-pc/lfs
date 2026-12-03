@@ -21,6 +21,7 @@ configure_shared --with-curses --docdir=/usr/share/doc/readline-8.3
 
 make -j "${JOBS:-4}" SHLIB_LIBS=-lncursesw
 make DESTDIR="$work/stage" SHLIB_LIBS=-lncursesw install
+install -m644 "$work/src/doc/"*.{ps,pdf,html,dvi} "$work/stage/usr/share/doc/readline-8.3/"
 test -f "$work/stage/usr/lib/libreadline.so.8"
 test -f "$work/stage/usr/lib/libhistory.so.8"
 publish_package

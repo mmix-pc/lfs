@@ -31,4 +31,7 @@ for library in ncurses form panel menu; do
     ln -s "${library}w.pc" "$work/stage/usr/lib/pkgconfig/${library}.pc"
 done
 ln -s libncursesw.so "$work/stage/usr/lib/libcurses.so"
-publish_package tic infocmp tput tset
+mkdir -p "$work/stage/usr/share/doc"
+cp -a "$work/src/doc" "$work/stage/usr/share/doc/ncurses-6.6"
+test -f "$work/stage/usr/lib/libncurses++w.so"
+publish_package captoinfo clear infocmp infotocap ncursesw6-config reset tabs tic toe tput tset
