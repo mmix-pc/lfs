@@ -1,3 +1,3 @@
-gdbm: readline ncurses
+gdbm: readline ncurses gettext
 
-ROOTFS_RUNTIME_gdbm :=
+ROOTFS_RUNTIME_gdbm := readline ncurses gettext
