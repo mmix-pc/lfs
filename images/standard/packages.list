@@ -3,6 +3,7 @@ autoconf
 automake
 base-files
 bash
+bzip2
 coreutils
 dbus
 diffutils
@@ -11,8 +12,11 @@ findutils
 gawk
 gperf
 grep
+gzip
 jinja2
+less
 libffi
+lz4
 m4
 make
 markupsafe
@@ -29,3 +33,6 @@ shadow
 sqlite
 systemd
 util-linux
+xz
+zlib
+zstd
