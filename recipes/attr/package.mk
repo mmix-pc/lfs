@@ -1,3 +1,3 @@
-# No additional build dependencies.
+attr: gettext
 
-ROOTFS_RUNTIME_attr :=
+ROOTFS_RUNTIME_attr := gettext

@@ -2,3 +2,6 @@
 link usr/lib/libattr.so 0777 libattr.so.1.1.2600
 link usr/lib/libattr.so.1 0777 libattr.so.1.1.2600
 file usr/lib/libattr.so.1.1.2600 0755
+tree usr/bin
+tree usr/share
+tree etc

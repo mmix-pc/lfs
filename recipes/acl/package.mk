@@ -1,3 +1,3 @@
-acl: attr
+acl: attr gettext
 
-ROOTFS_RUNTIME_acl := attr
+ROOTFS_RUNTIME_acl := attr gettext
