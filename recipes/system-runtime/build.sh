@@ -8,7 +8,7 @@ mkdir -p "$work/stage/usr/lib"
 
 sysroot="$LLVM_PREFIX/sysroots/mmix-unknown-linux"
 install -m 0755 "$sysroot/lib/ld-llvm-mmix.so.1" "$work/stage/usr/lib/ld-llvm-mmix.so.1"
-for library in libc.so.1 libc++abi.so.1 libunwind.so.1; do
+for library in libc.so.1 libc++.so.1 libc++abi.so.1 libunwind.so.1; do
     install -m 0755 "$(realpath -e "$sysroot/usr/lib/$library")" "$work/stage/usr/lib/$library"
 done
 
