@@ -12,6 +12,6 @@ Preserve existing user work and concurrent edits. Discuss material changes to sc
 
 Network access to projects under https://github.com/mmix-pc/ does not require additional authorization. This exception does not authorize pushing, remote repository creation or deployment, and does not extend to other destinations or secondary downloads.
 
-Source archives for packages listed in the official LFS package list may be downloaded without additional authorization. Use the official source URLs for the selected LFS baseline, including redirects needed to retrieve those archives, and verify the pinned checksums before publishing them to the shared cache. This exception does not cover unlisted dependencies or other secondary downloads.
+Official LFS documentation, package source archives and patches may be downloaded without additional authorization. Use the official documentation and the source/patch URLs listed for the selected LFS baseline, including redirects needed to retrieve those materials. Verify pinned checksums for source archives and patches before publishing them to the shared cache. This exception does not cover unlisted dependencies or unrelated secondary downloads.
 
 For other network access, obtain specific authorization. Describe the commands or requests, destinations, expected primary and secondary downloads, and effects on disk or execution. Wait for approval and obtain additional authorization for newly discovered destinations or downloads beyond its scope. Continue independent local work while approval is pending.
