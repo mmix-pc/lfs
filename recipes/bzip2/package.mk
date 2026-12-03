@@ -1,3 +1,1 @@
-# No additional build dependencies.
-
-ROOTFS_RUNTIME_bzip2 :=
+ROOTFS_RUNTIME_bzip2 := bash coreutils grep sed diffutils less util-linux

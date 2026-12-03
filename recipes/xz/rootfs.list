@@ -2,3 +2,5 @@
 link usr/lib/liblzma.so 0777 liblzma.so.5.8.3
 link usr/lib/liblzma.so.5 0777 liblzma.so.5.8.3
 file usr/lib/liblzma.so.5.8.3 0755
+tree usr/bin
+tree usr/share

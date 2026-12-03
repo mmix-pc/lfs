@@ -5,10 +5,20 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package xz
 target_environment
-# Build Liblzma for consumers without the command-line utilities.
-configure_shared --disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo \
-    --disable-scripts --disable-doc --disable-nls
+
+# Libtool must not turn a staged .la dependency into an installed RPATH.
+gettext="$work/gettext"
+mkdir -p "$gettext/usr"
+cp -a "$BUILD_DIR/lfs/gettext/stage/usr/include" "$gettext/usr/"
+cp -a "$BUILD_DIR/lfs/gettext/stage/usr/lib" "$gettext/usr/"
+find "$gettext" -name '*.la' -delete
+export CPPFLAGS="-I$gettext/usr/include"
+export LDFLAGS="-L$gettext/usr/lib"
+configure_shared --docdir=/usr/share/doc/xz-5.8.3 --enable-nls \
+    --disable-rpath --with-libintl-prefix="$gettext/usr"
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install
 rm -f "$work/stage/usr/lib/liblzma.la"
-publish_package
+publish_package xz xzdec lzmadec lzmainfo xzcat unxz lzma unlzma lzcat \
+    xzcmp xzdiff xzegrep xzfgrep xzgrep xzless xzmore \
+    lzcmp lzdiff lzegrep lzfgrep lzgrep lzless lzmore
