@@ -1,0 +1,51 @@
+--- a/Modules/signalmodule.c
++++ b/Modules/signalmodule.c
+@@ -664,7 +664,7 @@
+     return PyUnicode_FromString(res);
+ }
+ 
+-#ifdef HAVE_SIGINTERRUPT
++#if defined(HAVE_SIGINTERRUPT) || (defined(HAVE_SIGACTION) && defined(SA_RESTART))
+ 
+ /*[clinic input]
+ signal.siginterrupt
+@@ -688,9 +688,11 @@
+                         "signal number out of range");
+         return NULL;
+     }
+-#ifdef HAVE_SIGACTION
++#if defined(HAVE_SIGACTION) && defined(SA_RESTART)
+     struct sigaction act;
+-    (void) sigaction(signalnum, NULL, &act);
++    if (sigaction(signalnum, NULL, &act) < 0) {
++        return PyErr_SetFromErrno(PyExc_OSError);
++    }
+     if (flag) {
+         act.sa_flags &= ~SA_RESTART;
+     }
+--- a/Modules/clinic/signalmodule.c.h
++++ b/Modules/clinic/signalmodule.c.h
+@@ -238,7 +238,7 @@
+     return return_value;
+ }
+ 
+-#if defined(HAVE_SIGINTERRUPT)
++#if (defined(HAVE_SIGINTERRUPT) || (defined(HAVE_SIGACTION) && defined(SA_RESTART)))
+ 
+ PyDoc_STRVAR(signal_siginterrupt__doc__,
+ "siginterrupt($module, signalnum, flag, /)\n"
+@@ -279,7 +279,7 @@
+     return return_value;
+ }
+ 
+-#endif /* defined(HAVE_SIGINTERRUPT) */
++#endif /* (defined(HAVE_SIGINTERRUPT) || (defined(HAVE_SIGACTION) && defined(SA_RESTART))) */
+ 
+ PyDoc_STRVAR(signal_set_wakeup_fd__doc__,
+ "set_wakeup_fd($module, fd, /, *, warn_on_full_buffer=True)\n"
+@@ -780,4 +780,4 @@
+ #ifndef SIGNAL_PIDFD_SEND_SIGNAL_METHODDEF
+     #define SIGNAL_PIDFD_SEND_SIGNAL_METHODDEF
+ #endif /* !defined(SIGNAL_PIDFD_SEND_SIGNAL_METHODDEF) */
+-/*[clinic end generated code: output=a6158ef9ca1b5c2e input=a9049054013a1b77]*/
++/*[clinic end generated code: output=da3bba4a8ad50f83 input=a9049054013a1b77]*/
