@@ -13,6 +13,7 @@ expat
 findutils
 gawk
 gdbm
+gettext
 gmp
 gperf
 grep
@@ -20,6 +21,8 @@ gzip
 jinja2
 less
 libffi
+libpipeline
+libtool
 lz4
 m4
 make
@@ -41,6 +44,7 @@ sed
 shadow
 sqlite
 systemd
+tar
 util-linux
 xz
 zlib

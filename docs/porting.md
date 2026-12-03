@@ -148,6 +148,29 @@ CORE headers and native generators remain outside it. MMIX guest checks cover
 threads, compression, database persistence, timestamps, hashing and utilities.
 GDBM supplies libgdbm and the NDBM-compatible libgdbm_compat with matching headers, plus its tools, manuals and translations. The tools use target Readline/Ncurses and Gettext without staging-directory RPATHs; database persistence and dump/load round trips are verified on MMIX.
 
+### Pipeline, library and localization tools
+
+Libpipeline installs its shared library and manuals without MMIX-specific patches.
+Libtool installs its scripts, macros, libltdl and documentation. Its C++ standard
+library option leaves startup objects and runtime libraries to the compiler driver;
+installed tool names and library search paths refer to the target environment,
+not the build SDK. Native compilation inside the guest remains outside the current
+SDK contract.
+
+Gettext installs its tools, helper programs, shared libraries, macros, archive data,
+catalogs and documentation. Autopoint uses target Tar and Xz. The glibc-only
+preloadable libintl replacement is not applicable to LLVM libc; regular libintl
+supplies translation lookup. Regional locale data remains a separate requirement
+for translated messages. The optional `spit` helper requires Python Requests
+outside the LFS baseline.
+
+Tar applies the LFS ACL patch and explicitly links external libintl. It enables
+ACLs, extended attributes and translations; the native Texinfo helper generates
+its HTML manual. Compression filters use the corresponding target tools.
+MMIX checks cover pipeline execution, Libtool-built C/C++ libraries through
+libltdl, translation/plural lookup, Autopoint, and Tar metadata/compression
+round trips.
+
 ### Sources and image assembly
 
 The Linux and LLVM pins were verified against the MMIX forks’ default branches. The QEMU pin records the fork revision selected at project creation. LFS archive rows use the upstream MD5 value for download integrity. The additional Perl-cross build helper uses its pinned release SHA-256; archive fetch and cache checks use the algorithm declared in each package source manifest. Patch files maintained here belong under `recipes/<package>/patches/`. Each directory declares application order in its `series` file, with one patch filename per line. Blank lines and lines beginning with # are ignored. The build validates missing files, duplicates and unlisted patches before applying the series.
