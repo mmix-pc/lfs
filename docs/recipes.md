@@ -68,6 +68,12 @@ The lists need not match: GDBM builds its tools with Readline, but its selected
 shared library does not require those tools. Host helpers and bootstrap packages
 have no production selection and are not runtime dependencies.
 
+Python wheel recipes use `host-python-build-tools`, a private Python 3.14 venv
+with pinned Setuptools and Flit-core, bootstrapped from Python's bundled pip.
+Builds disable dependency resolution and network access through pip. Target
+extensions use staged Python headers and sysconfig with the selected SDK;
+entry points and bytecode paths are relocated to `/usr`.
+
 `images/$(IMAGE)/packages.list` names the explicitly selected image packages, one
 per line. Blank lines and `#` comments are allowed. Make expands their runtime
 closure, including cycles, independently of the build graph. `make rootfs-packages`
