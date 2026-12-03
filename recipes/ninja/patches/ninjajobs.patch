@@ -1,0 +1,6 @@
+--- a/src/ninja.cc
++++ b/src/ninja.cc
+@@ -254,0 +255,3 @@
++  const char* jobs = getenv("NINJAJOBS");
++  if (jobs && atoi(jobs) > 0)
++    return atoi(jobs);

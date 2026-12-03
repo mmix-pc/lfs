@@ -1,0 +1,6 @@
+--- a/src/util.cc
++++ b/src/util.cc
+@@ -969 +969,2 @@
+-#elif defined(__UCLIBC__) || (defined(__BIONIC__) && __ANDROID_API__ < 29)
++#elif defined(__UCLIBC__) || (defined(__BIONIC__) && __ANDROID_API__ < 29) \
++    || (defined(__LLVM_LIBC__) && defined(__linux__))

@@ -13,6 +13,7 @@ gperf
 grep
 m4
 make
+ninja
 patch
 pcre2
 perl
