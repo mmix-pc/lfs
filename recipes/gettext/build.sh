@@ -2,13 +2,20 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+
 prepare_package gettext
 
 target_environment
 # LLVM libc may return NULL for zero-size allocations.
 export ac_cv_func_malloc_0_nonnull=no
-configure_shared --disable-java --without-emacs
+configure_shared --disable-java --without-emacs --docdir=/usr/share/doc/gettext-1.0
 
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install
-publish_package gettext msgfmt
+find "$work/stage/usr/lib" -name '*.la' -delete
+# Avoid resolving the packaged Python helper through the caller's PATH.
+sed -i '1s|^#! /usr/bin/env python3$|#!/usr/bin/python3|' "$work/stage/usr/bin/spit"
+
+publish_package autopoint envsubst gettext gettextize msgattrib msgcat msgcmp msgcomm \
+    msgconv msgen msgexec msgfilter msgfmt msggrep msginit msgmerge msgunfmt msguniq \
+    ngettext recode-sr-latin xgettext
