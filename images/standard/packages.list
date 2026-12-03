@@ -9,6 +9,7 @@ diffutils
 expat
 findutils
 gawk
+gperf
 grep
 m4
 make

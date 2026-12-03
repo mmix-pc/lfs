@@ -18,10 +18,11 @@ cached_archive() {
     printf '%s\n' "$archive"
 }
 
+# An optional source owner lets native helpers share a target package's pin.
 prepare_package() {
     package=$1
     local archive
-    archive=$(cached_archive "$package" "${2:-$package}")
+    archive=$(cached_archive "${3:-$package}" "${2:-$package}")
     mkdir -p "$BUILD_DIR/lfs"
     work=$(mktemp -d "$BUILD_DIR/lfs/$package-build.XXXXXX")
     echo "Building $package in $work"
