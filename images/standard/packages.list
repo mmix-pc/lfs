@@ -1,4 +1,6 @@
 # Explicit image packages; runtime dependencies are expanded separately.
+acl
+attr
 autoconf
 automake
 base-files
@@ -10,6 +12,8 @@ diffutils
 expat
 findutils
 gawk
+gdbm
+gmp
 gperf
 grep
 gzip
@@ -21,13 +25,17 @@ m4
 make
 markupsafe
 meson
+mpc
 mpdecimal
+mpfr
+ncurses
 ninja
 patch
 pcre2
 perl
 pkgconf
 python
+readline
 sed
 shadow
 sqlite

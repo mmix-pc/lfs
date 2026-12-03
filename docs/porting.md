@@ -23,6 +23,7 @@ The bootloader role is supplied by QEMU’s direct MMIX ELF kernel and initramfs
 | Autoconf and Automake | GNU Autoconf 2.73 and Automake 1.18.1 | Native Perl and M4 generate the installed scripts and macro data; guest interpreter and tool paths use /usr/bin. Host generators remain separate from the target packages. |
 | Gawk | GNU Gawk 5.4.1 | Enables shared Gettext, Readline and MPFR/GMP, with all twelve upstream extension modules. The LFS profile omits extras and includes the awk aliases and upstream documentation. |
 | MPFR | MPFR 4.2.2 | Uses shared GMP and thread-safe arithmetic. Upstream NO_ASM selects portable limb operations because its GCC-specific MMIX inline assembly constraints are not supported by Clang. |
+| MPC | MPC 1.4.1 | Links the selected GMP and MPFR stages. The native Texinfo helper generates the mathematical libraries' HTML manuals; target checks cover directed rounding and complex arithmetic. |
 | Pkgconf | Pkgconf 3.0.5 | Uses a Meson MMIX cross file with target optimization settings and downloads disabled. Installs pkgconf, bomtool, spdxtool, pccritic and shared libpkgconf; pkg-config compatibility aliases follow LFS. Development headers and .pc files remain in the stage. |
 | Make | GNU Make 4.4.1 | A local LLVM-libc/Linux compatibility guard enables Make's POSIX paths without defining _POSIX_VERSION globally. Archive support uses the SDK's ar.h. Installs Make with Gettext catalogs and manuals. |
 | Ninja | Ninja 1.13.2 | Uses upstream CMake for cross compilation, with test downloads disabled. Includes the LFS NINJAJOBS adjustment and selects the existing sysinfo load-average implementation for LLVM libc. Guest checks cover builds, no-op rebuilds, failure propagation and job overrides. |
@@ -63,8 +64,8 @@ Gettext 1.0 have separate recipes and private installation stages. The Coreutils
 
 | Package | MMIX adaptation |
 | --- | --- |
-| Attr and Acl | NLS is disabled. Acl aligns its internal object prefix to pointer alignment for correct handle conversion under the MMIX bit-field ABI. |
-| GMP | Portable arithmetic replaces GCC MMIX assembly; the public header recognizes LLVM libc's stdio declarations. C++ support is enabled. |
+| Attr and Acl | Install the complete tools, manuals and Gettext catalogs. Acl aligns its internal object prefix to pointer alignment for correct handle conversion under the MMIX bit-field ABI. |
+| GMP | Portable arithmetic replaces GCC MMIX assembly; the public header recognizes LLVM libc's stdio declarations. C++ support and both shared libraries are included; a pinned native Texinfo helper generates HTML documentation. |
 | Libcap | The host generates capability tables. The shared library omits its optional executable entry. Installs capability tools and their manuals; static library installation is disabled. Guest checks cover process capabilities, bounding-set changes and file capability round trips. Libpsx uses LLVM libc’s versioned thread-sync backend for supported capability operations, with no raw-signal fallback. Unmanaged threads and arbitrary syscall broadcast are unsupported; inconsistent partial changes terminate with status 127. Dynamic consumers must load libpsx before libcap. Thread linkage uses -pthread. PAM and Go remain disabled; generic libpsx manuals are replaced by an installed backend-specific scope note. |
 | OpenSSL | The generic 64-bit target uses no assembly. RSA blinding identifies Linux threads with gettid instead of converting opaque pthread_t. Shared linking overrides -Bsymbolic, which the MMIX linker does not support. Thread support remains enabled. |
 | Gettext | Bundled Gnulib uses LLVM libc's getlocalename_l, delegates seeking to public stdio and implements utime through utimensat. Java and Emacs integration are disabled. The SDK supplies __fseterr; the build selects Gnulib’s zero-size malloc replacement. |
@@ -93,7 +94,7 @@ With the SDK and source cache ready, run `make systemd-prereqs` to build the dep
 | --- | --- |
 | Gperf 3.3, Jinja2 3.1.6, MarkupSafe 3.0.3 | Gperf runs on the build host. The recipe installs the Python modules in a private native venv and uses MarkupSafe's pure-Python implementation. The systemd template rule uses the interpreter selected by Meson. Its address-family generator accepts numeric constants from the SDK. |
 | Util-linux 2.42.2 | A separate bootstrap stage supplies libmount, libblkid and libuuid without systemd; the full recipe enables systemd/udev, Ncurses, Readline, Zlib and Gettext. Package fixes cover direct includes, terminal constants, cachestat type detection, libc-provided PTY functions and shared-library dependencies. The production layout selects the MMIX book commands and all five shared libraries. Nologin remains owned by Util-linux and login/passwd by Shadow; uuidd uses a locked service account. |
-| Ncurses 6.6 | Shared wide-character libraries and compatibility links. A native tic built from the same pinned source installs target terminfo; host stripping is disabled for MMIX binaries. |
+| Ncurses 6.6 | Installs the wide-character C/C++ libraries, compatibility links, tools, complete terminal database and documentation. The C++ compiler probe omits host include paths when cross-compiling. A native tic from the same source installs target terminfo; host stripping is disabled. |
 | Readline 8.3 | Uses detected termios interfaces rather than a POSIX-version declaration to select its terminal driver. Applies the book's input-handling and installation fixes, and links shared libraries to Ncurses without a private RPATH. |
 | Zlib 1.3.2 | Adapts shared-library detection for LLD while preserving upstream symbol versioning. The static library is omitted. |
 | Bzip2 1.0.8 | Installs the shared library, full command set and the book's documentation patch. The install target builds the utilities without executing target tests on the host; installed command aliases are relative. |
@@ -145,7 +146,7 @@ utimensat. Installed Config metadata contains guest paths rather than SDK or
 build paths. The image selects the interpreter, modules, utilities and manuals;
 CORE headers and native generators remain outside it. MMIX guest checks cover
 threads, compression, database persistence, timestamps, hashing and utilities.
-GDBM supplies libgdbm and the NDBM-compatible libgdbm_compat with matching headers; its standalone tools and documentation are not selected.
+GDBM supplies libgdbm and the NDBM-compatible libgdbm_compat with matching headers, plus its tools, manuals and translations. The tools use target Readline/Ncurses and Gettext without staging-directory RPATHs; database persistence and dump/load round trips are verified on MMIX.
 
 ### Sources and image assembly
 
