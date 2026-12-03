@@ -1,0 +1,3 @@
+name	kind	version	url	algorithm	digest	revision
+tar	archive	1.35	https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz	md5	a2d8042658cfd8ea939e6d911eaf4152	-
+tar-acl	archive	1.35	https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch	md5	dbab49e317105539611866dac5dd54f6	-
