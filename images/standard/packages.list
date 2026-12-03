@@ -30,6 +30,7 @@ mpdecimal
 mpfr
 ncurses
 ninja
+openssl
 patch
 pcre2
 perl
