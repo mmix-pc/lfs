@@ -22,5 +22,6 @@ perl
 pkgconf
 sed
 shadow
+sqlite
 systemd
 util-linux

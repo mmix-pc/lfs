@@ -1,0 +1,4 @@
+tree usr/bin
+tree usr/lib
+exclude usr/lib/pkgconfig
+tree usr/share/man
