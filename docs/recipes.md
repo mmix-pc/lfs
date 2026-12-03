@@ -23,14 +23,15 @@ the upstream HTTP(S) resource without query strings or fragments.
 
 Source names are unique across package manifests and `manifests/tools.tsv`.
 An independent dependency owns its own pin. A helper used only by a recipe
-belongs to that recipe: Perl owns Perl-cross, and host-systemd-tools owns
-Gperf, Jinja2 and MarkupSafe. Systemd owns its separate manual archive.
+belongs to that recipe: Perl owns Perl-cross, and Systemd owns its separate
+manual archive. Native helpers reuse the target package pins for Gperf, Jinja2
+and MarkupSafe. Host Python build backends have their own helper manifest.
 Shared build variants such as util-linux-bootstrap reuse the original
 package's manifest rather than duplicating source pins.
 
 `prepare_package NAME` reads the archive named NAME from that package's manifest.
-An optional second argument selects a different source name, as in
-`prepare_package host-systemd-tools gperf`. Additional inputs are read explicitly
+Optional second and third arguments select the source name and owning package,
+as in `prepare_package host-systemd-tools gperf gperf`. Additional inputs are read explicitly
 with `cached_archive OWNER SOURCE`, for example `cached_archive perl perl-cross`.
 Lookups do not fall back to another package or the upstream baseline.
 

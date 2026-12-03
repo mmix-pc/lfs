@@ -11,9 +11,11 @@ findutils
 gawk
 gperf
 grep
+jinja2
 libffi
 m4
 make
+markupsafe
 mpdecimal
 ninja
 patch
