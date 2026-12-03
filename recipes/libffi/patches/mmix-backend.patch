@@ -1,0 +1,359 @@
+--- a/configure.host
++++ b/configure.host
+@@ -6,6 +6,10 @@
+ # THIS TABLE IS SORTED.  KEEP IT THAT WAY.
+ # Most of the time we can define all the variables all at once...
+ case "${host}" in
++  mmix-*-linux*)
++    TARGET=MMIX; TARGETDIR=mmix
++    SOURCES="ffi.c sysv.S"
++    ;;
+   aarch64*-*-cygwin* | aarch64*-*-msys* | aarch64*-*-mingw* | aarch64*-*-win* )
+ 	TARGET=ARM_WIN64; TARGETDIR=aarch64
+ 	if test "${ax_cv_c_compiler_vendor}" = "microsoft"; then
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -50,7 +50,8 @@
+ libffi_la_SOURCES += src/debug.c
+ endif
+
+-noinst_HEADERS = src/aarch64/ffitarget.h src/aarch64/internal.h		\
++noinst_HEADERS = src/mmix/ffitarget.h \
++	src/aarch64/ffitarget.h src/aarch64/internal.h		\
+ 	src/alpha/ffitarget.h src/alpha/internal.h			\
+ 	src/arc/ffitarget.h src/arm/ffitarget.h src/arm/internal.h	\
+ 	src/avr32/ffitarget.h src/bfin/ffitarget.h			\
+@@ -73,7 +74,8 @@
+ 	src/kvx/ffitarget.h src/kvx/asm.h				\
+ 	src/loongarch/ffitarget.h
+
+-EXTRA_libffi_la_SOURCES = src/aarch64/ffi.c src/aarch64/sysv.S		\
++EXTRA_libffi_la_SOURCES = src/mmix/ffi.c src/mmix/sysv.S \
++	src/aarch64/ffi.c src/aarch64/sysv.S		\
+ 	src/aarch64/win64_armasm.S src/alpha/ffi.c src/alpha/osf.S	\
+ 	src/arc/ffi.c src/arc/arcompact.S src/arm/ffi.c			\
+ 	src/arm/sysv.S src/arm/ffi.c src/arm/sysv_msvc_arm32.S		\
+--- /dev/null
++++ b/src/mmix/ffi.c
+@@ -0,0 +1,168 @@
++/* MMIX GNU C ABI support. SPDX-License-Identifier: MIT */
++#include <ffi.h>
++#include <ffi_common.h>
++#include <stdint.h>
++#include <string.h>
++#include <alloca.h>
++#include <limits.h>
++
++extern void ffi_mmix_call(void (*)(void), uint64_t *, size_t, uint64_t *, void *) FFI_HIDDEN;
++extern void ffi_mmix_closure(void) FFI_HIDDEN;
++extern void ffi_mmix_flush(void *) FFI_HIDDEN;
++void ffi_mmix_closure_inner(ffi_closure *, uint64_t *, uint64_t *, uint64_t *, void *) FFI_HIDDEN;
++
++/* Natural ffi structs do not describe packed fields, unions or bitfields.
++   An odd-sized nested record forces block mode. Underalignment alone does not
++   force its enclosing record to block mode. */
++static int block_mode(const ffi_type *t)
++{
++    if (t->type != FFI_TYPE_STRUCT)
++        return 0;
++    if (t->size != 1 && t->size != 2 && t->size != 4 && t->size != 8)
++        return 1;
++    for (ffi_type **e = t->elements; *e; ++e)
++        if (block_mode(*e))
++            return 1;
++    return 0;
++}
++
++static int indirect_result(const ffi_type *t)
++{
++    return t->type == FFI_TYPE_STRUCT &&
++        (block_mode(t) || t->alignment < t->size);
++}
++
++static int valid_type(const ffi_type *t, int result)
++{
++    if (t->alignment > 8)
++        return 0;
++    switch (t->type) {
++    case FFI_TYPE_VOID: return result;
++    case FFI_TYPE_UINT8: case FFI_TYPE_SINT8:
++    case FFI_TYPE_UINT16: case FFI_TYPE_SINT16:
++    case FFI_TYPE_UINT32: case FFI_TYPE_SINT32:
++    case FFI_TYPE_UINT64: case FFI_TYPE_SINT64:
++    case FFI_TYPE_FLOAT: case FFI_TYPE_DOUBLE: case FFI_TYPE_POINTER:
++        return t->size <= 8;
++    case FFI_TYPE_STRUCT:
++        if (!t->elements || !t->size) return 0;
++        for (ffi_type **e = t->elements; *e; ++e)
++            if (!valid_type(*e, 0)) return 0;
++        return 1;
++    case FFI_TYPE_COMPLEX:
++        return t->elements && t->elements[0] &&
++            (t->elements[0]->type == FFI_TYPE_FLOAT ||
++             t->elements[0]->type == FFI_TYPE_DOUBLE) && t->size <= 16;
++    default: return 0;
++    }
++}
++
++ffi_status ffi_prep_cif_machdep(ffi_cif *cif)
++{
++    if (cif->abi != FFI_GNU) return FFI_BAD_ABI;
++    if (!valid_type(cif->rtype, 1)) return FFI_BAD_TYPEDEF;
++    if (cif->nargs > UINT_MAX / 8) return FFI_BAD_TYPEDEF;
++    for (unsigned i = 0; i < cif->nargs; ++i)
++        if (!valid_type(cif->arg_types[i], 0)) return FFI_BAD_TYPEDEF;
++    cif->bytes = cif->nargs > 16 ? (cif->nargs - 16) * 8 : 0;
++    cif->flags = indirect_result(cif->rtype);
++    return FFI_OK;
++}
++
++static uint64_t slot_value(const ffi_type *t, const void *p)
++{
++    uint64_t value = 0;
++    memcpy((char *)&value + 8 - t->size, p, t->size);
++    switch (t->type) {
++    case FFI_TYPE_SINT8: return (int8_t)value;
++    case FFI_TYPE_SINT16: return (int16_t)value;
++    case FFI_TYPE_SINT32: return (int32_t)value;
++    default: return value;
++    }
++}
++
++static int small_integer(const ffi_type *t)
++{
++    return t->type == FFI_TYPE_UINT8 || t->type == FFI_TYPE_SINT8 ||
++        t->type == FFI_TYPE_UINT16 || t->type == FFI_TYPE_SINT16 ||
++        t->type == FFI_TYPE_UINT32 || t->type == FFI_TYPE_SINT32;
++}
++
++void ffi_call(ffi_cif *cif, void (*fn)(void), void *rvalue, void **avalue)
++{
++    size_t count = cif->nargs < 16 ? 16 : cif->nargs;
++    uint64_t *slots = alloca(count * sizeof(*slots));
++    uint64_t returned[2] = {0, 0};
++    memset(slots, 0, count * sizeof(*slots));
++    if (!rvalue)
++        rvalue = alloca(cif->rtype->size + sizeof(ffi_arg));
++    for (unsigned i = 0; i < cif->nargs; ++i) {
++        const ffi_type *t = cif->arg_types[i];
++        if (t->size > 8) {
++            void *copy = alloca(t->size);
++            memcpy(copy, avalue[i], t->size);
++            slots[i] = (uintptr_t)copy;
++        } else {
++            slots[i] = slot_value(t, avalue[i]);
++        }
++    }
++    ffi_mmix_call(fn, slots, cif->bytes, returned, rvalue);
++    if (cif->flags || cif->rtype->type == FFI_TYPE_VOID) return;
++    if (small_integer(cif->rtype)) {
++        const void *low = (char *)returned + 8 - cif->rtype->size;
++        *(ffi_arg *)rvalue = slot_value(cif->rtype, low);
++    } else if (cif->rtype->size > 8) {
++        memcpy(rvalue, returned, cif->rtype->size);
++    } else {
++        memcpy(rvalue, (char *)returned + 8 - cif->rtype->size, cif->rtype->size);
++    }
++}
++
++void ffi_mmix_closure_inner(ffi_closure *closure, uint64_t *regs,
++                            uint64_t *stack, uint64_t *returned, void *hidden)
++{
++    ffi_cif *cif = closure->cif;
++    void **args = alloca(cif->nargs * sizeof(*args));
++    uint64_t result[2] = {0, 0};
++    for (unsigned i = 0; i < cif->nargs; ++i) {
++        uint64_t *slot = i < 16 ? regs + i : stack + i - 16;
++        ffi_type *t = cif->arg_types[i];
++        args[i] = t->size > 8 ? (void *)(uintptr_t)*slot :
++            (char *)slot + 8 - t->size;
++    }
++    closure->fun(cif, cif->flags ? hidden : result, args, closure->user_data);
++    returned[0] = returned[1] = 0;
++    if (cif->flags) returned[0] = (uintptr_t)hidden;
++    else if (small_integer(cif->rtype))
++        returned[0] = slot_value(cif->rtype, (char *)result + 8 - cif->rtype->size);
++    else if (cif->rtype->type != FFI_TYPE_VOID) {
++        if (cif->rtype->size > 8) memcpy(returned, result, cif->rtype->size);
++        else returned[0] = slot_value(cif->rtype, result);
++    }
++}
++
++/* SETH/INCMH/INCML/INCL materialize an untagged function or data pointer. */
++static void load_pointer(uint32_t *code, unsigned reg, uintptr_t value)
++{
++    code[0] = 0xe0000000u | reg << 16 | (uint16_t)(value >> 48);
++    code[1] = 0xe5000000u | reg << 16 | (uint16_t)(value >> 32);
++    code[2] = 0xe6000000u | reg << 16 | (uint16_t)(value >> 16);
++    code[3] = 0xe7000000u | reg << 16 | (uint16_t)value;
++}
++
++ffi_status ffi_prep_closure_loc(ffi_closure *closure, ffi_cif *cif,
++    void (*fun)(ffi_cif *, void *, void **, void *), void *data, void *codeloc)
++{
++    if (cif->abi != FFI_GNU) return FFI_BAD_ABI;
++    uint32_t code[9];
++    load_pointer(code, 247, (uintptr_t)closure);
++    load_pointer(code + 4, 248, (uintptr_t)ffi_mmix_closure);
++    code[8] = 0x9ffff800u; /* GO r255,r248,0: preserve incoming rJ/window. */
++    closure->cif = cif;
++    closure->fun = fun;
++    closure->user_data = data;
++    memcpy(closure->tramp, code, sizeof(code));
++    ffi_mmix_flush(closure->tramp);
++    ffi_mmix_flush(codeloc);
++    return FFI_OK;
++}
+--- /dev/null
++++ b/src/mmix/ffitarget.h
+@@ -0,0 +1,20 @@
++/* MMIX GNU C ABI. SPDX-License-Identifier: MIT */
++#ifndef LIBFFI_TARGET_H
++#define LIBFFI_TARGET_H
++#ifndef LIBFFI_ASM
++typedef unsigned long ffi_arg;
++typedef signed long ffi_sarg;
++typedef enum ffi_abi {
++    FFI_FIRST_ABI = 0,
++    FFI_GNU,
++    FFI_LAST_ABI,
++    FFI_DEFAULT_ABI = FFI_GNU
++} ffi_abi;
++#endif
++#define FFI_CLOSURES 1
++#define FFI_GO_CLOSURES 0
++#define FFI_NATIVE_RAW_API 0
++#define FFI_TRAMPOLINE_SIZE 36
++#define FFI_TARGET_HAS_COMPLEX_TYPE
++#define FFI_TARGET_SPECIFIC_STACK_SPACE_ALLOCATION
++#endif
+--- /dev/null
++++ b/src/mmix/sysv.S
+@@ -0,0 +1,127 @@
++/* MMIX GNU C ABI call and closure bridges. SPDX-License-Identifier: MIT */
++.text
++.p2align 2
++.globl ffi_mmix_call
++.hidden ffi_mmix_call
++.type ffi_mmix_call,@function
++ffi_mmix_call:
++.cfi_startproc
++.cfi_def_cfa r254,0
++GET r249,rJ
++SUBU r254,r254,16
++STOU r249,r254,0
++STOU r253,r254,8
++.cfi_def_cfa_offset 16
++.cfi_offset rJ,-16
++.cfi_offset r253,-8
++ADDU r253,r254,16
++.cfi_def_cfa r253,0
++OR r0,r231,0
++OR r1,r232,0
++OR r2,r234,0
++OR r251,r235,0
++SUBU r254,r254,r233
++SETL r3,0
++.Lcopy:
++CMPU r4,r3,r233
++BNN r4,.Largs
++ADDU r5,r1,128
++LDOU r4,r5,r3
++STOU r4,r254,r3
++ADDU r3,r3,8
++JMPB .Lcopy
++.Largs:
++LDOU r231,r1,0
++LDOU r232,r1,8
++LDOU r233,r1,16
++LDOU r234,r1,24
++LDOU r235,r1,32
++LDOU r236,r1,40
++LDOU r237,r1,48
++LDOU r238,r1,56
++LDOU r239,r1,64
++LDOU r240,r1,72
++LDOU r241,r1,80
++LDOU r242,r1,88
++LDOU r243,r1,96
++LDOU r244,r1,104
++LDOU r245,r1,112
++LDOU r246,r1,120
++PUSHGO r6,r0,0
++STOU r231,r2,0
++STOU r232,r2,8
++SUBU r254,r253,16
++.cfi_def_cfa r254,16
++LDOU r249,r254,0
++LDOU r253,r254,8
++.cfi_same_value r253
++ADDU r254,r254,16
++.cfi_def_cfa_offset 0
++PUT rJ,r249
++.cfi_same_value rJ
++POP 0,0
++.cfi_endproc
++.size ffi_mmix_call,.-ffi_mmix_call
++
++.p2align 2
++.globl ffi_mmix_closure
++.hidden ffi_mmix_closure
++.type ffi_mmix_closure,@function
++ffi_mmix_closure:
++.cfi_startproc
++.cfi_def_cfa r254,0
++GET r249,rJ
++SUBU r254,r254,160
++STOU r249,r254,144
++STOU r253,r254,152
++.cfi_def_cfa_offset 160
++.cfi_offset rJ,-16
++.cfi_offset r253,-8
++ADDU r253,r254,160
++.cfi_def_cfa r253,0
++STOU r231,r254,0
++STOU r232,r254,8
++STOU r233,r254,16
++STOU r234,r254,24
++STOU r235,r254,32
++STOU r236,r254,40
++STOU r237,r254,48
++STOU r238,r254,56
++STOU r239,r254,64
++STOU r240,r254,72
++STOU r241,r254,80
++STOU r242,r254,88
++STOU r243,r254,96
++STOU r244,r254,104
++STOU r245,r254,112
++STOU r246,r254,120
++OR r231,r247,0
++OR r232,r254,0
++OR r233,r253,0
++ADDU r234,r254,128
++OR r235,r251,0
++PUSHJ r0,ffi_mmix_closure_inner
++LDOU r231,r254,128
++LDOU r232,r254,136
++LDOU r249,r254,144
++LDOU r253,r254,152
++.cfi_def_cfa r254,160
++.cfi_same_value r253
++ADDU r254,r254,160
++.cfi_def_cfa_offset 0
++PUT rJ,r249
++.cfi_same_value rJ
++POP 0,0
++.cfi_endproc
++.size ffi_mmix_closure,.-ffi_mmix_closure
++
++.p2align 2
++.globl ffi_mmix_flush
++.hidden ffi_mmix_flush
++.type ffi_mmix_flush,@function
++ffi_mmix_flush:
++SYNCD 35,r231,0
++SYNCID 35,r231,0
++POP 0,0
++.size ffi_mmix_flush,.-ffi_mmix_flush
++.section .note.GNU-stack,"",@progbits
