@@ -16,6 +16,7 @@ libffi
 m4
 make
 markupsafe
+meson
 mpdecimal
 ninja
 patch

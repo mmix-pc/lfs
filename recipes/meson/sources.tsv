@@ -1,0 +1,2 @@
+name	kind	version	url	algorithm	digest	revision
+meson	archive	1.12.0	https://github.com/mesonbuild/meson/releases/download/1.12.0/meson-1.12.0.tar.gz	md5	9f943c267d63016012efcb0f31ecdd7d	-

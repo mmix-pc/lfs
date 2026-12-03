@@ -24,8 +24,8 @@ the upstream HTTP(S) resource without query strings or fragments.
 Source names are unique across package manifests and `manifests/tools.tsv`.
 An independent dependency owns its own pin. A helper used only by a recipe
 belongs to that recipe: Perl owns Perl-cross, and Systemd owns its separate
-manual archive. Native helpers reuse the target package pins for Gperf, Jinja2
-and MarkupSafe. Host Python build backends have their own helper manifest.
+manual archive. Native helpers reuse the target package pins for Gperf, Jinja2,
+MarkupSafe and Meson. Host Python build backends have their own helper manifest.
 Shared build variants such as util-linux-bootstrap reuse the original
 package's manifest rather than duplicating source pins.
 
@@ -73,7 +73,9 @@ Python wheel recipes use `host-python-build-tools`, a private Python 3.14 venv
 with pinned Setuptools and Flit-core, bootstrapped from Python's bundled pip.
 Builds disable dependency resolution and network access through pip. Target
 extensions use staged Python headers and sysconfig with the selected SDK;
-entry points and bytecode paths are relocated to `/usr`.
+entry points and bytecode paths are relocated to `/usr`. `host-meson` provides
+a separate native Meson installation using the same source pin as the guest
+package. Existing native system dependencies remain documented separately.
 
 `images/$(IMAGE)/packages.list` names the explicitly selected image packages, one
 per line. Blank lines and `#` comments are allowed. Make expands their runtime

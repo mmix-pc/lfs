@@ -1,0 +1,18 @@
+--- a/mesonbuild/envconfig.py
++++ b/mesonbuild/envconfig.py
+@@ -54,6 +54,7 @@
+     'microblaze',
+     'mips',
+     'mips64',
++    'mmix',
+     'msp430',
+     'parisc',
+     'pic24',
+@@ -85,6 +86,7 @@
+     'ia64',
+     'loongarch64',
+     'mips64',
++    'mmix',
+     'ppc64',
+     'riscv64',
+     's390x',
