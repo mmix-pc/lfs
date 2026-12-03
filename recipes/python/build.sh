@@ -16,8 +16,7 @@ for provider in libffi mpdecimal sqlite expat openssl zlib bzip2 xz zstd readlin
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
 
-# NDBM is provided by LLVM libc; GDBM's header has a different datum ABI.
-rm -f "$target/usr/include/ndbm.h"
+# Keep GDBM's NDBM header paired with libgdbm_compat.
 export CPPFLAGS="-I$target/usr/include"
 export LDFLAGS="-L$target/usr/lib -Wl,-rpath-link,$target/usr/lib"
 export PKG_CONFIG_LIBDIR="$target/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$target"

@@ -17,8 +17,7 @@ for provider in gdbm libxcrypt zlib bzip2; do
     cp -a "$stage/usr/include" "$stage/usr/lib" "$deps/usr/"
 done
 
-# NDBM is provided by LLVM libc; do not shadow its header with GDBM's ABI.
-rm -f "$deps/usr/include/ndbm.h"
+# Keep GDBM's NDBM header paired with libgdbm_compat.
 export BUILD_ZLIB=False BUILD_BZIP2=0
 export ZLIB_INCLUDE="$deps/usr/include" ZLIB_LIB="$deps/usr/lib"
 export BZIP2_INCLUDE="$deps/usr/include" BZIP2_LIB="$deps/usr/lib"
@@ -35,7 +34,7 @@ cd "$work/src"
     -Dccflags="-D_GNU_SOURCE -fwrapv -fno-strict-aliasing -I$deps/usr/include" \
     -Dldflags="-L$deps/usr/lib -Wl,-rpath-link,$deps/usr/lib" \
     -Doptimize="$target_cflags" -Duseshrplib -Dusethreads \
-    '-Dlibswanted=m crypt gdbm dl' \
+    '-Dlibswanted=m crypt gdbm_compat gdbm dl' \
     -Dvendorprefix=/usr -Dprivlib=/usr/lib/perl5/5.44/core_perl \
     -Darchlib=/usr/lib/perl5/5.44/core_perl \
     -Dsitelib=/usr/lib/perl5/5.44/site_perl -Dsitearch=/usr/lib/perl5/5.44/site_perl \
