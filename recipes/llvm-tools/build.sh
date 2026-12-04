@@ -59,8 +59,8 @@ install -Dm0644 "$source_dir/llvm/LICENSE.TXT" "$work/stage/usr/share/doc/llvm-t
 # Snapshot Clang inputs with this generation, independently of later publication.
 cp -L --preserve=mode,timestamps "$provider/usr/bin/clang" "$work/clang-input/usr/bin/"
 ln -s clang "$work/clang-input/usr/bin/clang++"
-cp -a "$provider/usr/bin/mmix-unknown-linux.cfg" \
-    "$provider/usr/bin/mmix-unknown-linux-unknown.cfg" "$work/clang-input/usr/bin/"
+mkdir -p "$work/clang-input/etc/clang"
+cp -a "$provider/etc/clang/." "$work/clang-input/etc/clang/"
 for resource in "$provider/usr/lib/clang/"*; do
     mkdir "$work/clang-input/usr/lib/clang/${resource##*/}"
     cp -a "$resource/include" "$work/clang-input/usr/lib/clang/${resource##*/}/"

@@ -8,7 +8,7 @@ exec {lock}>"$BUILD_DIR/lfs/.llvm-native.lock"
 flock --exclusive "$lock"
 provider=$(realpath -e "$BUILD_DIR/lfs/llvm-tools")
 work=$(mktemp -d "$BUILD_DIR/lfs/clang-build.XXXXXX")
-mkdir "$work/stage"
+mkdir -p "$work/stage/etc/clang"
 
 # LLVM tools own the shared incremental build and snapshot matching Clang inputs.
 cp -a "$provider/clang-input/." "$work/stage/"

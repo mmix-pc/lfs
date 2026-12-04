@@ -1,3 +1,4 @@
+tree etc/clang
 tree usr/bin
 tree usr/lib
 tree usr/share
