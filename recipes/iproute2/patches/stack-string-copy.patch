@@ -1,0 +1,20 @@
+--- a/include/utils.h
++++ b/include/utils.h
+@@ -9,6 +9,17 @@
+ #include <stdbool.h>
+ #include <time.h>
+ #include <stdint.h>
++#include <string.h>
++
++/* Preserve function-scope stack storage when libc has no strdupa macro. */
++#ifndef strdupa
++#define strdupa(text) __extension__ ({ \
++    const char *iproute_source = (text); \
++    size_t iproute_size = strlen(iproute_source) + 1; \
++    char *iproute_copy = __builtin_alloca(iproute_size); \
++    memcpy(iproute_copy, iproute_source, iproute_size); \
++})
++#endif
+ 
+ #ifdef HAVE_LIBBSD
+ #include <bsd/string.h>

@@ -1,0 +1,39 @@
+--- a/lib/utils.c
++++ b/lib/utils.c
+@@ -561,14 +561,17 @@
+ 		else
+ 			addr->flags |= ADDRTYPE_INET;
+ 		break;
+-	case AF_INET6:
+-		if (IN6_IS_ADDR_UNSPECIFIED(addr->data))
++	case AF_INET6: {
++		struct in6_addr address;
++		memcpy(&address, addr->data, sizeof(address));
++		if (IN6_IS_ADDR_UNSPECIFIED(&address))
+ 			addr->flags |= ADDRTYPE_INET_UNSPEC;
+-		else if (IN6_IS_ADDR_MULTICAST(addr->data))
++		else if (IN6_IS_ADDR_MULTICAST(&address))
+ 			addr->flags |= ADDRTYPE_INET_MULTI;
+ 		else
+ 			addr->flags |= ADDRTYPE_INET;
+ 		break;
++	}
+ 	}
+ }
+ 
+--- a/ip/ipaddress.c
++++ b/ip/ipaddress.c
+@@ -2452,8 +2452,11 @@
+ {
+ 	if (a->family == AF_INET)
+ 		return IN_MULTICAST(ntohl(a->data[0]));
+-	else if (a->family == AF_INET6)
+-		return IN6_IS_ADDR_MULTICAST(a->data);
++	else if (a->family == AF_INET6) {
++		struct in6_addr address;
++		memcpy(&address, a->data, sizeof(address));
++		return IN6_IS_ADDR_MULTICAST(&address);
++	}
+ 	else
+ 		return false;
+ }

@@ -1,0 +1,121 @@
+--- a/misc/ss.c
++++ b/misc/ss.c
+@@ -2106,58 +2106,67 @@
+ 	}
+ }
+ 
+-static int remember_he(struct aafilter *a, struct hostent *he)
+-{
+-	char **ptr = he->h_addr_list;
+-	int cnt = 0;
+-	int len;
+-
+-	if (he->h_addrtype == AF_INET)
+-		len = 4;
+-	else if (he->h_addrtype == AF_INET6)
+-		len = 16;
+-	else
+-		return 0;
+-
+-	while (*ptr) {
+-		struct aafilter *b = a;
+-
+-		if (a->addr.bitlen) {
+-			if ((b = malloc(sizeof(*b))) == NULL)
+-				return cnt;
+-			*b = *a;
+-			a->next = b;
+-		}
+-		memcpy(b->addr.data, *ptr, len);
++static int get_dns_host(struct aafilter *a, const char *addr, int fam)
++{
++	struct addrinfo hints = { .ai_family = fam }, *addresses, *ai;
++	struct aafilter *head = NULL, **tail = &head, *b;
++
++	if (getaddrinfo(addr, NULL, &hints, &addresses))
++		return 1;
++
++	for (ai = addresses; ai; ai = ai->ai_next) {
++		const void *data;
++		size_t len;
++
++		if (ai->ai_family == AF_INET &&
++		    ai->ai_addrlen >= sizeof(struct sockaddr_in)) {
++			data = &((struct sockaddr_in *)ai->ai_addr)->sin_addr;
++			len = sizeof(struct in_addr);
++		} else if (ai->ai_family == AF_INET6 &&
++			   ai->ai_addrlen >= sizeof(struct sockaddr_in6)) {
++			data = &((struct sockaddr_in6 *)ai->ai_addr)->sin6_addr;
++			len = sizeof(struct in6_addr);
++		} else {
++			continue;
++		}
++
++		/* Socket types can produce repeated entries for one address. */
++		for (b = head; b; b = b->next)
++			if (b->addr.family == ai->ai_family &&
++			    !memcmp(b->addr.data, data, len))
++				break;
++		if (b)
++			continue;
++
++		b = malloc(sizeof(*b));
++		if (!b)
++			goto fail;
++		*b = *a;
++		memset(&b->addr, 0, sizeof(b->addr));
++		memcpy(b->addr.data, data, len);
+ 		b->addr.bytelen = len;
+-		b->addr.bitlen = len*8;
+-		b->addr.family = he->h_addrtype;
+-		ptr++;
+-		cnt++;
+-	}
+-	return cnt;
+-}
+-
+-static int get_dns_host(struct aafilter *a, const char *addr, int fam)
+-{
+-	static int notfirst;
+-	int cnt = 0;
+-	struct hostent *he;
+-
+-	a->addr.bitlen = 0;
+-	if (!notfirst) {
+-		sethostent(1);
+-		notfirst = 1;
+-	}
+-	he = gethostbyname2(addr, fam == AF_UNSPEC ? AF_INET : fam);
+-	if (he)
+-		cnt = remember_he(a, he);
+-	if (fam == AF_UNSPEC) {
+-		he = gethostbyname2(addr, AF_INET6);
+-		if (he)
+-			cnt += remember_he(a, he);
+-	}
+-	return !cnt;
++		b->addr.bitlen = len * 8;
++		b->addr.family = ai->ai_family;
++		b->next = NULL;
++		*tail = b;
++		tail = &b->next;
++	}
++	freeaddrinfo(addresses);
++	if (!head)
++		return 1;
++	/* Publish only a complete list; preserve the input on failure. */
++	*a = *head;
++	free(head);
++	return 0;
++
++fail:
++	freeaddrinfo(addresses);
++	while (head) {
++		b = head;
++		head = head->next;
++		free(b);
++	}
++	return 1;
+ }
+ 
+ static int xll_initted;

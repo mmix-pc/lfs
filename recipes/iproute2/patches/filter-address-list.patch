@@ -1,0 +1,32 @@
+--- a/misc/ss.c
++++ b/misc/ss.c
+@@ -1939,7 +1939,7 @@
+ 
+ 		for (b = a; b; b = b->next) {
+ 			len += 4 + sizeof(struct inet_diag_hostcond);
+-			if (a->addr.family == AF_INET6)
++			if (b->addr.family == AF_INET6)
+ 				len += 16;
+ 			else
+ 				len += 4;
+@@ -1950,15 +1950,15 @@
+ 		*bytecode = ptr;
+ 		for (b = a; b; b = b->next) {
+ 			struct inet_diag_bc_op *op = (struct inet_diag_bc_op *)ptr;
+-			int alen = (a->addr.family == AF_INET6 ? 16 : 4);
++			int alen = (b->addr.family == AF_INET6 ? 16 : 4);
+ 			int oplen = alen + 4 + sizeof(struct inet_diag_hostcond);
+ 			struct inet_diag_hostcond *cond = (struct inet_diag_hostcond *)(ptr+4);
+ 
+ 			*op = (struct inet_diag_bc_op){ code, oplen, oplen+4 };
+-			cond->family = a->addr.family;
+-			cond->port = a->port;
+-			cond->prefix_len = a->addr.bitlen;
+-			memcpy(cond->addr, a->addr.data, alen);
++			cond->family = b->addr.family;
++			cond->port = b->port;
++			cond->prefix_len = b->addr.bitlen;
++			memcpy(cond->addr, b->addr.data, alen);
+ 			ptr += oplen;
+ 			if (b->next) {
+ 				op = (struct inet_diag_bc_op *)ptr;

@@ -1,0 +1,9 @@
+ipv6-address.patch
+stack-string-copy.patch
+host-generator-flags.patch
+readpassphrase.patch
+readpassphrase-signal-wait.patch
+standard-string-search.patch
+getaddrinfo.patch
+tmpdir-fallback.patch
+filter-address-list.patch

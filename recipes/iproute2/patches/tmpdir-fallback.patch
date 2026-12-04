@@ -1,0 +1,13 @@
+--- a/misc/ifstat.c
++++ b/misc/ifstat.c
+@@ -6,6 +6,10 @@
+  */
+ 
+ #include <stdio.h>
++
++#ifndef P_tmpdir
++#define P_tmpdir "/tmp"
++#endif
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <fcntl.h>

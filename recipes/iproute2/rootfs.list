@@ -1,0 +1,4 @@
+tree usr/include
+tree usr/sbin
+tree usr/lib
+tree usr/share

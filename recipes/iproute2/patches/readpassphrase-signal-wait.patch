@@ -1,0 +1,124 @@
+Avoid losing a signal between the prompt and the blocking read.
+Block caught signals and atomically restore the caller mask in pselect.
+Nonblocking reads also tolerate terminal input flushed after readiness.
+Restore terminal state, file flags and dispositions before delivering signals.
+
+--- a/ip/readpassphrase.c
++++ b/ip/readpassphrase.c
+@@ -27,6 +27,7 @@
+ #include <paths.h>
+ #include <pwd.h>
+ #include <signal.h>
++#include <sys/select.h>
+ #include <string.h>
+ #include <termios.h>
+ #include <unistd.h>
+@@ -46,6 +47,10 @@
+ #endif
+ 
+ static volatile sig_atomic_t signo[_NSIG];
++static const int caught_signals[] = {
++	SIGALRM, SIGHUP, SIGINT, SIGPIPE, SIGQUIT, SIGTERM,
++	SIGTSTP, SIGTTIN, SIGTTOU
++};
+ 
+ static void handler(int);
+ 
+@@ -53,9 +58,10 @@
+ readpassphrase(const char *prompt, char *buf, size_t bufsiz, int flags)
+ {
+ 	ssize_t nr;
+-	int input, output, save_errno, i, need_restart;
++	int input, output, save_errno, i, need_restart, input_flags;
+ 	char ch, *p, *end;
+ 	struct termios term, oterm;
++	sigset_t blocked, oldmask;
+ 	struct sigaction sa, savealrm, saveint, savehup, savequit, saveterm;
+ 	struct sigaction savetstp, savettin, savettou, savepipe;
+ 
+@@ -83,6 +89,23 @@
+ 		}
+ 		input = STDIN_FILENO;
+ 		output = STDERR_FILENO;
++	}
++
++	if (input >= FD_SETSIZE) {
++		if (input != STDIN_FILENO)
++			close(input);
++		errno = EMFILE;
++		return NULL;
++	}
++
++	/* A terminal signal can flush input after pselect reports readiness. */
++	input_flags = fcntl(input, F_GETFL);
++	if (input_flags == -1 || fcntl(input, F_SETFL, input_flags | O_NONBLOCK) == -1) {
++		save_errno = errno;
++		if (input != STDIN_FILENO)
++			close(input);
++		errno = save_errno;
++		return NULL;
+ 	}
+ 
+ 	/*
+@@ -111,6 +134,21 @@
+ 	 * up with echo turned off in the shell.  Don't worry about
+ 	 * things like SIGXCPU and SIGVTALRM for now.
+ 	 */
++	/* Keep caught signals pending until the atomic input wait. */
++	sigemptyset(&blocked);
++	for (i = 0; i < (int)(sizeof(caught_signals) / sizeof(caught_signals[0])); i++)
++		sigaddset(&blocked, caught_signals[i]);
++	if (sigprocmask(SIG_BLOCK, &blocked, &oldmask) == -1) {
++		save_errno = errno;
++		if (memcmp(&term, &oterm, sizeof(term)) != 0)
++			tcsetattr(input, TCSAFLUSH|TCSASOFT, &oterm);
++		(void)fcntl(input, F_SETFL, input_flags);
++		if (input != STDIN_FILENO)
++			close(input);
++		errno = save_errno;
++		return NULL;
++	}
++
+ 	sigemptyset(&sa.sa_mask);
+ 	sa.sa_flags = 0;		/* don't restart system calls */
+ 	sa.sa_handler = handler;
+@@ -128,7 +166,21 @@
+ 		(void)write(output, prompt, strlen(prompt));
+ 	end = buf + bufsiz - 1;
+ 	p = buf;
+-	while ((nr = read(input, &ch, 1)) == 1 && ch != '\n' && ch != '\r') {
++	for (;;) {
++		fd_set ready;
++
++		FD_ZERO(&ready);
++		FD_SET(input, &ready);
++		/* Atomically unblock signals while waiting, including pending ones. */
++		if (pselect(input + 1, &ready, NULL, NULL, NULL, &oldmask) == -1) {
++			nr = -1;
++			break;
++		}
++		nr = read(input, &ch, 1);
++		if (nr == -1 && (errno == EAGAIN || errno == EWOULDBLOCK))
++			continue;
++		if (nr != 1 || ch == '\n' || ch == '\r')
++			break;
+ 		if (p < end) {
+ 			if ((flags & RPP_SEVENBIT))
+ 				ch &= 0x7f;
+@@ -165,6 +217,7 @@
+ 	(void)sigaction(SIGTSTP, &savetstp, NULL);
+ 	(void)sigaction(SIGTTIN, &savettin, NULL);
+ 	(void)sigaction(SIGTTOU, &savettou, NULL);
++	(void)fcntl(input, F_SETFL, input_flags);
+ 	if (input != STDIN_FILENO)
+ 		(void)close(input);
+ 
+@@ -183,6 +236,8 @@
+ 			}
+ 		}
+ 	}
++	/* Deliver queued signals only after restoring the terminal and handlers. */
++	(void)sigprocmask(SIG_SETMASK, &oldmask, NULL);
+ 	if (need_restart)
+ 		goto restart;
+ 

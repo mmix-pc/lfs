@@ -30,6 +30,7 @@ grep
 groff
 gzip
 iana-etc
+iproute2
 jinja2
 kbd
 kmod
