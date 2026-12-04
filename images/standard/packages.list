@@ -69,6 +69,7 @@ systemd
 systemd-man-pages
 tar
 tcl
+tcl-doc
 texinfo
 tzdata
 util-linux

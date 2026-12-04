@@ -21,11 +21,6 @@ chmod 0644 "$work/stage/usr/lib/libtclstub8.6.a" "$work/stage/usr/lib/libtcl8.6.
 ln -s tclsh8.6 "$work/stage/usr/bin/tclsh"
 mv "$work/stage/usr/share/man/man3/Thread.3" "$work/stage/usr/share/man/man3/Tcl_Thread.3"
 
-docs=$(cached_archive tcl tcl-doc)
-mkdir "$work/docs"
-tar -xf "$docs" --strip-components=1 -C "$work/docs"
-mkdir -p "$work/stage/usr/share/doc/tcl-8.6.18"
-cp -R "$work/docs/html/." "$work/stage/usr/share/doc/tcl-8.6.18/"
 # Installed extension metadata must describe the guest, not private build paths.
 python3 - "$work" "$LLVM_PREFIX" "$zlib" <<'PYCONFIG'
 from pathlib import Path
