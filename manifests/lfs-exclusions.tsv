@@ -1,7 +1,4 @@
 item	reason
-Binutils	Excluded from the current MMIX package scope by project decision; retain the LLVM SDK tool provider.
-GCC	Excluded from the current MMIX package scope by project decision; retain Clang and SDK runtimes.
-Glibc	Excluded from the current MMIX package scope by project decision; retain LLVM libc.
-Glibc Upstream Fixes Patch	Applies only to the excluded Glibc package.
-Glibc FHS Patch	Applies only to the excluded Glibc package.
+Glibc Upstream Fixes Patch	Applies only to the Glibc source package replaced by LLVM libc.
+Glibc FHS Patch	Applies only to the Glibc source package replaced by LLVM libc.
 GRUB	Excluded by project decision; MMIX QEMU directly loads the kernel and initramfs. Disk and BIOS/UEFI boot are outside the selected boot contract.

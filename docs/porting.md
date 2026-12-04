@@ -2,7 +2,7 @@
 
 The [LFS 13.1-systemd source inventory](../manifests/lfs-baseline.tsv) records the book's package and documentation archives and all published patches. Each patch row gives the version of the package it applies to. The URLs and MD5 values match the book's [package list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/packages.html), [patch list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/chapter03/patches.html), [download list](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/wget-list-systemd) and [checksums](https://www.linuxfromscratch.org/lfs/view/13.1-systemd/md5sums).
 
-The [scope exclusions](../manifests/lfs-exclusions.tsv) remove GNU Binutils, GCC, Glibc and GRUB, together with Glibc-specific patches, from the current MMIX package requirements. The LLVM SDK remains the compiler, linker and libc provider. The baseline inventory is retained unchanged as the upstream reference; excluded packages do not require guest-native replacements for coverage acceptance.
+The [replacement map](../manifests/lfs-replacements.tsv) assigns the Binutils, GCC and Glibc roles to LLVM tools, Clang and LLVM runtimes. The original GNU source archives remain in the unchanged upstream baseline; they are not built. [Scope exclusions](../manifests/lfs-exclusions.tsv) separately cover GRUB and Glibc-specific patches. Replacement coverage is assessed by supported functionality rather than GNU-specific API or command-line compatibility.
 
 The fetch script uses the [package-local source manifests](../recipes/) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
 
@@ -56,6 +56,21 @@ libstdbuf and their runtime libraries. LLVM 6a6edfb330c0 provides the preload an
 zero-size buffer behavior required by stdbuf. Pipe-based checks passed unbuffered,
 line-buffered and explicitly sized full-buffered stdout/stderr, plus stdin
 read-ahead checks.
+
+### Native development providers
+
+`system-devel` supplies SDK development files and Linux-exported UAPI headers.
+`llvm-tools` and `clang` build MMIX executables from the SDK's pinned LLVM source,
+using the upstream incremental native-tools driver and its independent Release
+policy, host TableGen generators and real link probes.
+The native driver uses `/` as its sysroot and preserves the SDK's `-pthread`
+default. The virtual `development` package groups these providers.
+
+The production selections pass architecture and library checks. Native C/C++,
+threads, exceptions, static/shared/PIE linking, archives and integrated assembly
+pass guest checks with the upstream mutex initialization fix. No local libc or
+single-thread workaround is included. Autoconf, Meson and a native Bzip2 rebuild
+pass acceptance. Target CMake is deferred.
 
 ### Coreutils build dependencies
 
@@ -154,8 +169,8 @@ Libpipeline installs its shared library and manuals without MMIX-specific patche
 Libtool installs its scripts, macros, libltdl and documentation. Its C++ standard
 library option leaves startup objects and runtime libraries to the compiler driver;
 installed tool names and library search paths refer to the target environment,
-not the build SDK. Native compilation inside the guest remains outside the current
-SDK contract.
+not the build SDK. Native compiler recipes are grouped separately under
+`development`, which supplies the native toolchain.
 
 Gettext installs its tools, helper programs, shared libraries, macros, archive data,
 catalogs and documentation. Autopoint uses target Tar and Xz. The glibc-only

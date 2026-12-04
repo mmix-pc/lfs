@@ -45,8 +45,31 @@ Linux uses the normal `make linux` package target and declares the independent
 `make linux-headers` target in its `package.mk`. It publishes a boot artifact
 rather than rootfs files, as described below. LLVM and QEMU retain the
 existing Git-only `name/kind/source/revision` format in `manifests/tools.tsv`.
-The LFS baseline and exclusion list are reference records, not build-input
+The LFS baseline, replacement map and exclusion list are reference records, not build-input
 fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
+
+The target `llvm-tools` and `clang` recipes share the LLVM pin in
+`manifests/tools.tsv` with the host SDK. The upstream
+`build-linux-native-tools.py` owns the persistent build in
+`BUILD_DIR/tools/llvm-native` and publishes to `BUILD_DIR/install/llvm-native`.
+Subsequent invocations use incremental mode and discard the replaced installation.
+LLVM uses upstream Release/assertion settings independently of
+`TARGET_OPTIMIZATION` and `TARGET_DEBUG`. Neither recipe rebuilds or modifies the
+selected SDK. SDKs outside `BUILD_DIR` are copied to the private
+`BUILD_DIR/install/llvm-native-sdk` before invoking the upstream driver, which
+requires a lock beside its SDK. This keeps external inputs read-only.
+
+`llvm-tools` stages the selected binary utilities and snapshots matching Clang
+inputs under a shared build lock. `clang` publishes those inputs into its own
+stage. These snapshots remain independent of later upstream publications. The
+upstream installation and its ownership manifest are build inputs, not a rootfs.
+
+`system-runtime` owns runtime SONAMEs and the loader. `system-devel` owns headers,
+startup objects, static libraries, linker names and compiler-rt inputs. Linux
+continues to generate UAPI through `linux-headers`; the development recipe uses
+that export in preference to the SDK's UAPI snapshot. Clang owns its builtin
+resource headers. The virtual `development` package groups the compiler,
+linker/tools, development files and existing build utilities.
 
 ## Build and runtime dependencies
 

@@ -1,0 +1,4 @@
+item	providers	coverage	remaining
+Binutils	llvm-tools clang	MMIX linking, integrated assembly, archives and ELF utilities	GNU as CLI and GNU-specific options are not guaranteed; compressed debug sections are not enabled
+GCC	clang system-devel system-runtime	C/C++ compiler, compiler-rt, libc++, libc++abi and libunwind	C/C++ only; OpenMP and sanitizer runtimes are not supplied; full compiler self-bootstrap is outside scope
+Glibc	system-runtime system-devel	LLVM libc, loader, headers, startup objects and link-time libraries	Locale/time-zone tooling, libc management utilities and GNU-specific interfaces require separate providers or explicit dispositions
