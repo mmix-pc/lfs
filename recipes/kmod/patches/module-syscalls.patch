@@ -1,0 +1,38 @@
+--- a/libkmod/libkmod-module.c
++++ b/libkmod/libkmod-module.c
+@@ -586,7 +586,7 @@
+ 	return mod->path;
+ }
+ 
+-extern long delete_module(const char *name, unsigned int flags);
++
+ 
+ KMOD_EXPORT int kmod_module_remove_module(struct kmod_module *mod, unsigned int flags)
+ {
+@@ -601,7 +601,7 @@
+ 	flags &= KMOD_REMOVE_FORCE;
+ 	flags |= KMOD_REMOVE_NOWAIT;
+ 
+-	err = delete_module(mod->name, flags);
++	err = syscall(__NR_delete_module, mod->name, flags);
+ 	if (err != 0) {
+ 		err = -errno;
+ 		if (!(libkmod_flags & KMOD_REMOVE_NOLOG))
+@@ -611,7 +611,7 @@
+ 	return err;
+ }
+ 
+-extern long init_module(const void *mem, unsigned long len, const char *args);
++
+ 
+ static int do_finit_module(struct kmod_module *mod, unsigned int flags, const char *args)
+ {
+@@ -677,7 +677,7 @@
+ 	}
+ 	size = kmod_file_get_size(mod->file);
+ 
+-	err = init_module(mem, size, args);
++	err = syscall(__NR_init_module, mem, size, args);
+ 	if (err < 0)
+ 		err = -errno;
+ 

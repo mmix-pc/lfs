@@ -8,7 +8,7 @@ target_environment meson
 # Snapshot the development files used by this configuration. Each input stage is immutable.
 target="$work/stage"
 mkdir -p "$target/usr"
-for provider in util-linux-bootstrap libxcrypt expat acl attr openssl pcre2 gettext zlib bzip2 xz lz4 zstd; do
+for provider in util-linux-bootstrap libxcrypt expat acl attr openssl pcre2 gettext zlib bzip2 xz lz4 zstd kmod; do
     stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
@@ -43,7 +43,7 @@ meson setup "$work/obj" "$work/src" --cross-file "$work/mmix.ini" --wrap-mode=no
     --prefix=/usr --libdir=lib -Dsplit-bin=true -Dgshadow=false \
     -Dlibc=llvm -Dauto_features=disabled -Dlibmount=enabled -Dblkid=enabled -Dlibcrypt=enabled \
     -Dacl=enabled -Dopenssl=enabled -Dpcre2=enabled -Dzlib=enabled -Dbzip2=enabled \
-    -Dxz=enabled -Dlz4=enabled -Dzstd=enabled -Ddefault-compression=zstd \
+    -Dkmod=enabled -Dxz=enabled -Dlz4=enabled -Dzstd=enabled -Ddefault-compression=zstd \
     -Ddefault-dnssec=no -Dfirstboot=false -Dldconfig=false -Dmode=release \
     -Dhomed=disabled -Dsysupdate=disabled -Dukify=disabled -Dinstall-tests=false \
     -Drpmmacrosdir=no -Dpamconfdir=no -Ddev-kvm-mode=0660 -Dnobody-group=nogroup \

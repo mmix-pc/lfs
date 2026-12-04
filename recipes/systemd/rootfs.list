@@ -166,3 +166,15 @@ file usr/share/man/man8/systemd-update-utmp.service.8 0644
 file usr/share/man/man8/systemd-update-utmp.8 0644
 file usr/share/man/man8/udevadm.8 0644
 dir var/lib/systemd 0755
+
+# Kernel module support through Libkmod.
+file usr/lib/systemd/systemd-modules-load 0755
+file usr/lib/systemd/system/systemd-modules-load.service 0644
+file usr/lib/systemd/system/kmod-static-nodes.service 0644
+link usr/lib/systemd/system/sysinit.target.wants/systemd-modules-load.service 0777 ../systemd-modules-load.service
+link usr/lib/systemd/system/sysinit.target.wants/kmod-static-nodes.service 0777 ../kmod-static-nodes.service
+dir etc/modules-load.d 0755
+dir usr/lib/modules-load.d 0755
+file usr/share/man/man5/modules-load.d.5 0644
+file usr/share/man/man8/systemd-modules-load.8 0644
+file usr/share/man/man8/systemd-modules-load.service.8 0644
