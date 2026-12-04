@@ -1,0 +1,74 @@
+--- a/unix/tclUnixThrd.c
++++ b/unix/tclUnixThrd.c
+@@ -14,6 +14,33 @@
+ #include "tclInt.h"
+ 
+ #ifdef TCL_THREADS
++
++/* Preserve the opaque LLVM libc handle in Tcl's pointer-sized thread ID. */
++static Tcl_ThreadId
++ThreadToId(pthread_t thread)
++{
++#ifdef __LLVM_LIBC__
++    Tcl_ThreadId id;
++    _Static_assert(sizeof(id) == sizeof(thread), "pthread handle size");
++    memcpy(&id, &thread, sizeof(id));
++    return id;
++#else
++    return (Tcl_ThreadId)thread;
++#endif
++}
++
++static pthread_t
++ThreadFromId(Tcl_ThreadId id)
++{
++#ifdef __LLVM_LIBC__
++    pthread_t thread;
++    _Static_assert(sizeof(id) == sizeof(thread), "pthread handle size");
++    memcpy(&thread, &id, sizeof(thread));
++    return thread;
++#else
++    return (pthread_t)id;
++#endif
++}
+ 
+ typedef struct ThreadSpecificData {
+     char nabuf[16];
+@@ -125,7 +152,7 @@
+ 		    (void * (*)(void *))(void *)proc, (void *)clientData)) {
+ 	result = TCL_ERROR;
+     } else {
+-	*idPtr = (Tcl_ThreadId)theThread;
++	*idPtr = ThreadToId(theThread);
+ 	result = TCL_OK;
+     }
+     pthread_attr_destroy(&attr);
+@@ -163,7 +190,7 @@
+     int result;
+     unsigned long retcode, *retcodePtr = &retcode;
+ 
+-    result = pthread_join((pthread_t) threadId, (void**) retcodePtr);
++    result = pthread_join(ThreadFromId(threadId), (void**) retcodePtr);
+     if (state) {
+ 	*state = (int) retcode;
+     }
+@@ -220,7 +247,7 @@
+ Tcl_GetCurrentThread(void)
+ {
+ #ifdef TCL_THREADS
+-    return (Tcl_ThreadId) pthread_self();
++    return ThreadToId(pthread_self());
+ #else
+     return (Tcl_ThreadId) 0;
+ #endif
+--- a/unix/tclUnixNotfy.c
++++ b/unix/tclUnixNotfy.c
+@@ -443,7 +443,7 @@
+ 	    }
+ 	    pthread_mutex_unlock(&notifierMutex);
+ 	    if (notifierThreadRunning) {
+-		int result = pthread_join((pthread_t) notifierThread, NULL);
++		int result = Tcl_JoinThread(notifierThread, NULL);
+ 
+ 		if (result) {
+ 		    Tcl_Panic("Tcl_FinalizeNotifier: %s",

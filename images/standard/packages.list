@@ -58,6 +58,7 @@ shadow
 sqlite
 systemd
 tar
+tcl
 texinfo
 tzdata
 util-linux
