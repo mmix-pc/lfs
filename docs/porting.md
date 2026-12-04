@@ -200,3 +200,9 @@ reads that generation under the build lock and emits device nodes using the
 kernel's host `gen_init_cpio` tool, built by the Linux recipe's helper in a
 private packaging directory independently of the kernel build. Private development fixtures use separate
 staging trees and images.
+
+### Parser generators and file identification
+
+Bison installs its parser generator, yacc wrapper, liby.a, skeletons and manuals,
+with target M4 and Gettext catalogs. A guest-generated parser passed compilation
+and execution checks.
