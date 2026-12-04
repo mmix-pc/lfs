@@ -10,6 +10,7 @@ bison
 bzip2
 coreutils
 dbus
+dejagnu
 development
 diffutils
 e2fsprogs
