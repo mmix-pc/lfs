@@ -1,0 +1,33 @@
+Allow a cross build to read target Perl configuration without running it.
+PERL_CONFIG_FILE contains the key=value records from target Config_heavy.pl.
+
+--- a/tta/m4/txi_perl_conf.m4
++++ b/tta/m4/txi_perl_conf.m4
+@@ -53,7 +53,12 @@
+ subst_cr=`printf 's/\r//g'`
+ fetch_conf ()
+ {
++          # Cross builds run native Perl but use the target extension ABI.
++          if test "$host" != "$build" && test -n "$PERL_CONFIG_FILE"; then
++            conf_value=`sed -n "/^$[]1=/{p;q;}" "$PERL_CONFIG_FILE" | sed $subst_cr`
++          else
+           conf_value=`${PERL} -V:$[]1 | sed $subst_cr`
++          fi
+           conf_value=`echo $conf_value | sed "$sed_script"`
+ }
+ 
+--- a/tta/configure
++++ b/tta/configure
+@@ -5905,7 +5905,12 @@
+ subst_cr=`printf 's/\r//g'`
+ fetch_conf ()
+ {
++          # Cross builds run native Perl but use the target extension ABI.
++          if test "$host" != "$build" && test -n "$PERL_CONFIG_FILE"; then
++            conf_value=`sed -n "/^$1=/{p;q;}" "$PERL_CONFIG_FILE" | sed $subst_cr`
++          else
+           conf_value=`${PERL} -V:$1 | sed $subst_cr`
++          fi
+           conf_value=`echo $conf_value | sed "$sed_script"`
+ }
+ 

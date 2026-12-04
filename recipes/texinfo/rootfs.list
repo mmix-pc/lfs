@@ -1,0 +1,5 @@
+tree usr/bin
+tree usr/lib
+tree usr/share
+exclude usr/share/info/dir
+mode usr/share/texinfo/texindex.awk 0644

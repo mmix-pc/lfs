@@ -1,0 +1,34 @@
+Link MMIX Perl extensions explicitly to their interpreter library.
+The SDK checks undefined symbols in shared-library dependencies.
+
+--- a/tta/m4/txi_perl_conf.m4
++++ b/tta/m4/txi_perl_conf.m4
+@@ -126,7 +126,7 @@
+ # `(gnulib)Libtool and Windows'.  The -L and -l options in
+ # platform_PERL_LIBADD show where to find the undefined symbols when
+ # linking against Perl.
+-case "$host" in *-mingw32 | *-mingw64 | *-cygwin )
++case "$host" in mmix-*-linux* | *-mingw32 | *-mingw64 | *-cygwin )
+   perl_conf_LIB_LDFLAGS="$perl_conf_LIB_LDFLAGS -no-undefined"
+   platform_PERL_LIBADD=$perl_conf_LIBS
+   # to be used for shared libraries not linked against Perl.
+--- a/tta/configure
++++ b/tta/configure
+@@ -6046,7 +6046,7 @@
+ # `(gnulib)Libtool and Windows'.  The -L and -l options in
+ # platform_PERL_LIBADD show where to find the undefined symbols when
+ # linking against Perl.
+-case "$host" in *-mingw32 | *-mingw64 | *-cygwin )
++case "$host" in mmix-*-linux* | *-mingw32 | *-mingw64 | *-cygwin )
+   perl_conf_LIB_LDFLAGS="$perl_conf_LIB_LDFLAGS -no-undefined"
+   platform_PERL_LIBADD=$perl_conf_LIBS
+   # to be used for shared libraries not linked against Perl.
+@@ -7900,7 +7900,7 @@
+ # It could still help diagnose linking errors happening during build.
+ if test x$enable_xs != xno -a "z$libperl_link" != 'zyes' ; then
+   # this should match the corresponding case in txi_perl_conf.m4
+-  case "$host" in *-mingw32 | *-mingw64 | *-cygwin )
++  case "$host" in mmix-*-linux* | *-mingw32 | *-mingw64 | *-cygwin )
+     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: no link with libperl for a platform needing it: $host" >&5
+ printf "%s\n" "$as_me: WARNING: no link with libperl for a platform needing it: $host" >&2;}
+   ;;

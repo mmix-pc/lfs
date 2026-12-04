@@ -3,9 +3,11 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import subprocess
 
 
 def fail(message):
@@ -248,6 +250,20 @@ def assemble(args):
         entry.setdefault("owner", "@implicit")
     tree = args.output / "tree"
     write_tree(entries, tree, roots)
+    # Texinfo's menu must describe this image, not an individual package stage.
+    if args.info_index_tool:
+        index = tree / "usr/share/info/dir"
+        index.unlink(missing_ok=True)
+        tool = args.info_index_tool
+        for manual in sorted(index.parent.glob("*.info")):
+            subprocess.run([str(tool), "--dir-file=" + str(index), str(manual)],
+                           check=True, env={**os.environ, "LC_ALL": "C"})
+        if index.is_file():
+            index.chmod(0o644)
+            entries = [e for e in entries if e["path"] != "usr/share/info/dir"]
+            entry = record("file", "usr/share/info/dir", 0o644)
+            entry.update(owner="@info-index", sha256=hashlib.sha256(index.read_bytes()).hexdigest())
+            entries.append(entry)
     root = tree.resolve()
     for entry in entries:
         if entry["type"] != "link":
@@ -279,6 +295,7 @@ def main():
     p.add_argument("--build", type=Path, required=True)
     p.add_argument("--recipes", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--info-index-tool", type=Path)
     p.add_argument("packages", nargs="+")
     args = parser.parse_args()
     try:
