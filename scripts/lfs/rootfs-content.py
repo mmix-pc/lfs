@@ -17,7 +17,8 @@ def fail(message):
 def guest_path(value):
     if value == ".":
         return value
-    if not re.fullmatch(r"[A-Za-z0-9._+@~:/()\[\]-]+", value):
+    # Tree-selected resources may contain spaces, but not control characters.
+    if not re.fullmatch(r"[A-Za-z0-9 ._+@~:/()\[\]-]+", value):
         fail(f"invalid guest path: {value}")
     if value.startswith("/") or any(p in ("", ".", "..") for p in value.split("/")):
         fail(f"invalid guest path: {value}")
