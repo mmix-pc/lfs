@@ -5,6 +5,7 @@ autoconf
 automake
 base-files
 bash
+bc
 bison
 bzip2
 coreutils
