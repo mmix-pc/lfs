@@ -1,0 +1,16 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/share
+file etc/vimrc 0644
+# Ancillary examples remain readable without requiring extra interpreters.
+mode usr/share/vim/vim92/doc/vim2html.pl 0644
+mode usr/share/vim/vim92/tools/demoserver.py 0644
+mode usr/share/vim/vim92/tools/efm_filter.pl 0644
+mode usr/share/vim/vim92/tools/efm_perl.pl 0644
+mode usr/share/vim/vim92/tools/mve.awk 0644
+mode usr/share/vim/vim92/tools/pltags.pl 0644
+mode usr/share/vim/vim92/tools/ref 0644
+mode usr/share/vim/vim92/tools/shtags.pl 0644
+mode usr/share/vim/vim92/tools/vim132 0644
+mode usr/share/vim/vim92/tools/vimm 0644
+mode usr/share/vim/vim92/tools/vimspell.sh 0644

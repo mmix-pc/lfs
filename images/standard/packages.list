@@ -60,6 +60,7 @@ tar
 texinfo
 tzdata
 util-linux
+vim
 xz
 zlib
 zstd
