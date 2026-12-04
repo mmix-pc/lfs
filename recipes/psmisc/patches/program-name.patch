@@ -1,0 +1,19 @@
+--- a/src/pstree.c
++++ b/src/pstree.c
+@@ -62,7 +62,6 @@
+ typedef void* security_context_t; /* DUMMY to remove most ifdefs */
+ #endif /* !WITH_SELINUX && !WITH_APPARMOR  */
+ 
+-extern const char *__progname;
+ 
+ #define PROC_BASE    "/proc"
+ 
+@@ -1390,7 +1389,7 @@
+     textdomain(PACKAGE);
+ #endif
+ 
+-    if (!strcmp(__progname, "pstree.x11"))
++    if (!strcmp(strrchr(argv[0], '/') ? strrchr(argv[0], '/') + 1 : argv[0], "pstree.x11"))
+         wait_end = 1;
+ 
+     /*

@@ -1,0 +1,15 @@
+--- a/src/fuser.c
++++ b/src/fuser.c
+@@ -53,7 +53,12 @@
+ /* MAXSYMLINKS is a BSDism.  If it doesn't exist, fall back to SYMLINK_MAX,
+    which is the POSIX name. */
+ #ifndef MAXSYMLINKS
++#ifdef SYMLINK_MAX
+ #define MAXSYMLINKS SYMLINK_MAX
++#else
++/* Linux limits a pathname lookup to 40 symbolic links. */
++#define MAXSYMLINKS 40
++#endif
+ #endif
+ 
+ #ifdef ENABLE_NLS

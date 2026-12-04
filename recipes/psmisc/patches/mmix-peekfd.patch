@@ -1,0 +1,383 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -175,6 +175,8 @@
+ 	;;
+ esac
+ AM_CONDITIONAL(WANT_FUSER, test $want_fuser = yes)
++
++AM_CONDITIONAL(WANT_PEEKFD_MMIX, test "$host_cpu" = mmix)
+ 
+ AM_CONDITIONAL(WANT_PEEKFD_I386,
+  test $ac_cv_member_struct_user_regs_struct_orig_eax = yes &&
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -39,6 +39,11 @@
+   dist_man_MANS += doc/fuser.1
+ else
+   EXTRA_DIST += doc/fuser.1
++endif
++
++if WANT_PEEKFD_MMIX
++  bin_PROGRAMS += src/peekfd
++  AM_CPPFLAGS += -DMMIX
+ endif
+ 
+ if WANT_PEEKFD_I386
+@@ -87,7 +92,7 @@
+ src_fuser_LDADD = @LIBINTL@
+ src_killall_SOURCES = src/killall.c src/comm.h src/signals.c src/signals.h src/i18n.h
+ src_killall_LDADD = @LIBINTL@ @DL_LIB@
+-src_peekfd_SOURCES = src/peekfd.c
++src_peekfd_SOURCES = src/peekfd.c src/peekfd-mmix.h
+ src_peekfd_LDADD = @LIBINTL@
+ src_pslog_SOURCES = src/pslog.c
+ src_pstree_SOURCES = src/pstree.c src/comm.h src/i18n.h
+--- a/configure
++++ b/configure
+@@ -652,6 +652,8 @@
+ LTLIBOBJS
+ DEJAGNU
+ LIBOBJS
++WANT_PEEKFD_MMIX_FALSE
++WANT_PEEKFD_MMIX_TRUE
+ WANT_PEEKFD_M68K_FALSE
+ WANT_PEEKFD_M68K_TRUE
+ WANT_PEEKFD_MIPS_FALSE
+@@ -10967,6 +10969,14 @@
+ else
+   WANT_PEEKFD_MIPS_TRUE='#'
+   WANT_PEEKFD_MIPS_FALSE=
++fi
++
++if test "$host_cpu" = mmix; then
++  WANT_PEEKFD_MMIX_TRUE=
++  WANT_PEEKFD_MMIX_FALSE='#'
++else
++  WANT_PEEKFD_MMIX_TRUE='#'
++  WANT_PEEKFD_MMIX_FALSE=
+ fi
+ 
+  if test $ac_cv_member_struct_pt_regs_orig_d0 = yes &&
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -92,7 +92,7 @@
+ 	src/prtstat$(EXEEXT) src/pstree$(EXEEXT) $(am__EXEEXT_1) \
+ 	$(am__EXEEXT_2) $(am__EXEEXT_3) $(am__EXEEXT_4) \
+ 	$(am__EXEEXT_5) $(am__EXEEXT_6) $(am__EXEEXT_7) \
+-	$(am__EXEEXT_8)
++	$(am__EXEEXT_8) $(am__EXEEXT_9)
+ @WANT_FUSER_TRUE@am__append_1 = src/fuser
+ @WANT_FUSER_TRUE@am__append_2 = doc/fuser.1
+ @WANT_FUSER_FALSE@am__append_3 = doc/fuser.1
+@@ -110,6 +110,8 @@
+ @WANT_PEEKFD_MIPS_TRUE@am__append_15 = -DMIPS
+ @WANT_PEEKFD_M68K_TRUE@am__append_16 = src/peekfd
+ @WANT_PEEKFD_M68K_TRUE@am__append_17 = -DM68K
++@WANT_PEEKFD_MMIX_TRUE@am__append_18 = -DMMIX
++@WANT_PEEKFD_MMIX_TRUE@am__EXEEXT_9 = src/peekfd$(EXEEXT)
+ check_PROGRAMS = src/socket_test$(EXEEXT)
+ subdir = .
+ ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
+@@ -459,7 +461,7 @@
+ AM_CPPFLAGS = -Wall -DLOCALEDIR=\"$(localedir)\" -I$(top_builddir)/src \
+ 	@HARDEN_CFLAGS@ $(am__append_5) $(am__append_7) \
+ 	$(am__append_9) $(am__append_11) $(am__append_13) \
+-	$(am__append_15) $(am__append_17)
++	$(am__append_15) $(am__append_17) $(am__append_18)
+ AM_LDFLAGS = @HARDEN_LDFLAGS@
+ ACLOCAL_AMFLAGS = -I m4
+ SUBDIRS = \
+@@ -481,7 +483,7 @@
+ src_fuser_LDADD = @LIBINTL@
+ src_killall_SOURCES = src/killall.c src/comm.h src/signals.c src/signals.h src/i18n.h
+ src_killall_LDADD = @LIBINTL@ @DL_LIB@
+-src_peekfd_SOURCES = src/peekfd.c
++src_peekfd_SOURCES = src/peekfd.c src/peekfd-mmix.h
+ src_peekfd_LDADD = @LIBINTL@
+ src_pslog_SOURCES = src/pslog.c
+ src_pstree_SOURCES = src/pstree.c src/comm.h src/i18n.h
+--- a/src/peekfd.c
++++ b/src/peekfd.c
+@@ -22,6 +22,7 @@
+ #endif
+ 
+ #include <unistd.h>
++#include <signal.h>
+ #include <stdio.h>
+ #include <sys/ptrace.h>
+ #include <sys/types.h>
+@@ -30,7 +31,9 @@
+ #include <asm/ptrace.h>
+ #include <byteswap.h>
+ #include <endian.h>
++#ifndef MMIX
+ #include <sys/user.h>
++#endif
+ #include <stdlib.h>
+ #include <getopt.h>
+ #include <ctype.h>
+@@ -220,6 +223,10 @@
+ 	return 0;
+ }
+ 
++#ifdef MMIX
++#include "peekfd-mmix.h"
++#endif
++
+ int main(int argc, char **argv)
+ {
+ 	int eight_bit_clean = 0;
+@@ -232,7 +239,9 @@
+     int target_pid = 0;
+     int numfds = 0;
+     int i;
++#ifndef MMIX
+     unsigned long j;
++#endif
+ 
+     struct option options[] = {
+       {"eight-bit-clean", 0, NULL, '8'},
+@@ -298,6 +307,10 @@
+ 		fds[i] = atoi(argv[optind + i]);
+     }
+ 
++#ifdef MMIX
++    return mmix_trace_run(target_pid, numfds, eight_bit_clean, no_headers,
++                          follow_forks, tgid, remove_duplicates);
++#else
+ 	attach(target_pid);
+ 
+ 	if (tgid) {
+@@ -463,4 +476,5 @@
+ 	}
+ 
+ 	return 0;
+-}
++#endif
++}
+--- /dev/null
++++ b/src/peekfd-mmix.h
+@@ -0,0 +1,223 @@
++/* MMIX uses Linux's syscall-info interface to preserve entry arguments even
++ * when the return register overwrites the first argument. */
++#include <linux/ptrace.h>
++
++struct mmix_trace {
++    pid_t pid;
++    unsigned long nr, args[6];
++    int entered;
++};
++static struct mmix_trace mmix_traces[MAX_ATTACHED_PIDS];
++
++static struct mmix_trace *mmix_slot(pid_t pid, int create)
++{
++    int free_slot = -1;
++    for (int i = 0; i < MAX_ATTACHED_PIDS; i++) {
++        if (mmix_traces[i].pid == pid)
++            return &mmix_traces[i];
++        if (!mmix_traces[i].pid && free_slot < 0)
++            free_slot = i;
++    }
++    if (!create || free_slot < 0)
++        return NULL;
++    mmix_traces[free_slot].pid = pid;
++    return &mmix_traces[free_slot];
++}
++
++static int mmix_attach(pid_t pid, unsigned long options)
++{
++    int status;
++    if (mmix_slot(pid, 0))
++        return 0;
++    if (!mmix_slot(pid, 1)) {
++        errno = E2BIG;
++        return -1;
++    }
++    if (ptrace(PTRACE_ATTACH, pid, 0, 0) < 0)
++        return -1;
++    do {
++        if (waitpid(pid, &status, __WALL) >= 0)
++            break;
++        if (errno != EINTR)
++            return -1;
++    } while (1);
++    if (!WIFSTOPPED(status)) {
++        errno = ESRCH;
++        return -1;
++    }
++    return ptrace(PTRACE_SETOPTIONS, pid, 0, options);
++}
++
++static int mmix_bytes(pid_t pid, unsigned long address, unsigned char *buf,
++                      size_t len)
++{
++    while (len) {
++        unsigned long aligned = address & ~(sizeof(long) - 1);
++        size_t offset = address - aligned;
++        size_t count = sizeof(long) - offset;
++        long word;
++        if (count > len)
++            count = len;
++        errno = 0;
++        word = ptrace(PTRACE_PEEKDATA, pid, aligned, 0);
++        if (word == -1 && errno)
++            return -1;
++        /* Both processes are MMIX: copy bytes in native big-endian order. */
++        memcpy(buf, (unsigned char *)&word + offset, count);
++        address += count;
++        buf += count;
++        len -= count;
++    }
++    return 0;
++}
++
++static int mmix_trace_run(pid_t target, int numfds, int clean, int no_headers,
++                          int follow, int tgid, int deduplicate)
++{
++    unsigned long options = PTRACE_O_TRACESYSGOOD;
++    unsigned char *previous = NULL;
++    size_t previous_len = 0;
++    int previous_fd = -1;
++    unsigned long previous_nr = 0;
++    pid_t previous_pid = 0;
++    int result = 1;
++
++    if (follow || tgid)
++        options |= PTRACE_O_TRACECLONE;
++    if (follow)
++        options |= PTRACE_O_TRACEFORK | PTRACE_O_TRACEVFORK;
++    if (mmix_attach(target, options) < 0)
++        goto error;
++    if (tgid) {
++        char path[64];
++        struct dirent *entry;
++        snprintf(path, sizeof(path), "/proc/%d/task", target);
++        DIR *dir = opendir(path);
++        if (!dir)
++            goto error;
++        while ((entry = readdir(dir))) {
++            pid_t thread = atoi(entry->d_name);
++            if (thread > 0 && mmix_attach(thread, options) < 0) {
++                closedir(dir);
++                goto error;
++            }
++        }
++        closedir(dir);
++    }
++    for (int i = 0; i < MAX_ATTACHED_PIDS; i++)
++        if (mmix_traces[i].pid &&
++            ptrace(PTRACE_SYSCALL, mmix_traces[i].pid, 0, 0) < 0)
++            goto error;
++    for (;;) {
++        int status, deliver = 0;
++        pid_t pid = waitpid(-1, &status, __WALL);
++        if (pid < 0) {
++            if (errno == EINTR)
++                continue;
++            if (errno == ECHILD) {
++                result = 0;
++                break;
++            }
++            goto error;
++        }
++        /* An automatically attached child may stop before its parent's event
++         * is returned by waitpid. Register it on either notification. */
++        struct mmix_trace *state = mmix_slot(pid, follow || tgid);
++        if (!state) {
++            errno = ESRCH;
++            goto error;
++        }
++        if (WIFEXITED(status) || WIFSIGNALED(status)) {
++            memset(state, 0, sizeof(*state));
++            continue;
++        }
++        if (!WIFSTOPPED(status))
++            continue;
++        unsigned event = (unsigned)status >> 16;
++        if (event == PTRACE_EVENT_CLONE || event == PTRACE_EVENT_FORK ||
++            event == PTRACE_EVENT_VFORK) {
++            unsigned long child;
++            if (ptrace(PTRACE_GETEVENTMSG, pid, 0, &child) < 0)
++                goto error;
++            if (!mmix_slot(child, 1)) {
++                errno = E2BIG;
++                goto error;
++            }
++        } else if (WSTOPSIG(status) == (SIGTRAP | 0x80)) {
++            struct ptrace_syscall_info info;
++            long size = ptrace(PTRACE_GET_SYSCALL_INFO, pid, sizeof(info), &info);
++            if (size < 0)
++                goto error;
++            if (info.op == PTRACE_SYSCALL_INFO_ENTRY) {
++                state->nr = info.entry.nr;
++                memcpy(state->args, info.entry.args, sizeof(state->args));
++                state->entered = 1;
++            } else if (info.op == PTRACE_SYSCALL_INFO_EXIT && state->entered) {
++                state->entered = 0;
++                int fd = state->args[0], selected = !numfds;
++                for (int i = 0; i < numfds; i++)
++                    if (fds[i] == fd)
++                        selected = 1;
++                if (selected && !info.exit.is_error && info.exit.rval > 0 &&
++                    (state->nr == SYS_read || state->nr == SYS_write)) {
++                    size_t len = info.exit.rval;
++                    if (len > state->args[2]) {
++                        errno = EIO;
++                        goto error;
++                    }
++                    unsigned char *buf = malloc(len);
++                    if (!buf)
++                        goto error;
++                    if (mmix_bytes(pid, state->args[1], buf, len) < 0) {
++                        free(buf);
++                        goto error;
++                    }
++                    int same = previous && previous_len == len &&
++                        previous_fd == fd && previous_nr == state->nr &&
++                        previous_pid == pid && !memcmp(previous, buf, len);
++                    if (!deduplicate || !same) {
++                        if (!no_headers && (previous_fd != fd ||
++                            previous_nr != state->nr || previous_pid != pid)) {
++                            printf("\n%sing fd %d", state->nr == SYS_read ? "read" : "writ", fd);
++                            if (tgid)
++                                printf(" (thread %d)", pid);
++                            printf(":\n");
++                        }
++                        for (size_t j = 0; j < len; j++) {
++                            unsigned char c = buf[j];
++                            if (clean || isprint(c) || c == '\n')
++                                putchar(c);
++                            else if (c == '\r')
++                                putchar('\n');
++                            else if (c == 0x7f)
++                                putchar('\b');
++                            else if (c)
++                                printf(" [%02x] ", c);
++                        }
++                        fflush(stdout);
++                    }
++                    free(previous);
++                    previous = buf;
++                    previous_len = len;
++                    previous_fd = fd;
++                    previous_nr = state->nr;
++                    previous_pid = pid;
++                }
++            }
++        } else if (WSTOPSIG(status) != SIGSTOP) {
++            /* Preserve ordinary signals instead of treating them as syscalls. */
++            deliver = WSTOPSIG(status);
++        }
++        if (ptrace(PTRACE_SYSCALL, pid, 0, deliver) < 0 && errno != ESRCH)
++            goto error;
++    }
++    goto out;
++error:
++    perror("peekfd");
++out:
++    free(previous);
++    for (int i = 0; i < MAX_ATTACHED_PIDS; i++)
++        if (mmix_traces[i].pid)
++            ptrace(PTRACE_DETACH, mmix_traces[i].pid, 0, 0);
++    return result;
++}
