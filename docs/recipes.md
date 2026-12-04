@@ -248,3 +248,8 @@ must use a separate build directory and generation, never the production tree.
 
 Archives are published to `$(OUT_DIR)/$(IMAGE)/rootfs.cpio.gz`. `make run`
 uses this archive and the shared kernel `$(OUT_DIR)/vmlinux`.
+
+The `tzdata` data recipe requires a native `zic` on the build host. It records
+that tool's version and produces the architecture-independent TZif database,
+including the normal, `posix` and `right` trees. It does not install the host
+compiler into the target system.
