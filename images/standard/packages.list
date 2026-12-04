@@ -53,6 +53,7 @@ patch
 pcre2
 perl
 pkgconf
+procps
 psmisc
 python
 readline

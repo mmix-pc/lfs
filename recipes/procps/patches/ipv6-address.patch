@@ -1,0 +1,13 @@
+--- a/src/w.c
++++ b/src/w.c
+@@ -245,7 +245,9 @@
+ 
+ 	if (ip_addresses) { /* -i switch used */
+ 		memcpy(&ut_addr_v6, &u->ut_addr_v6, sizeof(ut_addr_v6));
+-		if (IN6_IS_ADDR_V4MAPPED(&ut_addr_v6)) {
++		struct in6_addr address;
++		memcpy(&address, ut_addr_v6, sizeof(address));
++		if (IN6_IS_ADDR_V4MAPPED(&address)) {
+ 			/* map back */
+ 			ut_addr_v6[0] = ut_addr_v6[3];
+ 			ut_addr_v6[1] = 0;
