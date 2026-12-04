@@ -20,6 +20,7 @@ expect
 file
 findutils
 flex
+flit-core
 gawk
 gdbm
 gettext
@@ -49,6 +50,7 @@ mpfr
 ncurses
 ninja
 openssl
+packaging
 patch
 pcre2
 perl
@@ -58,6 +60,7 @@ psmisc
 python
 readline
 sed
+setuptools
 shadow
 sqlite
 systemd
@@ -67,6 +70,7 @@ texinfo
 tzdata
 util-linux
 vim
+wheel
 xz
 zlib
 zstd
