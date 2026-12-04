@@ -172,7 +172,7 @@ GDBM supplies libgdbm and the NDBM-compatible libgdbm_compat with matching heade
 
 ### Pipeline, library and localization tools
 
-Libpipeline installs its shared library and manuals without MMIX-specific patches.
+Libpipeline installs its shared library and manuals. Gnulib allocation wrappers accommodate nullable zero-size allocations, including the empty pipelines used by Man-DB.
 Libtool installs its scripts, macros, libltdl and documentation. Its C++ standard
 library option leaves startup objects and runtime libraries to the compiler driver;
 installed tool names and library search paths refer to the target environment,
