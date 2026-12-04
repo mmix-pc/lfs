@@ -206,3 +206,8 @@ staging trees and images.
 Bison installs its parser generator, yacc wrapper, liby.a, skeletons and manuals,
 with target M4 and Gettext catalogs. A guest-generated parser passed compilation
 and execution checks.
+
+Flex uses the upstream cross-build bootstrap option and a declaration fix for
+its allocator replacements; it installs the scanner generators, FlexLexer.h
+and shared libfl, with target M4 and Gettext catalogs. A guest-generated scanner
+passed compilation, libfl linking and tokenization checks.

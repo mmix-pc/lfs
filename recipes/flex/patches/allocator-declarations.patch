@@ -1,0 +1,16 @@
+--- a/src/flexdef.h
++++ b/src/flexdef.h
+@@ -42,5 +42,13 @@
+ #include <stdio.h>
+ #include <stdlib.h>
++
++/* Generated scanners can include stdlib.h before config.h renames these. */
++#ifdef malloc
++void *malloc(size_t);
++#endif
++#ifdef realloc
++void *realloc(void *, size_t);
++#endif
+ #include <stdarg.h>
+ #include <setjmp.h>
+ #include <ctype.h>
