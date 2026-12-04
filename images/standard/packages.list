@@ -64,6 +64,7 @@ sed
 setuptools
 shadow
 sqlite
+sqlite-doc
 systemd
 tar
 tcl
