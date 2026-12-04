@@ -1,0 +1,3 @@
+name	kind	version	url	algorithm	digest	revision
+expect	archive	5.45.4	https://prdownloads.sourceforge.net/expect/expect5.45.4.tar.gz	md5	00fce8de158422f5ccd2666512329bd2	-
+expect-gcc15	archive	5.45.4	https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch	md5	0ca4d6bb8d572fbcdb13cb36cd34833e	-

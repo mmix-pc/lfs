@@ -1,0 +1,5 @@
+# Production selection from this package stage.
+tree usr/bin
+tree usr/include
+tree usr/lib
+tree usr/share

@@ -14,6 +14,7 @@ development
 diffutils
 e2fsprogs
 expat
+expect
 file
 findutils
 flex
