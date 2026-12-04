@@ -70,7 +70,8 @@ The production selections pass architecture and library checks. Native C/C++,
 threads, exceptions, static/shared/PIE linking, archives and integrated assembly
 pass guest checks with the upstream mutex initialization fix. No local libc or
 single-thread workaround is included. Autoconf, Meson and a native Bzip2 rebuild
-pass acceptance. Target CMake is deferred.
+pass acceptance. The standard image includes `development` and passes systemd
+boot and authenticated login with 4 GiB RAM. Target CMake is deferred.
 
 ### Coreutils build dependencies
 
@@ -170,7 +171,7 @@ Libtool installs its scripts, macros, libltdl and documentation. Its C++ standar
 library option leaves startup objects and runtime libraries to the compiler driver;
 installed tool names and library search paths refer to the target environment,
 not the build SDK. Native compiler recipes are grouped separately under
-`development`, which supplies the native toolchain.
+`development`, which supplies the native toolchain in the standard image.
 
 Gettext installs its tools, helper programs, shared libraries, macros, archive data,
 catalogs and documentation. Autopoint uses target Tar and Xz. The glibc-only

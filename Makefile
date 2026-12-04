@@ -17,7 +17,7 @@ DOWNLOADS_DIR ?= $(CURDIR)/downloads
 
 LLVM_PREFIX ?= $(BUILD_DIR)/install/llvm
 QEMU_PREFIX ?= $(BUILD_DIR)/install/qemu
-QEMU_MEMORY ?= 1G
+QEMU_MEMORY ?= 4G
 IMAGE ?= standard
 LINUX_SOURCE ?= $(BUILD_DIR)/sources/linux
 JOBS ?= 4

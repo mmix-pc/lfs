@@ -8,6 +8,7 @@ bash
 bzip2
 coreutils
 dbus
+development
 diffutils
 expat
 findutils
