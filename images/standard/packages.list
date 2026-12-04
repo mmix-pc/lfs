@@ -35,6 +35,7 @@ libtool
 lz4
 m4
 make
+man-db
 man-pages
 markupsafe
 meson

@@ -1,0 +1,35 @@
+Use the installed Man-DB converter for output recoding.
+The target SDK supplies iconv(), but no standalone iconv command.
+Preserve the source encoding, transliteration and invalid-byte discard policy.
+
+--- a/src/man.c
++++ b/src/man.c
+@@ -1581,9 +1581,9 @@
+ {
+ 	debug ("add_output_iconv: source %s, target %s\n", source, target);
+ 	if (source && target && !STREQ (source, target)) {
+-		char *target_translit = xasprintf ("%s//TRANSLIT", target);
++		char *target_translit = xasprintf ("%s//TRANSLIT//IGNORE", target);
+ 		pipecmd *iconv_cmd;
+-		iconv_cmd = pipecmd_new_args ("iconv", "-c", "-f", source,
++		iconv_cmd = pipecmd_new_args (MANCONV, "-q", "-f", source,
+ 		                              "-t", target_translit, nullptr);
+ 		pipecmd_pre_exec (iconv_cmd, sandbox_load, sandbox_free,
+ 		                  sandbox);
+--- a/src/manconv.c
++++ b/src/manconv.c
+@@ -305,6 +305,14 @@
+ 	bool ignore_errors = (strstr (try_to_code, "//IGNORE") != NULL);
+ 	tried_iconv ret = TRIED_ICONV_OK;
+ 
++	/* Source decoding already discards invalid input through utf8_target.
++	 * LLVM libc accepts one conversion policy per descriptor, so keep
++	 * transliteration on the second descriptor and IGNORE on the first.
++	 */
++	char *combined = strstr (try_to_code, "//TRANSLIT//IGNORE");
++	if (combined && !combined[strlen ("//TRANSLIT//IGNORE")])
++		combined[strlen ("//TRANSLIT")] = '\0';
++
+ 	debug ("trying encoding %s -> %s\n", try_from_code, try_to_code);
+ 
+ 	cd_utf8 = iconv_open (utf8_target, try_from_code);
