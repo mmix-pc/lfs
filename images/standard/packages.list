@@ -66,6 +66,7 @@ shadow
 sqlite
 sqlite-doc
 systemd
+systemd-man-pages
 tar
 tcl
 texinfo

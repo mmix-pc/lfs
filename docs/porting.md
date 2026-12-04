@@ -38,6 +38,7 @@ The bootloader role is supplied by QEMU’s direct MMIX ELF kernel and initramfs
 | Wheel | Wheel 0.48.0 | Installs the guest CLI and modules with Packaging and Setuptools runtime dependencies. Guest unpack/repack checks pass. |
 | Python Documentation | Python 3.14.7 | Installs the pinned HTML archive under /usr/share/doc/python-3.14.7/html, with a version check against the interpreter pin. |
 | Sqlite Documentation | Sqlite 3.53.4 | Installs the pinned reference archive under /usr/share/doc/sqlite-3.53.4, matching the library version. |
+| Systemd Man Pages | Systemd 261.2 | Owns the external manual archive and the selected Systemd profile's manuals independently of the executable package. |
 | MarkupSafe | MarkupSafe 3.0.3 | Cross-builds the C speedups extension with staged Python headers and target sysconfig. Compiler failures are fatal instead of silently selecting the pure-Python fallback. Guest extension and escaping checks pass; native systemd generators retain their separate pure-Python copy. |
 | Jinja2 | Jinja2 3.1.6 | Builds offline with the baseline Flit-core backend and uses target MarkupSafe for escaping. Guest rendering and autoescape checks pass; native systemd generators retain a separate installation. |
 | Meson | Meson 1.12.0 | Installs the guest command, Python modules, manual and policy data. A separate host-meson recipe provides the pinned native tool. Both installations recognize MMIX as a 64-bit CPU family; guest setup, build, test and rebuild checks pass with Python's sigaction-backed signal.siginterrupt adaptation. |
