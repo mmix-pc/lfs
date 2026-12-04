@@ -11,6 +11,7 @@ coreutils
 dbus
 development
 diffutils
+e2fsprogs
 expat
 file
 findutils
@@ -22,7 +23,9 @@ gmp
 gperf
 grep
 gzip
+iana-etc
 jinja2
+kmod
 less
 libffi
 libpipeline
@@ -42,6 +45,7 @@ patch
 pcre2
 perl
 pkgconf
+psmisc
 python
 readline
 sed
@@ -49,6 +53,7 @@ shadow
 sqlite
 systemd
 tar
+tzdata
 util-linux
 xz
 zlib
