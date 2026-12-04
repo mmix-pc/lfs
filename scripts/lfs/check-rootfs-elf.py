@@ -22,6 +22,44 @@ def in_guest(path):
     return resolved
 
 
+def check_development_object(path, header):
+    if (len(header) < 20 or header[:6] != b"\x7fELF\x02\x02"
+            or int.from_bytes(header[16:18], "big") != 1
+            or int.from_bytes(header[18:20], "big") != 80):
+        fail(path, "expected a relocatable MMIX ELF64 object")
+
+
+def check_archive(path):
+    # Inspect every member, including archives which never enter DT_NEEDED.
+    with path.open("rb") as stream:
+        stream.seek(8)
+        while header := stream.read(60):
+            if len(header) != 60 or header[58:] != b"`\n":
+                fail(path, "invalid archive member header")
+            try:
+                size = int(header[48:58])
+            except ValueError:
+                fail(path, "invalid archive member size")
+            if size < 0:
+                fail(path, "negative archive member size")
+            payload = stream.read(size)
+            if len(payload) != size:
+                fail(path, "truncated archive member")
+            name = header[:16].strip()
+            if name not in (b"/", b"//", b"/SYM64/"):
+                if name.startswith(b"#1/"):
+                    try:
+                        length = int(name[3:])
+                    except ValueError:
+                        fail(path, "invalid archive member name")
+                    if not 0 < length <= size:
+                        fail(path, "invalid archive member name length")
+                    payload = payload[length:]
+                check_development_object(path, payload[:32])
+            if size % 2 and stream.read(1) != b"\n":
+                fail(path, "invalid archive padding")
+
+
 objects = {}
 scripts = {}
 for path in root.rglob("*"):
@@ -29,6 +67,12 @@ for path in root.rglob("*"):
         continue
     with path.open("rb") as stream:
         header = stream.read(32)
+    if header.startswith((b"!<arch>\n", b"!<thin>\n")):
+        if (header.startswith(b"!<thin>\n") or os.access(path, os.X_OK)
+                or not path.is_relative_to(root / "usr/lib")):
+            fail(path, "expected a self-contained development archive under /usr/lib")
+        check_archive(path)
+        continue
     if not header.startswith(b"\x7fELF"):
         if os.access(path, os.X_OK):
             with path.open("rb") as stream:
@@ -45,6 +89,12 @@ for path in root.rglob("*"):
     if header[4:6] != b"\x02\x02" or int.from_bytes(header[18:20], "big") != 80:
         fail(path, "expected a big-endian MMIX ELF64 object")
     kind = int.from_bytes(header[16:18], "big")
+    if kind == 1:
+        if (path.suffix != ".o" or os.access(path, os.X_OK)
+                or not path.is_relative_to(root / "usr/lib")):
+            fail(path, "relocatable objects belong under /usr/lib without execute permission")
+        check_development_object(path, header)
+        continue
     info = subprocess.check_output([reader, "-lWd", path], text=True, env={**os.environ, "LC_ALL": "C"})
     if kind not in (2, 3) or not re.search(r"^\s*LOAD\s", info, re.M):
         fail(path, "expected a loadable executable or shared object")

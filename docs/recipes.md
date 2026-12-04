@@ -196,7 +196,9 @@ by a link or file, and installation paths cannot traverse layout links such as
 `bin -> usr/bin`. Packages should install to canonical paths such as `usr/bin`.
 Links are checked after all packages have been combined, followed by the shell,
 init and ELF dependency checks. The procfs `etc/mtab` link is the explicit exception
-to build-time link resolution.
+to build-time link resolution. Development `.o` files must be non-executable MMIX
+relocatable objects under `usr/lib`. Static archives there must be self-contained;
+every object member is checked for MMIX identity, and thin archives are rejected.
 
 Shared image rules live in `images/images.mk`, included by the top-level
 Makefile. They provide recipe discovery, runtime dependency expansion, validation
