@@ -37,7 +37,7 @@ fi
 args=(--linux-source "$LINUX_SOURCE" --build-dir "$work" --prefix "$managed"
     --mode "$mode" --jobs "$jobs")
 if [[ -e $managed ]]; then
-    args+=(--replace-managed)
+    args+=(--replace-managed --discard-previous)
 fi
 printf 'Building MMIX Linux SDK in %s mode using %s\n' "$mode" "$work"
 python3 "$builder" "${args[@]}"
