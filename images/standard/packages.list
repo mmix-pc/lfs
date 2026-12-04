@@ -58,6 +58,7 @@ pkgconf
 procps
 psmisc
 python
+python-doc
 readline
 sed
 setuptools
