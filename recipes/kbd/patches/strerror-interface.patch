@@ -1,0 +1,11 @@
+--- a/src/libkbdfile/kbdfile.c
++++ b/src/libkbdfile/kbdfile.c
+@@ -136,7 +136,7 @@
+ {
+ 	*buf = '\0';
+ 
+-#if defined(__GLIBC__) && defined(_GNU_SOURCE)
++#if defined(STRERROR_R_CHAR_P)
+ 	return strerror_r(errnum, buf, buflen);
+ #else
+ 	int sv_errno = errno;

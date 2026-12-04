@@ -25,6 +25,7 @@ grep
 gzip
 iana-etc
 jinja2
+kbd
 kmod
 less
 libffi
