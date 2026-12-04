@@ -215,3 +215,5 @@ passed compilation, libfl linking and tokenization checks.
 File uses a private native build of the same version to compile magic.mgc.
 The target libmagic supports Zlib, Bzip2, Xz and Zstd. Guest checks identified
 an archived/extracted MMIX ELF and its MIME type.
+
+All three packages are selected by the standard image.

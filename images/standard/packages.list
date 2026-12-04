@@ -5,13 +5,16 @@ autoconf
 automake
 base-files
 bash
+bison
 bzip2
 coreutils
 dbus
 development
 diffutils
 expat
+file
 findutils
+flex
 gawk
 gdbm
 gettext
