@@ -1,0 +1,57 @@
+Select Linux POSIX code paths even when libc omits _POSIX_VERSION.
+
+--- a/src/libs/libgroff/maxfilename.cpp
++++ b/src/libs/libgroff/maxfilename.cpp
+@@ -28,7 +28,7 @@
+ 
+ /* file_name_max(dir) does the same as pathconf(dir, _PC_NAME_MAX) */
+ 
+-#ifdef _POSIX_VERSION
++#if defined(_POSIX_VERSION) || defined(__linux__)
+ 
+ size_t file_name_max(const char *fname)
+ {
+--- a/src/libs/libgroff/maxpathname.cpp
++++ b/src/libs/libgroff/maxpathname.cpp
+@@ -28,7 +28,7 @@
+ 
+ /* path_name_max(dir) does the same as pathconf(dir, _PC_PATH_MAX) */
+ 
+-#ifdef _POSIX_VERSION
++#if defined(_POSIX_VERSION) || defined(__linux__)
+ 
+ size_t path_name_max()
+ {
+--- a/src/preproc/html/pre-html.cpp
++++ b/src/preproc/html/pre-html.cpp
+@@ -55,7 +55,7 @@
+ #include "device.h"
+ #include "font.h"
+ 
+-#ifdef _POSIX_VERSION
++#if defined(_POSIX_VERSION) || defined(__linux__)
+ # include <sys/wait.h>
+ # define PID_T pid_t
+ #else /* not _POSIX_VERSION */
+--- a/src/roff/groff/pipeline.c
++++ b/src/roff/groff/pipeline.c
+@@ -32,7 +32,7 @@
+ #include "posix.h"
+ #include "nonposix.h"
+ 
+-#ifdef _POSIX_VERSION
++#if defined(_POSIX_VERSION) || defined(__linux__)
+ 
+ #include <sys/wait.h>
+ #define PID_T pid_t
+--- a/src/roff/troff/node.cpp
++++ b/src/roff/troff/node.cpp
+@@ -46,7 +46,7 @@
+ #include "posix.h"
+ #include "nonposix.h"
+ 
+-#ifdef _POSIX_VERSION
++#if defined(_POSIX_VERSION) || defined(__linux__)
+ 
+ #include <sys/wait.h>
+ 

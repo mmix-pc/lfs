@@ -1,0 +1,12 @@
+Include the declarations used by the formatter directly.
+
+--- a/src/roff/troff/env.cpp
++++ b/src/roff/troff/env.cpp
+@@ -23,6 +23,7 @@
+ #endif
+ 
+ #include <errno.h> // errno
++#include <stdlib.h> // free(), qsort(), strtol()
+ #include <math.h> // ceil(), fabs()
+ 
+ #include <vector>
