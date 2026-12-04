@@ -1,0 +1,44 @@
+--- a/misc/mke2fs.c
++++ b/misc/mke2fs.c
+@@ -180,7 +180,7 @@
+ 	struct		utsname ut;
+ 	static int	linux_version_code = -1;
+ 
+-	if (uname(&ut)) {
++	if (uname(&ut) < 0) {
+ 		perror("uname");
+ 		exit(1);
+ 	}
+--- a/e2fsck/util.c
++++ b/e2fsck/util.c
+@@ -728,7 +728,7 @@
+ 	char		buf[1024], *cp, *t;
+ 	int		i;
+ 
+-	if (uname(&uts))
++	if (uname(&uts) < 0)
+ 		return (0);
+ 	snprintf(buf, sizeof(buf), "/lib/modules/%s/modules.dep", uts.release);
+ 
+--- a/lib/ext2fs/unix_io.c
++++ b/lib/ext2fs/unix_io.c
+@@ -1018,7 +1018,7 @@
+ 	 *
+ 	 */
+ 	if ((flags & IO_FLAG_RW) &&
+-	    (uname(&ut) == 0) &&
++	    (uname(&ut) >= 0) &&
+ 	    ((ut.release[0] == '2') && (ut.release[1] == '.') &&
+ 	     (ut.release[2] == '4') && (ut.release[3] == '.') &&
+ 	     (ut.release[4] == '1') && (ut.release[5] >= '0') &&
+--- a/lib/ext2fs/getsize.c
++++ b/lib/ext2fs/getsize.c
+@@ -166,7 +166,7 @@
+ #ifdef __linux__
+ 		struct utsname ut;
+ 
+-		if ((uname(&ut) == 0) &&
++		if ((uname(&ut) >= 0) &&
+ 		    ((ut.release[0] == '2') && (ut.release[1] == '.') &&
+ 		     (ut.release[2] < '6') && (ut.release[3] == '.')))
+ 			valid_blkgetsize64 = 0;

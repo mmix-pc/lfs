@@ -1,0 +1,25 @@
+--- a/lib/ext2fs/rw_bitmaps.c
++++ b/lib/ext2fs/rw_bitmaps.c
+@@ -529,7 +529,7 @@
+ 	errcode_t rc;
+ 	unsigned flexbg_size = 1U << fs->super->s_log_groups_per_flex;
+ 	dgrp_t average_group;
+-	int i, tail_flags = 0;
++	int i, created = 0, tail_flags = 0;
+ #endif
+ 
+ 	if (flags & ~EXT2FS_BITMAPS_VALID_FLAGS)
+@@ -606,10 +606,9 @@
+ 					&read_bitmaps_thread, &thread_infos[i]);
+ 		if (retval)
+ 			break;
+-	}
+-	for (i = 0; i < num_threads; i++) {
+-		if (!thread_ids[i])
+-			break;
++		created++;
++	}
++	for (i = 0; i < created; i++) {
+ 		rc = pthread_join(thread_ids[i], NULL);
+ 		if (rc && !retval)
+ 			retval = rc;

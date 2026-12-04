@@ -1,0 +1,14 @@
+--- a/misc/e4defrag.c
++++ b/misc/e4defrag.c
+@@ -400,9 +400,11 @@
+ 	int	flag = 1;
+ 	long	pagesize = sysconf(_SC_PAGESIZE);
+ 	int	fadvise_flag = POSIX_FADV_DONTNEED;
++#ifdef HAVE_SYNC_FILE_RANGE
+ 	int	sync_flag = SYNC_FILE_RANGE_WAIT_BEFORE |
+ 			    SYNC_FILE_RANGE_WRITE |
+ 			    SYNC_FILE_RANGE_WAIT_AFTER;
++#endif
+ 	unsigned int	i;
+ 	ext2_loff_t	offset;
+ 
