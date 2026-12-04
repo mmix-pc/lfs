@@ -1,0 +1,5 @@
+tree usr/bin
+tree usr/include
+tree usr/lib
+tree usr/share
+exclude usr/lib/libmagic.la

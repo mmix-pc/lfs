@@ -211,3 +211,7 @@ Flex uses the upstream cross-build bootstrap option and a declaration fix for
 its allocator replacements; it installs the scanner generators, FlexLexer.h
 and shared libfl, with target M4 and Gettext catalogs. A guest-generated scanner
 passed compilation, libfl linking and tokenization checks.
+
+File uses a private native build of the same version to compile magic.mgc.
+The target libmagic supports Zlib, Bzip2, Xz and Zstd. Guest checks identified
+an archived/extracted MMIX ELF and its MIME type.
