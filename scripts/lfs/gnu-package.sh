@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Common build steps for GNU utilities with a private Autoconf build and stage.
 source "$(dirname "${BASH_SOURCE[0]}")/../paths.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/package-storage.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
@@ -64,7 +65,10 @@ MAKE
 }
 
 publish_package() {
-    local program
+    local program previous=
+    if [[ -L "$BUILD_DIR/lfs/$package" ]]; then
+        previous=$(realpath -e -- "$BUILD_DIR/lfs/$package") || previous=
+    fi
     for program; do
         test -x "$work/stage/usr/bin/$program"
     done
@@ -73,4 +77,5 @@ publish_package() {
         --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
     ln -s "${work##*/}" "$work/current"
     mv -Tf "$work/current" "$BUILD_DIR/lfs/$package"
+    retire_package_build "$previous"
 }

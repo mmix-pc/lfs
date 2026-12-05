@@ -79,6 +79,25 @@ shared package helpers and finish with `publish_package`, which creates the
 production selection before publishing the build directory.
 Build outputs, generators and tests must not be installed from `scratch/`.
 
+The common package helper holds a per-package build lock and a shared lock on
+`BUILD_DIR/lfs/.package-lifecycle.lock` while reading dependencies. Rootfs
+assembly takes the same shared lock. Different packages can build concurrently.
+One-off readers of package stages must also hold that shared lock.
+
+After successful publication, `publish_package` queues only the exact directory
+replaced by the package link. It closes its shared-lock descriptor and attempts
+exclusive access without waiting; remaining readers or child processes defer
+cleanup until a later successful publication. Cleanup removes queued directories
+that are no longer current publications. Errors leave the published package
+intact and the queue available for retry.
+
+Failed build directories are retained. Native `host-*` helper generations and
+`systemd-prereqs` generations are explicitly retained because configured builds
+can keep their paths. Persistent Linux/UAPI and LLVM build directories are not
+handled by this queue. There is no supervisor, build-state registry, reference
+graph or public cleanup target. Legacy directories are not discovered by a
+pattern scan; historical cleanup remains a separate audited operation.
+
 `package.mk` declares ordinary Make prerequisites for compilation and a separate
 `ROOTFS_RUNTIME_<name>` list for image dependencies. For example:
 
