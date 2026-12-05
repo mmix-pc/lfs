@@ -2,6 +2,10 @@
 tree usr/share/locale
 file usr/bin/journalctl 0755
 file usr/bin/systemctl 0755
+link usr/sbin/halt 0777 ../bin/systemctl
+link usr/sbin/poweroff 0777 ../bin/systemctl
+link usr/sbin/reboot 0777 ../bin/systemctl
+link usr/sbin/shutdown 0777 ../bin/systemctl
 file usr/bin/systemd-machine-id-setup 0755
 file usr/bin/systemd-tmpfiles 0755
 file usr/bin/udevadm 0755

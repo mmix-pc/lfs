@@ -81,3 +81,7 @@ file usr/share/man/man8/udevadm.8 0644
 file usr/share/man/man5/modules-load.d.5 0644
 file usr/share/man/man8/systemd-modules-load.8 0644
 file usr/share/man/man8/systemd-modules-load.service.8 0644
+file usr/share/man/man8/halt.8 0644
+file usr/share/man/man8/poweroff.8 0644
+file usr/share/man/man8/reboot.8 0644
+file usr/share/man/man8/shutdown.8 0644
