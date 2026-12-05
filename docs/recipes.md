@@ -238,7 +238,9 @@ isolated package builds, rather than overwriting another package's files.
 Each successful assembly creates a `.rootfs-generation.*/` directory under
 `$(BUILD_DIR)/images/$(IMAGE)/`, containing `tree/`, `manifest.tsv` and
 `devices.tsv`. An atomic exchange publishes `rootfs` beside these generations
-as a link to the selected tree. Older generations remain available for inspection.
+as a link to the selected tree. After publication succeeds, older generation
+directories for that image are removed under the exclusive build lock. Only the
+current generation is retained; a failed assembly preserves the previous tree.
 Legacy outputs in `$(BUILD_DIR)/rootfs` are not migrated or modified.
 
 The image packager holds the selected image's lock and reads only its production tree

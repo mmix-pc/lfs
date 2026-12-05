@@ -36,10 +36,19 @@ if [[ -e "$IMAGE_BUILD_DIR/rootfs" || -L "$IMAGE_BUILD_DIR/rootfs" ]]; then
     if [[ -L "$work/current" ]]; then
         rm -- "$work/current"
     else
-        mv -T -- "$work/current" "$work/previous-rootfs"
+        chmod -R u+rwX "$work/current"
+        rm -rf -- "$work/current"
     fi
 else
     mv -T -- "$work/current" "$IMAGE_BUILD_DIR/rootfs"
 fi
-# Previous generations are retained just like private package build directories.
 trap - EXIT
+
+# Publication succeeded. The exclusive lock excludes archive readers while old
+# generations are removed; only direct, non-symlink directories are eligible.
+for generation in "$IMAGE_BUILD_DIR"/.rootfs-generation.*; do
+    [[ -d "$generation" && ! -L "$generation" ]] || continue
+    [[ "$generation" -ef "$work" ]] && continue
+    chmod -R u+rwX "$generation"
+    rm -rf -- "$generation"
+done
