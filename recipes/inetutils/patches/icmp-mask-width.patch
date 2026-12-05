@@ -1,0 +1,11 @@
+--- a/libicmp/icmp.h
++++ b/libicmp/icmp.h
+@@ -77,7 +77,7 @@
+       struct ip idi_ip;
+       /* options and then 64 bits of data */
+     } id_ip;
+-    unsigned long id_mask;	/* ICMP_ADDRESS, ICMP_ADDRESSREPLY */
++    n_long id_mask;	/* ICMP_ADDRESS, ICMP_ADDRESSREPLY */
+     char id_data[1];
+   } icmp_dun;
+ #define icmp_otime	icmp_dun.id_ts.its_otime

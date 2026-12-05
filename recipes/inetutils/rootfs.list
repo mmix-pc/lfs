@@ -1,0 +1,6 @@
+tree usr/bin
+tree usr/sbin
+tree usr/share
+mode usr/bin/ping 4755
+mode usr/bin/ping6 4755
+mode usr/bin/traceroute 4755
