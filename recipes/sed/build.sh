@@ -3,7 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
-export MAKEINFO=${MAKEINFO:-makeinfo}
+export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
 command -v "$MAKEINFO" >/dev/null || { echo 'Sed requires host Texinfo (MAKEINFO)' >&2; exit 1; }
 
 prepare_package sed

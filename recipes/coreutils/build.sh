@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
+export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+
 prepare_package coreutils
 (cd "$work/src" && autoreconf -fv && automake -af)
 target_environment

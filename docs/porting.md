@@ -66,14 +66,14 @@ The bootloader role is supplied by QEMU’s direct MMIX ELF kernel and initramfs
 
 The [Bash recipe](../recipes/bash/build.sh) builds host tools in GNU C17 mode, uses the SDK libc's `clearerr` fallback and selects procfs descriptor paths for process substitution. The [MMIX patches](../recipes/bash/patches/) select POSIX process and terminal interfaces, guard an unavailable optional getconf limit and propagate installation failures. QEMU forwards terminal control characters to the guest for job control. Message catalogs are installed; translated diagnostics require LLVM-libc-compatible regional locale data, which is not yet included in production. Translation lookup was verified with separate test locale data.
 
-Coreutils regeneration requires host Autoconf, Automake and Texinfo (`makeinfo`,
-or the `MAKEINFO` override). Its shared build uses explicit target GMP and Gettext
+Coreutils regeneration requires host Autoconf and Automake and uses the project's
+native Texinfo helper. Its shared build uses explicit target GMP and Gettext
 prefixes and disables build-directory RPATHs. LLVM libc supplies `__fseterr`;
 Gnulib's zero-size malloc replacement handles its allocator behavior. Coreutils
 and Findutils synchronize seekable input through public stdio calls. Coreutils
 omits only the now-unused freadahead object, implements utime through utimensat,
 uses portable MMIX multiplication and selects the public getlocalename_l API.
-Diffutils and Findutils also use the public getlocalename_l API and target Gettext. Findutils retains the public-stdio adaptation and omits its unused freadahead object. Grep's Gnulib test helpers use the same public locale interface. Its translations require regional locale data, which is not yet included in production. Sed uses the same Gnulib locale adaptation; building its HTML manual requires host Texinfo (MAKEINFO). MMIX guest checks cover diff3/sdiff merge results and exit statuses, find -exec, xargs argument boundaries and failures, and an updatedb/locate round trip.
+Diffutils and Findutils also use the public getlocalename_l API and target Gettext. Findutils retains the public-stdio adaptation and omits its unused freadahead object. Grep's Gnulib test helpers use the same public locale interface. Its translations require regional locale data, which is not yet included in production. Sed uses the same Gnulib locale adaptation and the project's native Texinfo helper for its HTML manual. MMIX guest checks cover diff3/sdiff merge results and exit statuses, find -exec, xargs argument boundaries and failures, and an updatedb/locate round trip.
 
 Coreutils guest checks passed file operations, non-root ownership restrictions,
 ACL/xattr preservation on tmpfs, checksum vectors, large-integer arithmetic and
