@@ -30,7 +30,9 @@ install_options=()
 if [[ ${TARGET_DEBUG:-no} == yes ]]; then
     install_options+=(STRIP=:)
 fi
-make "${install_options[@]}" DESTDIR="$work/stage" install
+
+# Upstream manual links can run before their pages under a parallel jobserver.
+make -j1 "${install_options[@]}" DESTDIR="$work/stage" install
 
 ln -s vim "$work/stage/usr/bin/vi"
 while IFS= read -r -d '' manual; do
