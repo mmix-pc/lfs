@@ -254,6 +254,35 @@ no changes to the top-level Makefile. Package builds are shared; variants with
 different account or service policies need separate configuration packages or
 isolated package builds, rather than overwriting another package's files.
 
+Image package lists can combine functional virtual packages and individual
+packages. A functional group has an empty stage and `rootfs.list`; its
+`ROOTFS_RUNTIME_<name>` declares the included packages. It owns no files and
+introduces no source downloads. Package-specific build and runtime dependencies
+remain in the actual package recipes.
+
+| Group | Selection purpose |
+| --- | --- |
+| `base-system` | Base files, runtime, shell, text/file utilities, login, Systemd, D-Bus, archives and time zones |
+| `system-admin` | Filesystem, process, capability, module and console administration |
+| `network-tools` | IPRoute2 and Inetutils |
+| `development` | Native Clang/LLVM, system development files and basic build tools |
+| `build-tools` | Extended build systems, generators, scripting languages and Python packaging tools |
+| `documentation` | Manual/Info readers, formatting tools and separate documentation packages |
+
+`standard` combines these groups with Bc, MPC and Vim. A variant can select a
+subset of groups and add individual packages in its own `packages.list`. Shared
+libraries normally enter through consumer runtime dependencies. Groups may
+overlap; dependency expansion deduplicates package names. Use
+`make rootfs-packages IMAGE=<name>` to inspect the complete selection.
+
+Groups are additive selectors, not exclusion boundaries: runtime dependencies
+can pull in packages from other groups. For example, the full Gettext package
+requires build tools. Removing `documentation` also does not remove manuals
+owned by other packages, and groups do not change Systemd's internal service
+selection. Those changes require separate package content/profile work. The
+empty group recipes themselves have no compilation prerequisites; image assembly
+builds their expanded package closure.
+
 Each successful assembly creates a `.rootfs-generation.*/` directory under
 `$(BUILD_DIR)/images/$(IMAGE)/`, containing `tree/`, `manifest.tsv` and
 `devices.tsv`. An atomic exchange publishes `rootfs` beside these generations
