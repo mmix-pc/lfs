@@ -85,8 +85,8 @@ if (len(header) != 24 or header[:6] != b"\x7fELF\x02\x02"
     raise SystemExit("Expected an MMIX ELF64 big-endian executable kernel")
 PYELF
 
-mkdir -p "$OUT_DIR"
-publication=$(mktemp "$OUT_DIR/.vmlinux.XXXXXX")
+mkdir -p "$object_dir/boot"
+publication=$(mktemp "$object_dir/boot/.vmlinux.XXXXXX")
 install -m 0644 "$object_dir/vmlinux" "$publication"
-mv -fT -- "$publication" "$OUT_DIR/vmlinux"
+mv -fT -- "$publication" "$object_dir/boot/vmlinux"
 publication=

@@ -21,10 +21,31 @@ generation=$(dirname -- "$rootfs")
 devices="$generation/devices.tsv"
 [[ -f "$devices" ]] || fail 'missing rootfs generation metadata; run make rootfs'
 
-mkdir -p "$IMAGE_OUT_DIR"
-image=$(mktemp "$IMAGE_OUT_DIR/.rootfs.XXXXXX")
-work=$(mktemp -d "$TMP_DIR/initramfs.XXXXXX") || { rm -f "$image"; exit 1; }
-trap 'rm -rf -- "$work"; rm -f -- "$image"' EXIT
+mkdir -p "$OUT_DIR/.image-locks"
+exec {publication_lock}>"$OUT_DIR/.image-locks/$IMAGE"
+flock --exclusive "$publication_lock"
+[[ ! -L "$IMAGE_OUT_DIR" ]] || fail "image output must not be a symlink: $IMAGE_OUT_DIR"
+[[ ! -e "$IMAGE_OUT_DIR" || -d "$IMAGE_OUT_DIR" ]] || fail "invalid image output: $IMAGE_OUT_DIR"
+
+publication=$(mktemp -d "$OUT_DIR/.$IMAGE-publication.XXXXXX")
+work=
+cleanup() {
+    [[ -z "$work" ]] || rm -rf -- "$work"
+    rm -rf -- "$publication"
+}
+trap cleanup EXIT
+chmod 0755 "$publication"
+work=$(mktemp -d "$TMP_DIR/initramfs.XXXXXX")
+
+# Snapshot only a successfully published kernel, excluding concurrent Kbuild writes.
+[[ -d "$BUILD_DIR/lfs" ]] || fail 'missing kernel build; run make linux'
+exec {kernel_lock}>"$BUILD_DIR/lfs/.linux-build.lock"
+flock --shared "$kernel_lock"
+kernel="$BUILD_DIR/lfs/linux/boot/vmlinux"
+[[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
+cp --reflink=auto -- "$kernel" "$publication/vmlinux"
+chmod 0644 "$publication/vmlinux"
+exec {kernel_lock}>&-
 
 generator="$work/gen_init_cpio"
 bash "$project_root/recipes/linux/build-initramfs-tool.sh" "$generator"
@@ -72,5 +93,12 @@ find . -print0 | LC_ALL=C sort -z | while IFS= read -r -d '' entry; do
     [[ -v "emitted[${entry#./}]" ]] || printf '%s\0' "$entry"
 done | cpio --null -oA -H newc --force-local -F "$work/rootfs.cpio" --owner=0:0
 
-gzip -nc -- "$work/rootfs.cpio" > "$image"
-mv -fT -- "$image" "$IMAGE_OUT_DIR/rootfs.cpio.gz"
+gzip -nc -- "$work/rootfs.cpio" > "$publication/rootfs.cpio.gz"
+chmod 0644 "$publication/rootfs.cpio.gz"
+
+# Exchange the complete pair; failures before this point preserve the old image.
+if [[ -e "$IMAGE_OUT_DIR" ]]; then
+    mv -T --exchange --no-copy -- "$publication" "$IMAGE_OUT_DIR"
+else
+    mv -T --no-copy -- "$publication" "$IMAGE_OUT_DIR"
+fi

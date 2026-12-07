@@ -157,7 +157,8 @@ the shared download cache; they are not copied into the recipe directory.
 The Linux recipe uses read-only `LINUX_SOURCE`, the selected SDK and Kbuild's
 separate output directory. `make linux` merges `recipes/linux/config/*.config`, checks
 the resolved configuration, builds the MMIX kernel and atomically publishes
-`$(OUT_DIR)/vmlinux`. Its internal object directory remains
+`$(BUILD_DIR)/lfs/linux/boot/vmlinux`. This validated kernel is the shared
+input for image packaging. Its internal object directory remains
 `$(BUILD_DIR)/lfs/linux` for incremental builds. Concurrent kernel builds in the
 same workspace are serialized. There is no `kernel` alias.
 
@@ -174,8 +175,9 @@ The Linux package has no `rootfs.list` and is not selected by the rootfs runtime
 closure. QEMU consumes `vmlinux` separately from the initramfs. Image packaging
 calls `recipes/linux/build-initramfs-tool.sh` to compile the kernel's host
 `gen_init_cpio` utility into its private temporary directory; it neither reads
-kernel object directories nor triggers a kernel build. Building an image and
-building a kernel remain separate operations.
+mutable Kbuild outputs nor triggers a kernel build. It snapshots the validated
+kernel under the kernel build lock. Run `make linux` before `make image`;
+rebuilding the kernel does not change any previously published image.
 
 ## Production rules
 
@@ -291,13 +293,24 @@ directories for that image are removed under the exclusive build lock. Only the
 current generation is retained; a failed assembly preserves the previous tree.
 Legacy outputs in `$(BUILD_DIR)/rootfs` are not migrated or modified.
 
-The image packager holds the selected image's lock and reads only its production tree
-and the device metadata beside it. Source rules are not reread during packaging;
+For the rootfs archive, the packager holds the selected image's build lock and
+reads only its production tree and the device metadata beside it. Source rules are not reread during packaging;
 metadata and payload always come from the same generation. Development fixtures
 must use a separate build directory and generation, never the production tree.
 
-Archives are published to `$(OUT_DIR)/$(IMAGE)/rootfs.cpio.gz`. `make run`
-uses this archive and the shared kernel `$(OUT_DIR)/vmlinux`.
+Each `$(OUT_DIR)/$(IMAGE)/` directory owns a complete `vmlinux` and
+`rootfs.cpio.gz` pair. Packaging copies the validated shared kernel (using
+reflink when available), generates the archive privately on the output
+filesystem, then atomically exchanges the complete directory. A failed build
+preserves the previous pair; the replaced directory is removed after success.
+The kernel is a regular file, not a link to mutable shared build output.
+
+Publication and `make run` coordinate through a per-image lock under
+`$(OUT_DIR)/.image-locks/`. The launcher holds a shared lock until QEMU exits,
+so replacing that image waits for active runs. Different images have separate
+locks and outputs. The launcher reads both artifacts from the selected image
+directory. Legacy `$(OUT_DIR)/vmlinux` is neither used nor updated; existing
+archive-only image directories acquire their kernel on the next `make image`.
 
 The `tzdata` data recipe requires a native `zic` on the build host. It records
 that tool's version and produces the architecture-independent TZif database,
