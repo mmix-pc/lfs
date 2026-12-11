@@ -43,3 +43,9 @@ image: rootfs
 
 run:
 	bash scripts/lfs/run-qemu.sh
+
+instance-create:
+	bash scripts/lfs/instance.sh create
+
+instance-remove:
+	bash scripts/lfs/instance.sh remove

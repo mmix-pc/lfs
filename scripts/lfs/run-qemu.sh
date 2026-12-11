@@ -3,6 +3,10 @@ set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
 
+if [[ -n ${INSTANCE:-} ]]; then
+    exec bash "$project_root/scripts/lfs/instance.sh" run
+fi
+
 # Keep the published kernel and archive together until QEMU exits.
 mkdir -p "$OUT_DIR/.image-locks"
 exec {publication_lock}>"$OUT_DIR/.image-locks/$IMAGE"

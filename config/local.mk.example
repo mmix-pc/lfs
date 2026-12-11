@@ -12,6 +12,8 @@
 # IMAGE_FORMATS := initramfs disk
 # Ext4 disk capacity in MiB (minimum 64).
 # DISK_SIZE_MIB := 4096
+# Persistent instances may live outside the disposable build directory.
+# INSTANCE_DIR := $(HOME)/.local/share/mmix-lfs/instances
 
 # Guest memory for the in-memory root filesystem and running services.
 # QEMU_MEMORY := 4G

@@ -21,3 +21,5 @@ if [[ ! "$IMAGE" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
 fi
 IMAGE_BUILD_DIR="$BUILD_DIR/images/$IMAGE"
 IMAGE_OUT_DIR="$OUT_DIR/$IMAGE"
+
+INSTANCE_DIR=$(realpath -ms -- "${INSTANCE_DIR:-$BUILD_DIR/instances}")

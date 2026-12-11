@@ -21,6 +21,8 @@ QEMU_MEMORY ?= 4G
 IMAGE ?= standard
 IMAGE_FORMATS ?= initramfs
 DISK_SIZE_MIB ?= 4096
+INSTANCE_DIR ?= $(BUILD_DIR)/instances
+INSTANCE ?=
 LINUX_SOURCE ?= $(BUILD_DIR)/sources/linux
 JOBS ?= 4
 TARGET_OPTIMIZATION ?= 2
@@ -30,10 +32,10 @@ ROOT_PASSWORD_HASH_FILE ?=
 
 export BUILD_DIR OUT_DIR TMP_DIR DOWNLOADS_DIR
 export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
-export QEMU_MEMORY IMAGE IMAGE_FORMATS DISK_SIZE_MIB
+export QEMU_MEMORY IMAGE IMAGE_FORMATS DISK_SIZE_MIB INSTANCE_DIR INSTANCE
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
-PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run
+PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run instance-create instance-remove
 PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
 PACKAGE_EXTRA_TARGETS :=
 include $(wildcard recipes/*/package.mk)
