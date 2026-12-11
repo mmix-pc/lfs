@@ -20,5 +20,6 @@ mkdir "$work/stage"
 meson install -C "$configured/obj" --no-rebuild --destdir "$work/stage"
 test -x "$work/stage/usr/lib/systemd/systemd"
 test -x "$work/stage/usr/lib/systemd/systemd-executor"
+test -x "$work/stage/usr/lib/systemd/systemd-logind"
 package=systemd
 publish_package systemctl

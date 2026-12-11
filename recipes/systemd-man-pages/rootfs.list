@@ -85,3 +85,12 @@ file usr/share/man/man8/halt.8 0644
 file usr/share/man/man8/poweroff.8 0644
 file usr/share/man/man8/reboot.8 0644
 file usr/share/man/man8/shutdown.8 0644
+
+# Login management and shutdown requests.
+file usr/share/man/man1/loginctl.1 0644
+file usr/share/man/man1/systemd-inhibit.1 0644
+file usr/share/man/man5/logind.conf.5 0644
+file usr/share/man/man5/logind.conf.d.5 0644
+file usr/share/man/man5/org.freedesktop.login1.5 0644
+file usr/share/man/man8/systemd-logind.service.8 0644
+file usr/share/man/man8/systemd-logind.8 0644

@@ -103,3 +103,21 @@ dir usr/lib/modules-load.d 0755
 
 # Normal disk-root startup entry, alongside the initramfs /init entry.
 link usr/sbin/init 0777 ../lib/systemd/systemd
+
+# Login manager and the D-Bus shutdown API used by systemctl.
+file usr/bin/loginctl 0755
+file usr/bin/systemd-inhibit 0755
+file usr/lib/systemd/systemd-logind 0755
+file etc/systemd/logind.conf 0644
+file usr/lib/systemd/system/systemd-logind.service 0644
+file usr/lib/systemd/system/systemd-logind-varlink.socket 0644
+file usr/lib/systemd/system/modprobe@.service 0644
+link usr/lib/systemd/system/multi-user.target.wants/systemd-logind.service 0777 ../systemd-logind.service
+link usr/lib/systemd/system/sockets.target.wants/systemd-logind-varlink.socket 0777 ../systemd-logind-varlink.socket
+link usr/lib/systemd/system/dbus-org.freedesktop.login1.service 0777 systemd-logind.service
+file usr/share/dbus-1/system-services/org.freedesktop.login1.service 0644
+file usr/share/dbus-1/system.d/org.freedesktop.login1.conf 0644
+file usr/lib/udev/rules.d/70-power-switch.rules 0644
+file usr/lib/udev/rules.d/70-uaccess.rules 0644
+file usr/lib/udev/rules.d/71-seat.rules 0644
+file usr/lib/udev/rules.d/73-seat-late.rules 0644
