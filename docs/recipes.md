@@ -298,14 +298,15 @@ reads only its production tree and the device metadata beside it. Source rules a
 metadata and payload always come from the same generation. Development fixtures
 must use a separate build directory and generation, never the production tree.
 
-Each `$(OUT_DIR)/$(IMAGE)/` directory owns a complete `vmlinux` and
-`rootfs.cpio.gz` pair. Packaging copies the validated shared kernel (using
-reflink when available), generates the archive privately on the output
+Each `$(OUT_DIR)/$(IMAGE)/` directory owns a complete kernel and image set.
+`IMAGE_FORMATS` selects `initramfs` (`rootfs.cpio.gz`), `disk` (`rootfs.ext4`),
+or both; the default remains `initramfs`. Packaging copies the validated shared kernel (using
+reflink when available), generates all requested formats privately on the output
 filesystem, then atomically exchanges the complete directory. A failed build
-preserves the previous pair; the replaced directory is removed after success.
+preserves the previous set; the replaced directory is removed after success.
 The kernel is a regular file, not a link to mutable shared build output.
 
-Publication and `make run` coordinate through a per-image lock under
+Publication and initramfs `make run` coordinate through a per-image lock under
 `$(OUT_DIR)/.image-locks/`. The launcher holds a shared lock until QEMU exits,
 so replacing that image waits for active runs. Different images have separate
 locks and outputs. The launcher reads both artifacts from the selected image
@@ -316,3 +317,56 @@ The `tzdata` data recipe requires a native `zic` on the build host. It records
 that tool's version and produces the architecture-independent TZif database,
 including the normal, `posix` and `right` trees. It does not install the host
 compiler into the target system.
+
+## Disk images and instances
+
+`make image IMAGE_FORMATS="initramfs disk"` produces both formats from one
+production rootfs generation and kernel snapshot. Each publication replaces the
+complete output set: requesting only `disk` removes an older initramfs output,
+and requesting only `initramfs` removes an older disk output. Request both to
+retain both. Failed packaging preserves the previous complete set.
+
+The disk is an unpartitioned ext4 filesystem in `rootfs.ext4`. Its QEMU image
+format remains `raw`; the suffix identifies the contained filesystem. `DISK_SIZE_MIB` sets its capacity
+(default 4096, minimum 64); a filesystem that cannot contain the payload fails
+publication. Host `mke2fs`, `debugfs` and `e2fsck` populate and verify it without
+mounting or privileged operations. Production modes, links and device metadata
+are applied; UID/GID are normalized to 0:0, as for the initramfs. Guest tmpfiles
+rules establish runtime directories and the lfs user's home ownership. An empty
+machine-id is initialized separately by each instance. The ext4 lost+found
+directory is filesystem-generated content. The initial empty fstab is valid for
+the kernel-mounted read/write root and Systemd's API filesystem mounts.
+
+`make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
+kernel and raw disk into `$(INSTANCE_DIR)/dev/`, creates `rootfs.qcow2` with a
+relative `base.raw` backing filename, and records artifact hashes and the
+`direct-ext4` boot mode in `instance.json`. The kernel and base are read-only
+regular files copied with reflink when supported. Creation is atomic, refuses an
+existing instance and does not implicitly build an image. Build cleanup must
+not delete INSTANCE_DIR. Set INSTANCE_DIR outside BUILD_DIR for long-lived data.
+
+`make run INSTANCE=dev` validates the snapshots and backing file, locks that
+instance exclusively, and boots its own kernel with virtio-blk over virtio-mmio,
+`root=/dev/vda rw rootwait`, and no initramfs. Required block, filesystem and
+devtmpfs drivers are built into the kernel; `/sbin/init` selects Systemd. IMAGE
+is used at creation, not to refresh artifacts on later runs. With no INSTANCE,
+`make run` retains the initramfs path. Different instances can run independently;
+create/run/remove on a busy instance fail immediately. Locks live outside the
+removable directories under `INSTANCE_DIR/.locks/`.
+
+Guest writes, including password and configuration changes, belong to the qcow2
+layer. Never modify base.raw, rebase it onto a newly published image, or copy only
+the overlay. A stopped instance can be moved as a complete directory; select its
+new INSTANCE_DIR and INSTANCE to run it. `make instance-remove INSTANCE=dev`
+requires an explicit valid name and deletes only that stopped managed instance.
+There is no automatic upgrade or data migration; create a new instance to test
+new builds. Removing an instance is irreversible.
+
+The current image does not provide logind. From a root session, request
+`systemctl --no-block --job-mode=replace-irreversibly start poweroff.target`
+to stop services and shut down before stopping the emulator.
+The currently pinned MMIX kernel halts CPUs after shutdown but does not terminate
+QEMU; wait for the kernel's `System halted` or `Power down` message after filesystem
+shutdown before ending the host QEMU process. The instance lock remains held
+until QEMU exits. Bootloader loading from /boot and automatic firmware boot are
+not implemented by this disk mode.

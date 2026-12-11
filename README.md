@@ -30,4 +30,22 @@ Images are defined under [images/](images/). `IMAGE` defaults to `standard`; sel
 
 Run `make image` to build the selected packages, assemble the production root filesystem and publish `vmlinux` and `rootfs.cpio.gz` together in `$(OUT_DIR)/$(IMAGE)/`. Run `make linux` first to build or update the shared kernel input. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.
 
-Run `make run` to launch the kernel and initramfs from `$(OUT_DIR)/$(IMAGE)/` directly with MMIX QEMU. GRUB is excluded; disk and BIOS/UEFI boot are outside the supported boot path. The target LFS system uses systemd as PID 1. Production boot support is still in development.
+Run `make run` to launch the kernel and initramfs from `$(OUT_DIR)/$(IMAGE)/` directly with MMIX QEMU. The target system uses systemd as PID 1. GRUB and firmware disk boot are outside the supported boot path.
+
+For a persistent ext4 root disk (`rootfs.ext4`), build with `make image IMAGE_FORMATS="initramfs disk"`.
+Disk packaging requires host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`) and does not
+require root privileges. `DISK_SIZE_MIB` defaults to 4096. Then create and run an
+independent writable instance:
+
+```sh
+make instance-create INSTANCE=dev
+make run INSTANCE=dev
+```
+
+Instances live under `INSTANCE_DIR` (default `$(BUILD_DIR)/instances`). Their
+kernel and base disk are pinned at creation; guest writes persist in a qcow2
+layer. Rebuilding an image does not update existing instances. Shut down the
+guest cleanly before stopping QEMU. `make instance-remove INSTANCE=dev`
+explicitly deletes a stopped instance and all its data. See [disk images and
+instances](docs/recipes.md#disk-images-and-instances) for format selection and
+lifecycle details.

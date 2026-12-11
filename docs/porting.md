@@ -6,7 +6,7 @@ The [replacement map](../manifests/lfs-replacements.tsv) assigns the Binutils, G
 
 The fetch script uses the [package-local source manifests](../recipes/) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
 
-The bootloader role is supplied by QEMU’s direct MMIX ELF kernel and initramfs loading path. The launcher selects the virt machine with elf-startup=platform and -bios none, passes vmlinux and rootfs.cpio.gz, and starts systemd through rdinit=/init. GRUB is intentionally neither built nor installed; its official baseline entry remains for provenance. This contract covers the direct-QEMU RAM-root system, with no disk installation or BIOS/UEFI boot support.
+The bootloader role is supplied by QEMU’s direct MMIX ELF kernel loading path on the virt machine with elf-startup=platform and -bios none. Initramfs boot uses rdinit=/init; disk instances use an unpartitioned ext4 root over virtio-mmio/virtio-blk and start Systemd through /sbin/init. Required root-disk and devtmpfs drivers are built into the kernel. GRUB is intentionally neither built nor installed; its official baseline entry remains for provenance. Loading a kernel from the guest disk through firmware or a bootloader remains outside the supported boot contract.
 
 | Component | MMIX selection | Status |
 | --- | --- | --- |
