@@ -8,6 +8,10 @@
 
 # Image recipe under images/; defaults to standard.
 # IMAGE := standard
+# Complete output set: initramfs (default), disk, or both.
+# IMAGE_FORMATS := initramfs disk
+# Ext4 disk capacity in MiB (minimum 64).
+# DISK_SIZE_MIB := 4096
 
 # Guest memory for the in-memory root filesystem and running services.
 # QEMU_MEMORY := 4G

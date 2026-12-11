@@ -39,7 +39,7 @@ rootfs: images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/lfs/assemble-rootfs.s
 	bash scripts/lfs/assemble-rootfs.sh
 
 image: rootfs
-	bash scripts/lfs/make-initramfs.sh
+	bash scripts/lfs/make-image.sh
 
 run:
 	bash scripts/lfs/run-qemu.sh

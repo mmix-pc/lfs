@@ -100,3 +100,6 @@ link usr/lib/systemd/system/sysinit.target.wants/systemd-modules-load.service 07
 link usr/lib/systemd/system/sysinit.target.wants/kmod-static-nodes.service 0777 ../kmod-static-nodes.service
 dir etc/modules-load.d 0755
 dir usr/lib/modules-load.d 0755
+
+# Normal disk-root startup entry, alongside the initramfs /init entry.
+link usr/sbin/init 0777 ../lib/systemd/systemd

@@ -1,51 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+[[ $# == 3 ]] || { echo 'Expected rootfs, device metadata and output paths' >&2; exit 2; }
 source "$(dirname "$0")/../paths.sh"
-
-fail() {
-    echo "initramfs: $*" >&2
-    exit 1
-}
-
-# Hold the selected tree until the archive has finished reading its files.
-[[ -d "$IMAGE_BUILD_DIR" ]] || { echo "Missing image build directory: $IMAGE_BUILD_DIR" >&2; exit 1; }
-exec {lock}<"$IMAGE_BUILD_DIR"
-flock --shared "$lock"
-rootfs="$IMAGE_BUILD_DIR/rootfs"
-[[ -d "$rootfs" ]] || fail "missing production tree: $rootfs"
-rootfs=$(realpath -e -- "$rootfs")
-[[ -n "$(find "$rootfs" -mindepth 1 -printf x -quit)" ]] || fail 'empty production tree'
-# Resolve the metadata beside this exact generation while holding the tree lock.
-generation=$(dirname -- "$rootfs")
-devices="$generation/devices.tsv"
-[[ -f "$devices" ]] || fail 'missing rootfs generation metadata; run make rootfs'
-
-mkdir -p "$OUT_DIR/.image-locks"
-exec {publication_lock}>"$OUT_DIR/.image-locks/$IMAGE"
-flock --exclusive "$publication_lock"
-[[ ! -L "$IMAGE_OUT_DIR" ]] || fail "image output must not be a symlink: $IMAGE_OUT_DIR"
-[[ ! -e "$IMAGE_OUT_DIR" || -d "$IMAGE_OUT_DIR" ]] || fail "invalid image output: $IMAGE_OUT_DIR"
-
-publication=$(mktemp -d "$OUT_DIR/.$IMAGE-publication.XXXXXX")
-work=
-cleanup() {
-    [[ -z "$work" ]] || rm -rf -- "$work"
-    rm -rf -- "$publication"
-}
-trap cleanup EXIT
-chmod 0755 "$publication"
+rootfs=$1
+devices=$2
+output=$3
 work=$(mktemp -d "$TMP_DIR/initramfs.XXXXXX")
-
-# Snapshot only a successfully published kernel, excluding concurrent Kbuild writes.
-[[ -d "$BUILD_DIR/lfs" ]] || fail 'missing kernel build; run make linux'
-exec {kernel_lock}>"$BUILD_DIR/lfs/.linux-build.lock"
-flock --shared "$kernel_lock"
-kernel="$BUILD_DIR/lfs/linux/boot/vmlinux"
-[[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
-cp --reflink=auto -- "$kernel" "$publication/vmlinux"
-chmod 0644 "$publication/vmlinux"
-exec {kernel_lock}>&-
+trap 'rm -rf -- "$work"' EXIT
+fail() { echo "initramfs: $*" >&2; exit 1; }
 
 generator="$work/gen_init_cpio"
 bash "$project_root/recipes/linux/build-initramfs-tool.sh" "$generator"
@@ -93,12 +56,5 @@ find . -print0 | LC_ALL=C sort -z | while IFS= read -r -d '' entry; do
     [[ -v "emitted[${entry#./}]" ]] || printf '%s\0' "$entry"
 done | cpio --null -oA -H newc --force-local -F "$work/rootfs.cpio" --owner=0:0
 
-gzip -nc -- "$work/rootfs.cpio" > "$publication/rootfs.cpio.gz"
-chmod 0644 "$publication/rootfs.cpio.gz"
-
-# Exchange the complete pair; failures before this point preserve the old image.
-if [[ -e "$IMAGE_OUT_DIR" ]]; then
-    mv -T --exchange --no-copy -- "$publication" "$IMAGE_OUT_DIR"
-else
-    mv -T --no-copy -- "$publication" "$IMAGE_OUT_DIR"
-fi
+gzip -nc -- "$work/rootfs.cpio" > "$output"
+chmod 0644 "$output"
