@@ -8,20 +8,6 @@ prepare_package util-linux
 (cd "$work/src" && GTKDOCIZE=true autoreconf -fi)
 target_environment
 
-# Snapshot target dependencies so pkg-config cannot select host libraries.
-target="$work/dependencies"
-mkdir -p "$target/usr/include" "$target/usr/lib"
-for provider in util-linux-bootstrap libxcrypt gettext ncurses readline zlib systemd; do
-    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
-    cp -a "$stage/usr/include/." "$target/usr/include/"
-    cp -a "$stage/usr/lib/." "$target/usr/lib/"
-done
-# Libtool archives otherwise inject private dependency paths into installed RPATHs.
-find "$target/usr/lib" -name '*.la' -delete
-export CPPFLAGS="-I$target/usr/include"
-export LDFLAGS="-L$target/usr/lib -Wl,-rpath-link,$target/usr/lib"
-export PKG_CONFIG_LIBDIR="$target/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$target"
-
 configure_shared --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
     --runstatedir=/run --docdir=/usr/share/doc/util-linux-2.42.2 \
     --disable-chfn-chsh --disable-login --disable-su --disable-setpriv \
@@ -33,7 +19,7 @@ configure_shared --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
     --without-econf --without-audit --without-selinux --without-cap-ng \
     --without-cryptsetup --without-utempter --without-slang \
     --disable-asciidoc --enable-nls --disable-rpath \
-    --with-libintl-prefix="$target/usr" \
+    --without-libintl-prefix \
     --disable-makeinstall-chown --disable-makeinstall-setuid \
     ADJTIME_PATH=/var/lib/hwclock/adjtime
 

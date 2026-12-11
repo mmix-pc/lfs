@@ -2,3 +2,5 @@ PACKAGE_BUILD_DEPS_systemd-prereqs := util-linux-bootstrap libxcrypt expat shado
 PACKAGE_HOST_DEPS_systemd-prereqs := host-systemd-tools
 
 ROOTFS_RUNTIME_systemd-prereqs :=
+
+PACKAGE_SYSROOT_systemd-prereqs := yes

@@ -10,7 +10,11 @@ work, sdk, host_python = map(Path, sys.argv[1:])
 stage = work / "stage"
 stdlib = stage / "usr/lib/python3.14"
 replacements = {
-    str(work / "development"): "",
+    "-Wl,-rpath-link," + str(work / "sysroot/usr/lib"): "",
+    "-Wl,-rpath-link," + str(work / "sysroot/lib"): "",
+    "--sysroot=" + str(work / "sysroot"): "",
+    str(work / "native/bin"): "/usr/bin",
+    str(work / "sysroot"): "",
     str(sdk / "bin"): "/usr/bin",
     str(work / "src"): "/usr/src/python3.14",
     str(work / "obj"): "/usr/lib/python3.14/config-3.14",
