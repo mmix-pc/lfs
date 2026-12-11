@@ -362,11 +362,12 @@ requires an explicit valid name and deletes only that stopped managed instance.
 There is no automatic upgrade or data migration; create a new instance to test
 new builds. Removing an instance is irreversible.
 
-From a root session, use `systemctl poweroff` to stop services and shut down
-before stopping the emulator. The image includes logind and its D-Bus activation
-files for this request.
-The currently pinned MMIX kernel halts CPUs after shutdown but does not terminate
-QEMU; wait for the kernel's `System halted` or `Power down` message after filesystem
-shutdown before ending the host QEMU process. The instance lock remains held
-until QEMU exits. Bootloader loading from /boot and automatic firmware boot are
-not implemented by this disk mode.
+From a root session, use `systemctl poweroff` to stop services, close the
+filesystems and exit QEMU automatically. Use `systemctl reboot` to restart the
+guest within the same QEMU process, retaining the instance's disk contents.
+The image includes logind and its D-Bus activation files; the MMIX kernel uses
+the virt machine's power controller for reset and shutdown. The instance lock
+remains held across reboots and is released when QEMU exits. Existing instances
+retain their creation-time kernel; create a new instance to use kernel updates.
+Bootloader loading from /boot and automatic firmware boot are not implemented
+by this disk mode.

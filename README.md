@@ -44,8 +44,9 @@ make run INSTANCE=dev
 
 Instances live under `INSTANCE_DIR` (default `$(BUILD_DIR)/instances`). Their
 kernel and base disk are pinned at creation; guest writes persist in a qcow2
-layer. Rebuilding an image does not update existing instances. Shut down the
-guest cleanly before stopping QEMU. `make instance-remove INSTANCE=dev`
+layer. Rebuilding an image does not update existing instances. Run
+`systemctl poweroff` as root in the guest to shut down and exit QEMU.
+`make instance-remove INSTANCE=dev`
 explicitly deletes a stopped instance and all its data. See [disk images and
 instances](docs/recipes.md#disk-images-and-instances) for format selection and
 lifecycle details.
