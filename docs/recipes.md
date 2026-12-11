@@ -362,9 +362,9 @@ requires an explicit valid name and deletes only that stopped managed instance.
 There is no automatic upgrade or data migration; create a new instance to test
 new builds. Removing an instance is irreversible.
 
-The current image does not provide logind. From a root session, request
-`systemctl --no-block --job-mode=replace-irreversibly start poweroff.target`
-to stop services and shut down before stopping the emulator.
+From a root session, use `systemctl poweroff` to stop services and shut down
+before stopping the emulator. The image includes logind and its D-Bus activation
+files for this request.
 The currently pinned MMIX kernel halts CPUs after shutdown but does not terminate
 QEMU; wait for the kernel's `System halted` or `Power down` message after filesystem
 shutdown before ending the host QEMU process. The instance lock remains held
