@@ -38,9 +38,7 @@ export BOOT_MODE QEMU_MEMORY IMAGE IMAGE_FORMATS DISK_SIZE_MIB INSTANCE_DIR INST
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run instance-create instance-remove
-PACKAGE_TARGETS := $(sort $(patsubst recipes/%/build.sh,%,$(wildcard recipes/*/build.sh)))
-PACKAGE_EXTRA_TARGETS :=
-include $(wildcard recipes/*/package.mk)
+include scripts/package-deps.mk
 
 TARGET_CONFLICTS := $(sort $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)) $(filter $(PACKAGE_TARGETS),$(PACKAGE_EXTRA_TARGETS)))
 EXTRA_TARGET_DUPLICATES := $(foreach target,$(sort $(PACKAGE_EXTRA_TARGETS)),$(if $(word 2,$(filter $(target),$(PACKAGE_EXTRA_TARGETS))),$(target)))
