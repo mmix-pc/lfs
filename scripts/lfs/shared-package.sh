@@ -15,6 +15,16 @@ target_environment() {
         meson|cmake) unset CFLAGS CXXFLAGS ;;
         *) echo 'Unknown target build system' >&2; return 1 ;;
     esac
+    python3 "$project_root/scripts/lfs/package-sysroot.py" \
+        --project "$project_root" --build "$BUILD_DIR" --work "$work" \
+        --sdk "$LLVM_PREFIX" --package "$package_build_name" || return
+    if [[ -d "$work/sysroot" ]]; then
+        export CC="$work/native/bin/clang" CXX="$work/native/bin/clang++"
+        export PATH="$work/native/bin:$work/native/usr/bin:$PATH"
+        export PKG_CONFIG_SYSROOT_DIR="$work/sysroot"
+        export PKG_CONFIG_LIBDIR="$work/sysroot/usr/lib/pkgconfig:$work/sysroot/usr/share/pkgconfig"
+        export LDFLAGS="-Wl,-rpath-link,$work/sysroot/usr/lib -Wl,-rpath-link,$work/sysroot/lib"
+    fi
     cd "$work/obj" || return 1
 }
 
