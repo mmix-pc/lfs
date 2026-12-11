@@ -4,9 +4,9 @@ This project provides recipes for building a Linux From Scratch (LFS) root files
 
 ## Configuration
 
-Run GNU Make from the project root on a Linux host with a native C/C++ build environment. The defaults place build files in `build/`, images in `out/`, temporary files in `tmp/` and the download cache in `downloads/`.
+Run GNU Make from the project root on a Linux host with a native C/C++ build environment. The default workspace is `work/`. It contains `build/` for intermediate files, `sources/` for private Git checkouts, `install/` for tools and SDKs, `out/` for published images, `downloads/` for cached inputs, `tmp/` for temporary files and `instances/` for writable guests.
 
-To change paths or use existing tools, copy the [configuration example](config/local.mk.example) to `config/local.mk`. For a read-only checkout, keep the configuration outside the repository, select writable directories and pass `LOCAL_CONFIG=/path/to/local.mk` to Make. Each build can use its own workspace and share `DOWNLOADS_DIR` with other builds.
+To change paths or use existing tools, copy the [configuration example](config/local.mk.example) to `config/local.mk`. For a read-only checkout, keep the configuration outside the repository, set `WORK_DIR` to a writable directory and pass `LOCAL_CONFIG=/path/to/local.mk` to Make. Set `WORK_DIR` through Make or the local configuration to relocate the workspace. `BUILD_DIR`, `OUT_DIR`, `TMP_DIR`, `DOWNLOADS_DIR` and `INSTANCE_DIR` remain independently overridable; builds can share `DOWNLOADS_DIR`. Source and installation directories derive from `WORK_DIR`; use `LINUX_SOURCE`, `LLVM_PREFIX` and `QEMU_PREFIX` to select external inputs.
 
 `LLVM_PREFIX` selects the MMIX SDK for target packages. `TARGET_OPTIMIZATION` accepts `0`, `1`, `2`, `3` or `s` (default `2`), and `TARGET_DEBUG` accepts `yes` or `no` (default `no`). Set them in the local configuration or as Make arguments, for example `make image TARGET_OPTIMIZATION=2 TARGET_DEBUG=yes`. Rebuild affected packages after changing these settings; SDK, kernel and host-tool builds retain their own configuration.
 
@@ -42,7 +42,7 @@ make instance-create INSTANCE=dev
 make run INSTANCE=dev
 ```
 
-Instances live under `INSTANCE_DIR` (default `$(BUILD_DIR)/instances`). Their
+Instances live under `INSTANCE_DIR` (default `$(WORK_DIR)/instances`). Their
 kernel and base disk are pinned at creation; guest writes persist in a qcow2
 layer. Rebuilding an image does not update existing instances. Run
 `systemctl poweroff` as root in the guest to shut down and exit QEMU.

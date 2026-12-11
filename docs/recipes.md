@@ -6,6 +6,41 @@ root Makefile. Source pins live in `recipes/<name>/sources.tsv` and adaptations
 in `recipes/<name>/patches/`. The upstream LFS baseline and host-tool pins remain
 in `manifests/`.
 
+## Workspace layout
+
+`WORK_DIR` defaults to `$(CURDIR)/work`. Make and direct script invocations use
+these same defaults:
+
+| Location | Contents |
+| --- | --- |
+| `WORK_DIR/downloads` | Shared archives, Git caches and per-entry locks |
+| `WORK_DIR/sources` | Private LLVM, Linux and QEMU Git checkouts |
+| `WORK_DIR/build/tools` | Incremental SDK and host QEMU builds |
+| `WORK_DIR/build/packages` | Package builds, stages, selections and metadata |
+| `WORK_DIR/build/images/<image>` | Production rootfs generations |
+| `WORK_DIR/install` | Installed SDKs, QEMU and managed LLVM tool providers |
+| `WORK_DIR/out/<image>` | Published kernel and image formats |
+| `WORK_DIR/instances/<instance>` | Persistent guest snapshots and writable disks |
+| `WORK_DIR/tmp` | Temporary host files |
+
+`BUILD_DIR`, `OUT_DIR`, `DOWNLOADS_DIR`, `INSTANCE_DIR` and `TMP_DIR` override their
+respective locations. The `tools`, `packages` and `images` subdirectories follow
+BUILD_DIR. Git checkouts and tool installations always derive from WORK_DIR;
+there are no SOURCES_DIR or INSTALL_DIR settings. External inputs remain
+selectable with LLVM_PREFIX, QEMU_PREFIX and LINUX_SOURCE.
+
+Each package retains its own extracted source, objects, installation stage and
+metadata, with the existing publication and retirement rules. Only Git checkouts
+live in the top-level sources directory. Installed tools are separate from
+package stages and final guest artifacts. Deleting WORK_DIR also deletes any
+cache and instances kept there; it is not an ordinary build-clean operation.
+
+Existing top-level build, downloads, tmp and out directories are not moved,
+rewritten or adopted automatically. They remain ignored for an explicit later
+migration. Configured build trees can contain absolute paths, so moving them is
+not sufficient to preserve incremental builds. Migration must handle those trees
+separately from relocatable installations, cached inputs and published images.
+
 ## Sources
 
 A package's `sources.tsv` is the authoritative input for its source archives,
@@ -51,12 +86,12 @@ fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 The target `llvm-tools` and `clang` recipes share the LLVM pin in
 `manifests/tools.tsv` with the host SDK. The upstream
 `build-linux-native-tools.py` owns the persistent build in
-`BUILD_DIR/tools/llvm-native` and publishes to `BUILD_DIR/install/llvm-native`.
+`BUILD_DIR/tools/llvm-native` and publishes to `WORK_DIR/install/llvm-native`.
 Subsequent invocations use incremental mode and discard the replaced installation.
 LLVM uses upstream Release/assertion settings independently of
 `TARGET_OPTIMIZATION` and `TARGET_DEBUG`. Neither recipe rebuilds or modifies the
-selected SDK. SDKs outside `BUILD_DIR` are copied to the private
-`BUILD_DIR/install/llvm-native-sdk` before invoking the upstream driver, which
+selected SDK. SDKs outside `WORK_DIR/install` are copied to the private
+`WORK_DIR/install/llvm-native-sdk` before invoking the upstream driver, which
 requires a lock beside its SDK. This keeps external inputs read-only.
 
 `llvm-tools` stages the selected binary utilities and snapshots matching Clang
@@ -80,7 +115,7 @@ production selection before publishing the build directory.
 Build outputs, generators and tests must not be installed from `scratch/`.
 
 The common package helper holds a per-package build lock and a shared lock on
-`BUILD_DIR/lfs/.package-lifecycle.lock` while reading dependencies. Rootfs
+`BUILD_DIR/packages/.package-lifecycle.lock` while reading dependencies. Rootfs
 assembly takes the same shared lock. Different packages can build concurrently.
 One-off readers of package stages must also hold that shared lock.
 
@@ -157,9 +192,9 @@ the shared download cache; they are not copied into the recipe directory.
 The Linux recipe uses read-only `LINUX_SOURCE`, the selected SDK and Kbuild's
 separate output directory. `make linux` merges `recipes/linux/config/*.config`, checks
 the resolved configuration, builds the MMIX kernel and atomically publishes
-`$(BUILD_DIR)/lfs/linux/boot/vmlinux`. This validated kernel is the shared
+`$(BUILD_DIR)/packages/linux/boot/vmlinux`. This validated kernel is the shared
 input for image packaging. Its internal object directory remains
-`$(BUILD_DIR)/lfs/linux` for incremental builds. Concurrent kernel builds in the
+`$(BUILD_DIR)/packages/linux` for incremental builds. Concurrent kernel builds in the
 same workspace are serialized. There is no `kernel` alias.
 
 Kernel compilation keeps its own flags and configuration; userspace optimization
@@ -167,7 +202,7 @@ and libc options do not apply. The recipe does not invoke the SDK build. The SDK
 builder can consume Linux source without requiring a compiled kernel, avoiding
 a build dependency cycle.
 
-`make linux-headers` only exports UAPI headers into `$(BUILD_DIR)/lfs/uapi/usr`,
+`make linux-headers` only exports UAPI headers into `$(BUILD_DIR)/packages/uapi/usr`,
 using a separate Kbuild output directory and lock. It requires no target SDK or
 kernel build and does not replace the SDK builder's own header export.
 
@@ -343,7 +378,8 @@ relative `base.raw` backing filename, and records artifact hashes and the
 `direct-ext4` boot mode in `instance.json`. The kernel and base are read-only
 regular files copied with reflink when supported. Creation is atomic, refuses an
 existing instance and does not implicitly build an image. Build cleanup must
-not delete INSTANCE_DIR. Set INSTANCE_DIR outside BUILD_DIR for long-lived data.
+not delete INSTANCE_DIR. It defaults to `$(WORK_DIR)/instances`, outside BUILD_DIR.
+Set INSTANCE_DIR outside WORK_DIR when guest data must outlive that workspace.
 
 `make run INSTANCE=dev` validates the snapshots and backing file, locks that
 instance exclusively, and boots its own kernel with virtio-blk over virtio-mmio,

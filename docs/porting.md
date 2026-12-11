@@ -131,7 +131,7 @@ A target PIE executed under QEMU using /lib/ld-llvm-mmix.so.1 and called a separ
 
 ### systemd build dependencies
 
-With the SDK and source cache ready, run `make systemd-prereqs` to build the dependencies and configure systemd. Each package records its installed paths in `$(BUILD_DIR)/lfs/<package>/inventory.txt`. The configured Meson tree is at `$(BUILD_DIR)/lfs/systemd-prereqs/obj`.
+With the SDK and source cache ready, run `make systemd-prereqs` to build the dependencies and configure systemd. Each package records its installed paths in `$(BUILD_DIR)/packages/<package>/inventory.txt`. The configured Meson tree is at `$(BUILD_DIR)/packages/systemd-prereqs/obj`.
 
 | Provider | Installed output and MMIX adaptation |
 | --- | --- |
