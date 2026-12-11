@@ -90,8 +90,11 @@ for path in root.rglob("*"):
         fail(path, "expected a big-endian MMIX ELF64 object")
     kind = int.from_bytes(header[16:18], "big")
     if kind == 1:
-        if (path.suffix != ".o" or os.access(path, os.X_OK)
-                or not path.is_relative_to(root / "usr/lib")):
+        grub_module = (path.parent == root / "usr/lib/grub/mmix-qemu_virt"
+                       and path.suffix == ".mod")
+        if (os.access(path, os.X_OK) or not (
+                grub_module or (path.suffix == ".o"
+                                and path.is_relative_to(root / "usr/lib")))):
             fail(path, "relocatable objects belong under /usr/lib without execute permission")
         check_development_object(path, header)
         continue

@@ -1,4 +1,3 @@
 item	reason
 Glibc Upstream Fixes Patch	Applies only to the Glibc source package replaced by LLVM libc.
 Glibc FHS Patch	Applies only to the Glibc source package replaced by LLVM libc.
-GRUB	Excluded by project decision; MMIX QEMU directly loads the kernel and initramfs. Disk and BIOS/UEFI boot are outside the selected boot contract.
