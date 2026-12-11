@@ -207,12 +207,21 @@ using a separate Kbuild output directory and lock. It requires no target SDK or
 kernel build and does not replace the SDK builder's own header export.
 
 The Linux package has no `rootfs.list` and is not selected by the rootfs runtime
-closure. QEMU consumes `vmlinux` separately from the initramfs. Image packaging
-calls `recipes/linux/build-initramfs-tool.sh` to compile the kernel's host
+closure. In GRUB mode, image assembly snapshots `IMAGE_KERNEL` under the
+kernel publication lock into `/boot/vmlinux-<sha256>`, with a `vmlinux` link.
+`IMAGE_KERNEL` defaults to the shared published Linux kernel; an image recipe
+can select another kernel input. Its `IMAGE_GRUB_CONFIG` template uses
+`@KERNEL@` for that snapshot's guest path. The standard template is
+`images/standard/grub.cfg.in`. The GRUB module directory is linked from
+`/boot/grub` to `/usr/lib/grub`. These files belong to the image, not a package.
+Direct boot consumes the external `vmlinux`; GRUB boot reads the disk copy.
+Optional initramfs packaging calls `recipes/linux/build-initramfs-tool.sh` to compile the kernel's host
 `gen_init_cpio` utility into its private temporary directory; it neither reads
 mutable Kbuild outputs nor triggers a kernel build. It snapshots the validated
-kernel under the kernel build lock. Run `make linux` before `make image`;
-rebuilding the kernel does not change any previously published image.
+kernel under the kernel build lock for direct boot; GRUB publication snapshots
+the kernel from the selected production tree. Image assembly in GRUB mode depends
+on Linux; each image owns its kernel snapshot and menu. Rebuilding the kernel alone does not
+change any previously published image.
 
 ## Production rules
 
@@ -334,17 +343,21 @@ metadata and payload always come from the same generation. Development fixtures
 must use a separate build directory and generation, never the production tree.
 
 Each `$(OUT_DIR)/$(IMAGE)/` directory owns a complete kernel and image set.
-`IMAGE_FORMATS` selects `initramfs` (`rootfs.cpio.gz`), `disk` (`rootfs.ext4`),
-or both; the default remains `initramfs`. Packaging copies the validated shared kernel (using
-reflink when available), generates all requested formats privately on the output
+`IMAGE_FORMATS` selects `initramfs` (`rootfs.cpio.gz`), `ext4` (`rootfs.ext4`),
+or both; the default is `ext4`. GRUB mode requires an ext4 image. Image assembly
+snapshots its selected kernel into a content-addressed `/boot` filename and
+renders its GRUB menu in the same private generation. Generated entries are
+recorded as `@image` in the rootfs manifest and pass the same collision, link
+and ELF checks as package content. Packaging copies that exact kernel (using
+reflink when available), GRUB core and QEMU firmware, generates all requested formats privately on the output
 filesystem, then atomically exchanges the complete directory. A failed build
 preserves the previous set; the replaced directory is removed after success.
 The kernel is a regular file, not a link to mutable shared build output.
 
-Publication and initramfs `make run` coordinate through a per-image lock under
+Publication and disposable `make run` coordinate through a per-image lock under
 `$(OUT_DIR)/.image-locks/`. The launcher holds a shared lock until QEMU exits,
 so replacing that image waits for active runs. Different images have separate
-locks and outputs. The launcher reads both artifacts from the selected image
+locks and outputs. The launcher reads its artifacts from the selected image
 directory. Legacy `$(OUT_DIR)/vmlinux` is neither used nor updated; existing
 archive-only image directories acquire their kernel on the next `make image`.
 
@@ -355,10 +368,10 @@ compiler into the target system.
 
 ## Disk images and instances
 
-`make image IMAGE_FORMATS="initramfs disk"` produces both formats from one
+`make image IMAGE_FORMATS="initramfs ext4"` produces both formats from one
 production rootfs generation and kernel snapshot. Each publication replaces the
-complete output set: requesting only `disk` removes an older initramfs output,
-and requesting only `initramfs` removes an older disk output. Request both to
+complete output set: requesting only `ext4` removes an older initramfs output,
+and requesting only `initramfs` with `BOOT_MODE=direct` removes an older disk output. Request both to
 retain both. Failed packaging preserves the previous complete set.
 
 The disk is an unpartitioned ext4 filesystem in `rootfs.ext4`. Its QEMU image
@@ -373,20 +386,23 @@ directory is filesystem-generated content. The initial empty fstab is valid for
 the kernel-mounted read/write root and Systemd's API filesystem mounts.
 
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
-kernel and raw disk into `$(INSTANCE_DIR)/dev/`, creates `rootfs.qcow2` with a
-relative `base.raw` backing filename, and records artifact hashes and the
-`direct-ext4` boot mode in `instance.json`. The kernel and base are read-only
+recovery kernel, GRUB core, firmware and raw disk into `$(INSTANCE_DIR)/dev/`,
+creates `rootfs.qcow2` with a relative `base.raw` backing filename, and records
+artifact hashes and `grub-ext4` boot mode in version 2 `instance.json`.
+The snapshots are read-only
 regular files copied with reflink when supported. Creation is atomic, refuses an
 existing instance and does not implicitly build an image. Build cleanup must
 not delete INSTANCE_DIR. It defaults to `$(WORK_DIR)/instances`, outside BUILD_DIR.
 Set INSTANCE_DIR outside WORK_DIR when guest data must outlive that workspace.
 
 `make run INSTANCE=dev` validates the snapshots and backing file, locks that
-instance exclusively, and boots its own kernel with virtio-blk over virtio-mmio,
-`root=/dev/vda rw rootwait`, and no initramfs. Required block, filesystem and
+instance exclusively, and starts its firmware and GRUB core. GRUB reads
+`/boot/grub/grub.cfg` and the selected kernel from the instance disk, with
+`root=/dev/vda rw rootwait` and no initramfs. Required block, filesystem and
 devtmpfs drivers are built into the kernel; `/sbin/init` selects Systemd. IMAGE
 is used at creation, not to refresh artifacts on later runs. With no INSTANCE,
-`make run` retains the initramfs path. Different instances can run independently;
+`make run` boots the published disk with QEMU's disposable snapshot layer;
+writes are discarded at exit and the publication is not modified. Different instances can run independently;
 create/run/remove on a busy instance fail immediately. Locks live outside the
 removable directories under `INSTANCE_DIR/.locks/`.
 
@@ -404,6 +420,12 @@ guest within the same QEMU process, retaining the instance's disk contents.
 The image includes logind and its D-Bus activation files; the MMIX kernel uses
 the virt machine's power controller for reset and shutdown. The instance lock
 remains held across reboots and is released when QEMU exits. Existing instances
-retain their creation-time kernel; create a new instance to use kernel updates.
-Bootloader loading from /boot and automatic firmware boot are not implemented
-by this disk mode.
+retain their creation-time recovery kernel and base; a rebuilt image does not
+update an existing instance.
+`make run INSTANCE=dev BOOT_MODE=direct` bypasses GRUB and uses the pinned
+external kernel for recovery. Without INSTANCE, direct mode requires the
+published initramfs. Version 1 `direct-ext4` instances remain supported and are
+never automatically migrated. Guest edits to GRUB configuration or installed
+kernels remain confined to that instance's overlay; image rebuilds do not
+replace them. Automated guest kernel installation and menu update tooling are
+not provided. The current GRUB port requires one CPU and at least 512 MiB RAM.
