@@ -133,11 +133,12 @@ handled by this queue. There is no supervisor, build-state registry, reference
 graph or public cleanup target. Legacy directories are not discovered by a
 pattern scan; historical cleanup remains a separate audited operation.
 
-`package.mk` declares ordinary Make prerequisites for compilation and a separate
-`ROOTFS_RUNTIME_<name>` list for image dependencies. For example:
+`package.mk` declares target build inputs, native build helpers and runtime
+dependencies separately. Shared Make rules turn both build lists into
+prerequisites. For example:
 
 ```make
-perl: gdbm libxcrypt zlib bzip2
+PACKAGE_BUILD_DEPS_perl := gdbm libxcrypt zlib bzip2
 
 ROOTFS_RUNTIME_perl := gdbm libxcrypt zlib bzip2
 ```
@@ -145,6 +146,54 @@ ROOTFS_RUNTIME_perl := gdbm libxcrypt zlib bzip2
 The lists need not match: GDBM builds its tools with Readline, but its selected
 shared library does not require those tools. Host helpers and bootstrap packages
 have no production selection and are not runtime dependencies.
+
+### Private dependency views
+
+Recipes enable the common dependency environment with
+`PACKAGE_SYSROOT_<name> := yes` and call `target_environment` from
+`scripts/lfs/shared-package.sh`. Grep, Python, Util-linux and Systemd's
+configuration recipe use this interface. Other recipes retain their existing
+build flags while they are migrated.
+
+Each opted-in build owns `sysroot/` and `native/` beside `src/`, `obj/` and
+`stage/`. The target view copies the selected SDK and the transitive
+`PACKAGE_BUILD_DEPS_<name>` closure. It exports dependency headers, libraries,
+pkg-config and CMake metadata; libtool `.la` files are excluded because they can
+embed paths to other builds. `PACKAGE_SYSROOT_EXTRA_<name>` adds relative stage
+paths when needed. Dependency binaries are never added to the host PATH.
+Runtime dependencies do not participate in this traversal.
+
+`PACKAGE_HOST_DEPS_<name>` selects native helper stages, including their native
+helper dependencies, into a separate view. Only that view's executable directories
+are added to PATH. Existing system build tools remain host prerequisites.
+Dependency stages and the SDK are read-only inputs; snapshots are made while
+holding the existing package reader lock. There is no shared writable sysroot.
+
+The common environment supplies compiler wrappers with an explicit target
+sysroot, isolated pkg-config paths, and link-time dependency search paths.
+The wrappers bypass Clang's default SDK sysroot configuration. Generated
+`mmix.ini` and `mmix.cmake` files support Meson and CMake; use
+`target_environment meson` or `target_environment cmake` and pass the appropriate file to the build
+system. CMake searches target headers, libraries and packages in the sysroot,
+and searches programs on the host. Optimization remains governed by
+`target-build.sh`.
+
+Different providers may share identical files. Conflicting files fail with their
+path and provider names. Exceptional replacements must be declared:
+`PACKAGE_SYSROOT_SDK_OVERRIDES_gettext := usr/include/libintl.h` selects GNU
+Gettext's header over the SDK header, while
+`PACKAGE_SYSROOT_REPLACES_util-linux := util-linux-bootstrap` omits the bootstrap
+provider when both occur in a consumer's closure. This does not remove Make
+prerequisites or modify either input stage. Absolute target symlinks become
+relative links inside the view; references outside it are rejected. Links to
+runtime configuration outside the development selection may remain unresolved.
+
+`dependency-inputs.json` records the selected SDK, resolved stages, dependency
+lists and file providers. A failed assembly remains in its private build directory
+for inspection and is never published. Only the consumer's own `stage/` is
+eligible for production selection; dependency views do not enter the rootfs.
+Installed development metadata must translate private compiler and sysroot paths
+to their guest equivalents, as Python's finalizer does.
 
 Python wheel recipes use `host-python-build-tools`, a private Python 3.14 venv
 with pinned Setuptools and Flit-core, bootstrapped from Python's bundled pip.
