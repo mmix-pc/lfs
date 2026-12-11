@@ -17,10 +17,21 @@ options=()
 if [[ -n "${ROOTFS_INFO_INDEX_TOOL:-}" ]]; then
     options+=(--info-index-tool "$ROOTFS_INFO_INDEX_TOOL")
 fi
+if [[ $BOOT_MODE == grub ]]; then
+    exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
+    flock --shared "$kernel_lock"
+    python3 "$project_root/scripts/lfs/prepare-image-boot.py" \
+        "${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}" \
+        "${IMAGE_GRUB_CONFIG:-$project_root/images/$IMAGE/grub.cfg.in}" "$work/boot-input"
+    exec {kernel_lock}>&-
+    options+=(--image-content "$work/boot-input")
+fi
 python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \
     --build "$BUILD_DIR" \
     --recipes "$project_root/recipes" --output "$work" "${options[@]}" "${packages[@]}"
 
+# Only the selected production tree and its metadata survive publication.
+rm -rf -- "$work/boot-input"
 rootfs="$work/tree"
 [[ -x "$rootfs/bin/sh" && "$rootfs/bin/sh" -ef "$rootfs/usr/bin/bash" ]] || {
     echo 'rootfs: unresolved shell: /bin/sh' >&2; exit 1;

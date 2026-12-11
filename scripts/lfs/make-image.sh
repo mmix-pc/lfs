@@ -34,19 +34,33 @@ cleanup() {
 trap cleanup EXIT
 chmod 0755 "$publication"
 
-# Snapshot only a successfully published kernel, excluding concurrent Kbuild writes.
-[[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
-exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
-flock --shared "$kernel_lock"
-kernel="$BUILD_DIR/packages/linux/boot/vmlinux"
-[[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
-cp --reflink=auto -- "$kernel" "$publication/vmlinux"
-chmod 0644 "$publication/vmlinux"
-exec {kernel_lock}>&-
-
-[[ ${IMAGE_FORMATS:-initramfs} != *$'\n'* ]] || fail 'image formats must be on one line'
-read -r -a formats <<< "${IMAGE_FORMATS-initramfs}"
+[[ ${IMAGE_FORMATS:-ext4} != *$'\n'* ]] || fail 'image formats must be on one line'
+read -r -a formats <<< "${IMAGE_FORMATS-ext4}"
 [[ ${#formats[@]} -gt 0 ]] || fail 'select at least one image format'
+if [[ $BOOT_MODE == grub ]]; then
+    [[ " ${formats[*]} " == *' ext4 '* ]] || fail 'GRUB boot requires the ext4 image format'
+    for artifact in boot/vmlinux boot/grub/grub.cfg usr/lib/grub/mmix-qemu_virt/core.elf; do
+        [[ -s "$rootfs/$artifact" ]] || fail "missing GRUB boot content: $artifact; rebuild the image rootfs with GRUB selected"
+    done
+    cp --reflink=auto -- "$rootfs/boot/vmlinux" "$publication/vmlinux"
+    cp --reflink=auto -- "$rootfs/usr/lib/grub/mmix-qemu_virt/core.elf" "$publication/grub.elf"
+    firmware="$QEMU_PREFIX/share/qemu/mmix-virt.bin"
+    [[ -s "$firmware" ]] || fail "missing MMIX firmware: $firmware; run make qemu"
+    cp --reflink=auto -- "$firmware" "$publication/firmware.bin"
+else
+    # Snapshot only the published kernel, excluding concurrent Kbuild writes.
+    [[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
+    exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
+    flock --shared "$kernel_lock"
+    kernel="${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}"
+    [[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
+    cp --reflink=auto -- "$kernel" "$publication/vmlinux"
+    exec {kernel_lock}>&-
+fi
+chmod 0644 "$publication/"*
+printf '{"version": 1, "boot_mode": "%s"}\n' "$BOOT_MODE" > "$publication/boot.json"
+chmod 0644 "$publication/boot.json"
+
 declare -A selected=()
 for format in "${formats[@]}"; do
     [[ ! -v "selected[$format]" ]] || fail "duplicate image format: $format"
@@ -56,7 +70,7 @@ for format in "${formats[@]}"; do
             bash "$project_root/scripts/lfs/make-initramfs.sh" \
                 "$rootfs" "$devices" "$publication/rootfs.cpio.gz"
             ;;
-        disk)
+        ext4)
             python3 "$project_root/scripts/lfs/make-ext4.py" \
                 "$rootfs" "$generation/manifest.tsv" "$publication/rootfs.ext4" \
                 "${DISK_SIZE_MIB:-4096}"

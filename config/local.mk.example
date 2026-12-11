@@ -11,14 +11,16 @@
 
 # Image recipe under images/; defaults to standard.
 # IMAGE := standard
-# Complete output set: initramfs (default), disk, or both.
-# IMAGE_FORMATS := initramfs disk
+# Complete output set: ext4 (default), initramfs, or both.
+# IMAGE_FORMATS := ext4 initramfs
+# Default boot mode: grub. Direct initramfs/recovery boot remains available.
+# BOOT_MODE := grub
 # Ext4 disk capacity in MiB (minimum 64).
 # DISK_SIZE_MIB := 4096
 # Instances default to $(WORK_DIR)/instances; long-lived data may live elsewhere.
 # INSTANCE_DIR := $(HOME)/.local/share/mmix-lfs/instances
 
-# Guest memory for the in-memory root filesystem and running services.
+# Guest memory; the GRUB port requires at least 512 MiB.
 # QEMU_MEMORY := 4G
 
 # Target userspace packages: optimization 0/1/2/3/s and debug information yes/no.

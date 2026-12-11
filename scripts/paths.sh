@@ -26,3 +26,9 @@ IMAGE_BUILD_DIR="$BUILD_DIR/images/$IMAGE"
 IMAGE_OUT_DIR="$OUT_DIR/$IMAGE"
 
 INSTANCE_DIR=$(realpath -ms -- "${INSTANCE_DIR:-$WORK_DIR/instances}")
+
+BOOT_MODE=${BOOT_MODE:-grub}
+case "$BOOT_MODE" in
+    grub|direct) ;;
+    *) echo "Invalid BOOT_MODE: $BOOT_MODE (expected grub or direct)" >&2; return 1 ;;
+esac

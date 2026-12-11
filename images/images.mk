@@ -29,7 +29,13 @@ ifneq ($(filter-out $(wildcard $(ROOTFS_RULES)),$(ROOTFS_RULES)),)
 $(error Selected packages have no production rules: $(filter-out $(wildcard $(ROOTFS_RULES)),$(ROOTFS_RULES)))
 endif
 
-export ROOTFS_PACKAGES
+# Boot content is generated within each image, independently of package stages.
+IMAGE_KERNEL ?= $(BUILD_DIR)/packages/linux/boot/vmlinux
+export ROOTFS_PACKAGES IMAGE_KERNEL IMAGE_GRUB_CONFIG
+
+ifeq ($(BOOT_MODE),grub)
+rootfs: linux $(IMAGE_GRUB_CONFIG) scripts/lfs/prepare-image-boot.py
+endif
 
 rootfs-packages:
 	@printf '%s\n' $(ROOTFS_PACKAGES)
@@ -38,7 +44,7 @@ rootfs: $(ROOTFS_PACKAGES) $(ROOTFS_RULES)
 rootfs: images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/lfs/assemble-rootfs.sh scripts/lfs/rootfs-content.py scripts/lfs/check-rootfs-elf.py
 	bash scripts/lfs/assemble-rootfs.sh
 
-image: rootfs
+image: rootfs linux
 	bash scripts/lfs/make-image.sh
 
 run:

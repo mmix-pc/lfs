@@ -10,3 +10,6 @@ documentation
 bc
 mpc
 vim
+
+# Firmware-loaded GRUB core and modules.
+grub

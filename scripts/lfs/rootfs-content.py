@@ -246,6 +246,11 @@ def assemble(args):
                 if not source.is_symlink() or str(source.readlink()) != entry["target"]:
                     fail(f"changed package link: {package}/{entry['path']}")
             add(entry)
+    if args.image_content:
+        roots["@image"] = (args.image_content / "stage").resolve(strict=True)
+        for entry in read_rules(args.image_content / "rootfs.list", roots["@image"]):
+            entry["owner"] = "@image"
+            add(entry)
     entries = complete_directories(list(merged.values()))
     for entry in entries:
         entry.setdefault("owner", "@implicit")
@@ -297,6 +302,7 @@ def main():
     p.add_argument("--recipes", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--info-index-tool", type=Path)
+    p.add_argument("--image-content", type=Path)
     p.add_argument("packages", nargs="+")
     args = parser.parse_args()
     try:

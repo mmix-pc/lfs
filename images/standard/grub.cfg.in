@@ -1,0 +1,6 @@
+set default=0
+set timeout=3
+
+menuentry 'MMIX Linux' {
+    linux @KERNEL@ console=ttyS0,115200 root=/dev/vda rw rootwait
+}
