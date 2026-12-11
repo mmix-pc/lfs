@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package less
 target_environment
 
-ncurses=$(realpath -e "$BUILD_DIR/lfs/ncurses/stage")
+ncurses=$(realpath -e "$BUILD_DIR/packages/ncurses/stage")
 export CPPFLAGS="-I$ncurses/usr/include"
 export LDFLAGS="-L$ncurses/usr/lib"
 "$work/src/configure" --build="$(cc -dumpmachine)" \

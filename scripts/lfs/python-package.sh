@@ -2,7 +2,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/shared-package.sh"
 
 python_build_environment() {
-    python="$BUILD_DIR/lfs/host-python-build-tools/stage/usr/bin/python3"
+    python="$BUILD_DIR/packages/host-python-build-tools/stage/usr/bin/python3"
     test -x "$python"
     # Never resolve build dependencies or consult a user pip configuration.
     export PYTHONNOUSERSITE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1

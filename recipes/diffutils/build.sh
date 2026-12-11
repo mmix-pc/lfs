@@ -5,7 +5,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package diffutils
 target_environment
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
 export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
 # Select gnulib replacements for untestable ISO-8859-1 locale probes.
 export gl_cv_func_strcasecmp_works=no gl_cv_func_strncasecmp_works=no

@@ -9,8 +9,8 @@ patch -d "$work/src" -p1 < "$(cached_archive expect expect-gcc15)"
 apply_package_patches expect "$work/src" cross
 target_environment
 
-host=$(realpath -e "$BUILD_DIR/lfs/host-tcl/stage/usr/bin/tclsh8.6")
-tcl=$(realpath -e "$BUILD_DIR/lfs/tcl/stage")
+host=$(realpath -e "$BUILD_DIR/packages/host-tcl/stage/usr/bin/tclsh8.6")
+tcl=$(realpath -e "$BUILD_DIR/packages/tcl/stage")
 mkdir "$work/tcl-config"
 sed "s|/usr/lib|$tcl/usr/lib|g; s|/usr/include|$tcl/usr/include|g" \
     "$tcl/usr/lib/tclConfig.sh" > "$work/tcl-config/tclConfig.sh"

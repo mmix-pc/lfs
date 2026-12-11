@@ -1,18 +1,18 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2154 # paths.sh and the recipe provide build paths and package.
 
-mkdir -p "$BUILD_DIR/lfs/.package-locks"
+mkdir -p "$BUILD_DIR/packages/.package-locks"
 package_build_name=$(basename "$(dirname "$0")")
-exec {package_writer}>"$BUILD_DIR/lfs/.package-locks/$package_build_name"
+exec {package_writer}>"$BUILD_DIR/packages/.package-locks/$package_build_name"
 flock --exclusive "$package_writer"
-exec {package_reader}>"$BUILD_DIR/lfs/.package-lifecycle.lock"
+exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
 flock --shared "$package_reader"
 
 collect_retired_packages() (
     # Use a fresh descriptor: closing our reader must not unlock child readers.
-    exec {collector}>"$BUILD_DIR/lfs/.package-lifecycle.lock"
+    exec {collector}>"$BUILD_DIR/packages/.package-lifecycle.lock"
     flock --exclusive --nonblock "$collector" || return 0
-    root=$(realpath -e -- "$BUILD_DIR/lfs")
+    root=$(realpath -e -- "$BUILD_DIR/packages")
     for entry in "$root/.retired-packages/"*; do
         [[ -f "$entry" && ! -L "$entry" ]] || continue
         IFS= read -r -d '' retired < "$entry" || continue
@@ -48,8 +48,8 @@ retire_package_build() {
         host-*|systemd-prereqs) ;;
         *)
             if [[ -n "$previous" && "$previous" != "$(realpath -e -- "$work")" ]]; then
-                if mkdir -p "$BUILD_DIR/lfs/.retired-packages" &&
-                    entry=$(mktemp "$BUILD_DIR/lfs/.retired-packages/retired.XXXXXX"); then
+                if mkdir -p "$BUILD_DIR/packages/.retired-packages" &&
+                    entry=$(mktemp "$BUILD_DIR/packages/.retired-packages/retired.XXXXXX"); then
                     printf '%s\0' "$previous" > "$entry" ||
                         echo 'package cleanup: could not queue the previous build' >&2
                 else

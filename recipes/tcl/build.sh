@@ -6,8 +6,8 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package tcl
 target_environment
 
-host=$(realpath -e "$BUILD_DIR/lfs/host-tcl/stage/usr/bin/tclsh8.6")
-zlib=$(realpath -e "$BUILD_DIR/lfs/zlib/stage")
+host=$(realpath -e "$BUILD_DIR/packages/host-tcl/stage/usr/bin/tclsh8.6")
+zlib=$(realpath -e "$BUILD_DIR/packages/zlib/stage")
 export CPPFLAGS="-I$zlib/usr/include"
 export LDFLAGS="-L$zlib/usr/lib"
 export ac_cv_path_tclsh="$host"

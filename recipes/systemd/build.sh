@@ -3,7 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
-configured=$(realpath -e "$BUILD_DIR/lfs/systemd-prereqs")
+configured=$(realpath -e "$BUILD_DIR/packages/systemd-prereqs")
 # Use the native tools selected when Meson configured this tree.
 IFS= read -r host_bin < "$configured/host-bin"
 export PATH="$host_bin:$PATH"
@@ -15,7 +15,7 @@ ninja -C "$configured/obj" -j "${JOBS:-4}" \
 
 # Build and install the enabled profile with upstream's install rules and symlinks.
 meson compile -C "$configured/obj" -j "${JOBS:-4}"
-work=$(mktemp -d "$BUILD_DIR/lfs/systemd-install.XXXXXX")
+work=$(mktemp -d "$BUILD_DIR/packages/systemd-install.XXXXXX")
 mkdir "$work/stage"
 meson install -C "$configured/obj" --no-rebuild --destdir "$work/stage"
 test -x "$work/stage/usr/lib/systemd/systemd"

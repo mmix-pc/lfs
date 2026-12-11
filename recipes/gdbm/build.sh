@@ -10,8 +10,8 @@ target_environment
 deps="$work/dependencies"
 mkdir -p "$deps/usr/include" "$deps/usr/lib"
 for provider in readline ncurses gettext; do
-    cp -a "$BUILD_DIR/lfs/$provider/stage/usr/include/." "$deps/usr/include/"
-    cp -a "$BUILD_DIR/lfs/$provider/stage/usr/lib/." "$deps/usr/lib/"
+    cp -a "$BUILD_DIR/packages/$provider/stage/usr/include/." "$deps/usr/include/"
+    cp -a "$BUILD_DIR/packages/$provider/stage/usr/lib/." "$deps/usr/lib/"
 done
 find "$deps/usr/lib" -name '*.la' -delete
 export CPPFLAGS="-I$deps/usr/include"

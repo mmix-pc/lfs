@@ -10,8 +10,8 @@ target_environment
 # Exclude Libtool archives so dependency paths cannot become installed RPATHs.
 deps="$work/dependencies"
 mkdir -p "$deps/usr/include" "$deps/usr/lib"
-cp -a "$BUILD_DIR/lfs/gettext/stage/usr/include/." "$deps/usr/include/"
-cp -a "$BUILD_DIR/lfs/gettext/stage/usr/lib/." "$deps/usr/lib/"
+cp -a "$BUILD_DIR/packages/gettext/stage/usr/include/." "$deps/usr/include/"
+cp -a "$BUILD_DIR/packages/gettext/stage/usr/lib/." "$deps/usr/lib/"
 find "$deps/usr/lib" -name '*.la' -delete
 export CPPFLAGS="-I$deps/usr/include" LDFLAGS="-L$deps/usr/lib"
 export PKG_CONFIG_LIBDIR="$deps/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$deps"

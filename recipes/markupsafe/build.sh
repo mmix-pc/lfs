@@ -7,7 +7,7 @@ prepare_package markupsafe
 target_environment
 python_build_environment
 mkdir "$work/sysconfig"
-python3 - "$BUILD_DIR/lfs/python/stage" "$work/sysconfig" <<'PYTHON'
+python3 - "$BUILD_DIR/packages/python/stage" "$work/sysconfig" <<'PYTHON'
 from pathlib import Path
 import pprint
 import runpy
@@ -22,7 +22,7 @@ for key in ("INCLUDEPY", "CONFINCLUDEPY", "LIBDIR", "LIBPL"):
 PYTHON
 export PYTHONPATH="$work/sysconfig" _PYTHON_SYSCONFIGDATA_NAME=_sysconfigdata__linux_
 export _PYTHON_HOST_PLATFORM=linux-mmix CIBUILDWHEEL=1
-printf -v CPPFLAGS -- '-I%q' "$BUILD_DIR/lfs/python/stage/usr/include/python3.14"
+printf -v CPPFLAGS -- '-I%q' "$BUILD_DIR/packages/python/stage/usr/include/python3.14"
 export CPPFLAGS
 printf -v CC '%q' "$LLVM_PREFIX/bin/clang"
 export CC LDSHARED="$CC -shared"

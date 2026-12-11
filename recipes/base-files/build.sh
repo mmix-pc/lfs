@@ -2,8 +2,8 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
-mkdir -p "$BUILD_DIR/lfs"
-work=$(mktemp -d "$BUILD_DIR/lfs/base-files.XXXXXX")
+mkdir -p "$BUILD_DIR/packages"
+work=$(mktemp -d "$BUILD_DIR/packages/base-files.XXXXXX")
 mkdir -p "$work/stage"/{etc,usr/lib/tmpfiles.d}
 
 # shellcheck disable=SC2154 # paths.sh initializes project_root through gnu-package.sh.

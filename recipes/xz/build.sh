@@ -9,8 +9,8 @@ target_environment
 # Libtool must not turn a staged .la dependency into an installed RPATH.
 gettext="$work/gettext"
 mkdir -p "$gettext/usr"
-cp -a "$BUILD_DIR/lfs/gettext/stage/usr/include" "$gettext/usr/"
-cp -a "$BUILD_DIR/lfs/gettext/stage/usr/lib" "$gettext/usr/"
+cp -a "$BUILD_DIR/packages/gettext/stage/usr/include" "$gettext/usr/"
+cp -a "$BUILD_DIR/packages/gettext/stage/usr/lib" "$gettext/usr/"
 find "$gettext" -name '*.la' -delete
 export CPPFLAGS="-I$gettext/usr/include"
 export LDFLAGS="-L$gettext/usr/lib"

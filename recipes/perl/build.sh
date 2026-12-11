@@ -13,7 +13,7 @@ apply_package_patches perl "$work/src" perl-cross
 deps="$work/deps"
 mkdir -p "$deps/usr"
 for provider in gdbm libxcrypt zlib bzip2; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$deps/usr/"
 done
 

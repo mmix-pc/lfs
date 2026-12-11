@@ -9,7 +9,7 @@ target_environment
 target="$work/dependencies"
 mkdir -p "$target/usr/include" "$target/usr/lib"
 for provider in util-linux gettext; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include/." "$target/usr/include/"
     cp -a "$stage/usr/lib/." "$target/usr/lib/"
 done
@@ -19,7 +19,7 @@ export CPPFLAGS="-I$target/usr/include"
 export LDFLAGS="-L$target/usr/lib -Wl,-rpath-link,$target/usr/lib"
 export PKG_CONFIG_LIBDIR="$target/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$target"
 
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 "$work/src/configure" --build="$(sh "$work/src/config/config.guess")" \
     --host=mmix-unknown-linux --prefix=/usr --sysconfdir=/etc \
     --enable-elf-shlibs --disable-libblkid --disable-libuuid --disable-uuidd --disable-fsck \

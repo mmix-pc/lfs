@@ -24,8 +24,8 @@ prepare_package() {
     package=$1
     local archive
     archive=$(cached_archive "${3:-$package}" "${2:-$package}")
-    mkdir -p "$BUILD_DIR/lfs"
-    work=$(mktemp -d "$BUILD_DIR/lfs/$package-build.XXXXXX")
+    mkdir -p "$BUILD_DIR/packages"
+    work=$(mktemp -d "$BUILD_DIR/packages/$package-build.XXXXXX")
     echo "Building $package in $work"
     mkdir "$work"/{src,obj,stage}
     tar -xf "$archive" --strip-components=1 -C "$work/src"
@@ -66,8 +66,8 @@ MAKE
 
 publish_package() {
     local program previous=
-    if [[ -L "$BUILD_DIR/lfs/$package" ]]; then
-        previous=$(realpath -e -- "$BUILD_DIR/lfs/$package") || previous=
+    if [[ -L "$BUILD_DIR/packages/$package" ]]; then
+        previous=$(realpath -e -- "$BUILD_DIR/packages/$package") || previous=
     fi
     for program; do
         test -x "$work/stage/usr/bin/$program"
@@ -76,6 +76,6 @@ publish_package() {
     python3 "$project_root/scripts/lfs/rootfs-content.py" prepare \
         --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
     ln -s "${work##*/}" "$work/current"
-    mv -Tf "$work/current" "$BUILD_DIR/lfs/$package"
+    mv -Tf "$work/current" "$BUILD_DIR/packages/$package"
     retire_package_build "$previous"
 }

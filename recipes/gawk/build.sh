@@ -5,19 +5,19 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package gawk
 target_environment
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
 export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no
 
 # Match the LFS profile by excluding the upstream extras directory.
 sed -i 's/extras//' "$work/src/Makefile.in"
-readline=$(realpath -e "$BUILD_DIR/lfs/readline/stage")
-ncurses=$(realpath -e "$BUILD_DIR/lfs/ncurses/stage")
+readline=$(realpath -e "$BUILD_DIR/packages/readline/stage")
+ncurses=$(realpath -e "$BUILD_DIR/packages/ncurses/stage")
 export CPPFLAGS="$CPPFLAGS -I$readline/usr/include -I$ncurses/usr/include"
 export LDFLAGS="$LDFLAGS -L$readline/usr/lib -L$ncurses/usr/lib -Wl,-rpath-link,$ncurses/usr/lib"
-mpfr=$(realpath -e "$BUILD_DIR/lfs/mpfr/stage")
-gmp=$(realpath -e "$BUILD_DIR/lfs/gmp/stage")
+mpfr=$(realpath -e "$BUILD_DIR/packages/mpfr/stage")
+gmp=$(realpath -e "$BUILD_DIR/packages/gmp/stage")
 export CPPFLAGS="$CPPFLAGS -I$mpfr/usr/include -I$gmp/usr/include"
 export LDFLAGS="$LDFLAGS -L$mpfr/usr/lib -L$gmp/usr/lib -Wl,-rpath-link,$gmp/usr/lib"
 

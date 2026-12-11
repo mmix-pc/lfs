@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package bison
 target_environment
 
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
 export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 "$work/src/configure" --build="$(sh "$work/src/build-aux/config.guess")" \

@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package openssl
 
 target_environment
-zlib=$(realpath -e "$BUILD_DIR/lfs/zlib/stage")
+zlib=$(realpath -e "$BUILD_DIR/packages/zlib/stage")
 export CPPFLAGS=-D_GNU_SOURCE
 export HASHBANGPERL=/usr/bin/perl
 # MMIX shared objects use normal symbol lookup rather than -Bsymbolic.

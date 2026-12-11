@@ -6,13 +6,13 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package man-db
 target_environment
 
-host=$(realpath -e "$BUILD_DIR/lfs/host-groff/stage/usr/bin")
+host=$(realpath -e "$BUILD_DIR/packages/host-groff/stage/usr/bin")
 export PATH="$host:$PATH"
 
 target="$work/dependencies"
 mkdir -p "$target/usr/include" "$target/usr/lib"
 for provider in libpipeline gdbm gettext; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include/." "$target/usr/include/"
     cp -a "$stage/usr/lib/." "$target/usr/lib/"
 done

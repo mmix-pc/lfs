@@ -6,10 +6,10 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package vim
 target_environment
 
-ncurses=$(realpath -e "$BUILD_DIR/lfs/ncurses/stage")
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
-acl=$(realpath -e "$BUILD_DIR/lfs/acl/stage")
-attr=$(realpath -e "$BUILD_DIR/lfs/attr/stage")
+ncurses=$(realpath -e "$BUILD_DIR/packages/ncurses/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
+acl=$(realpath -e "$BUILD_DIR/packages/acl/stage")
+attr=$(realpath -e "$BUILD_DIR/packages/attr/stage")
 export CPPFLAGS="-I$ncurses/usr/include -I$gettext/usr/include -I$acl/usr/include -I$attr/usr/include"
 export LDFLAGS="-L$ncurses/usr/lib -L$gettext/usr/lib -L$acl/usr/lib -L$attr/usr/lib -Wl,-rpath-link,$attr/usr/lib"
 

@@ -3,12 +3,12 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 command -v "$MAKEINFO" >/dev/null || { echo 'Sed requires host Texinfo (MAKEINFO)' >&2; exit 1; }
 
 prepare_package sed
 target_environment
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
 export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no

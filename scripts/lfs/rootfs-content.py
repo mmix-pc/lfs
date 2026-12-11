@@ -224,7 +224,7 @@ def assemble(args):
     for package in sorted(packages):
         if not re.fullmatch(r"[a-z0-9][a-z0-9+-]*", package):
             fail(f"invalid package name: {package}")
-        work = (args.build / "lfs" / package).resolve(strict=True)
+        work = (args.build / "packages" / package).resolve(strict=True)
         rules = args.recipes / package / "rootfs.list"
         if not rules.is_file():
             fail(f"selected package has no production rules: {package}")

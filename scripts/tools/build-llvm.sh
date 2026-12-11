@@ -2,7 +2,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
-prefix="$BUILD_DIR/install/llvm"
+prefix="$WORK_DIR/install/llvm"
 
 if [[ $LLVM_PREFIX != "$prefix" ]]; then
     if [[ ! -x $LLVM_PREFIX/bin/clang || ! -x $LLVM_PREFIX/bin/ld.lld ||
@@ -14,10 +14,10 @@ if [[ $LLVM_PREFIX != "$prefix" ]]; then
     exit 0
 fi
 
-builder="$BUILD_DIR/sources/llvm/llvm/utils/mmix/build-linux-toolchain.py"
+builder="$WORK_DIR/sources/llvm/llvm/utils/mmix/build-linux-toolchain.py"
 work="$BUILD_DIR/tools/llvm-sdk"
-managed="$BUILD_DIR/install/llvm-managed"
-mkdir -p "$BUILD_DIR/tools" "$BUILD_DIR/install"
+managed="$WORK_DIR/install/llvm-managed"
+mkdir -p "$BUILD_DIR/tools" "$WORK_DIR/install"
 exec {lock}>"$BUILD_DIR/tools/.llvm-update.lock"
 flock --exclusive --nonblock "$lock" || {
     echo "Another SDK update is using $BUILD_DIR" >&2
@@ -46,7 +46,7 @@ python3 "$builder" "${args[@]}"
 if [[ -L $prefix && $(readlink "$prefix") == llvm-managed ]]; then
     exit 0
 fi
-publication=$(mktemp -d "$BUILD_DIR/install/.llvm-link.XXXXXX")
+publication=$(mktemp -d "$WORK_DIR/install/.llvm-link.XXXXXX")
 ln -s llvm-managed "$publication/llvm"
 if [[ -d $prefix && ! -L $prefix ]]; then
     mv -T --exchange "$publication/llvm" "$prefix"

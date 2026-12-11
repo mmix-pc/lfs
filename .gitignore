@@ -1,8 +1,6 @@
 /scratch/
-/downloads/
-/build/
-/tmp/
-/out/
+/work/
+
 /config/local.mk
 
 __pycache__/

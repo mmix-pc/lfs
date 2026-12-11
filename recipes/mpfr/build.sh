@@ -5,8 +5,8 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package mpfr
 target_environment
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
-gmp=$(realpath -e "$BUILD_DIR/lfs/gmp/stage")
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
+gmp=$(realpath -e "$BUILD_DIR/packages/gmp/stage")
 
 # Use upstream portable limb arithmetic instead of GCC-specific MMIX assembly.
 export CPPFLAGS="-DNO_ASM -I$gmp/usr/include" LDFLAGS="-L$gmp/usr/lib"

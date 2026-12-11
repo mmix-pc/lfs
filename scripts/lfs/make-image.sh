@@ -35,10 +35,10 @@ trap cleanup EXIT
 chmod 0755 "$publication"
 
 # Snapshot only a successfully published kernel, excluding concurrent Kbuild writes.
-[[ -d "$BUILD_DIR/lfs" ]] || fail 'missing kernel build; run make linux'
-exec {kernel_lock}>"$BUILD_DIR/lfs/.linux-build.lock"
+[[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
+exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
 flock --shared "$kernel_lock"
-kernel="$BUILD_DIR/lfs/linux/boot/vmlinux"
+kernel="$BUILD_DIR/packages/linux/boot/vmlinux"
 [[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
 cp --reflink=auto -- "$kernel" "$publication/vmlinux"
 chmod 0644 "$publication/vmlinux"

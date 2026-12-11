@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 source "$(dirname "$0")/paths.sh"
 # Validate every pin before changing caches or private checkouts.
 sources=$(python3 "$project_root/scripts/sources.py" list)
-mkdir -p "$DOWNLOADS_DIR"/{archives,git,locks} "$BUILD_DIR/sources"
+mkdir -p "$DOWNLOADS_DIR"/{archives,git,locks} "$WORK_DIR/sources"
 
 # The lock covers creation, object transfer and publication of the pinned ref.
 cache_git() (
@@ -76,7 +76,7 @@ while IFS=$'\t' read -r name kind _version source algorithm checksum revision; d
     case "$kind" in
         git)
             repo=$(cache_git "$source" "$revision")
-            checkout_git "$repo" "$BUILD_DIR/sources/$name" "$revision" "$source"
+            checkout_git "$repo" "$WORK_DIR/sources/$name" "$revision" "$source"
             ;;
         archive) cache_archive "$source" "$algorithm" "$checksum" ;;
         *) echo "Unknown source kind: $kind" >&2; exit 1 ;;
@@ -84,7 +84,7 @@ while IFS=$'\t' read -r name kind _version source algorithm checksum revision; d
 done <<< "$sources"
 
 # Let Meson apply QEMU's wrap patches while sourcing Git objects from the cache.
-cd "$BUILD_DIR/sources/qemu"
+cd "$WORK_DIR/sources/qemu"
 wraps=(keycodemapdb dtc berkeley-softfloat-3 berkeley-testfloat-3)
 export GIT_CONFIG_COUNT=${GIT_CONFIG_COUNT:-0}
 for name in "${wraps[@]}"; do

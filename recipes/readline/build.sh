@@ -14,7 +14,7 @@ sed -e '270a\
     -e '288i\   result = -1;' -i "$work/src/input.c"
 target_environment
 
-ncurses=$(realpath -e "$BUILD_DIR/lfs/ncurses/stage")
+ncurses=$(realpath -e "$BUILD_DIR/packages/ncurses/stage")
 export CPPFLAGS="-I$ncurses/usr/include"
 export LDFLAGS="-L$ncurses/usr/lib -Wl,-rpath-link,$ncurses/usr/lib"
 configure_shared --with-curses --docdir=/usr/share/doc/readline-8.3

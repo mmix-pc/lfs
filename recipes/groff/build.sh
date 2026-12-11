@@ -5,7 +5,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package groff
 target_environment
-host=$(realpath -e "$BUILD_DIR/lfs/host-groff/stage/usr/bin")
+host=$(realpath -e "$BUILD_DIR/packages/host-groff/stage/usr/bin")
 PAGE=A4 "$work/src/configure" --build="$(sh "$work/src/build-aux/config.guess")" \
     --host=mmix-unknown-linux --prefix=/usr --without-x
 options=("GROFFBIN=$host/groff" "GROFF_BIN_PATH=$host" "PDFMOMBIN=env GROFF_COMMAND=$host/groff $host/pdfmom")

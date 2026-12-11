@@ -2,8 +2,8 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
-mkdir -p "$BUILD_DIR/lfs"
-work=$(mktemp -d "$BUILD_DIR/lfs/system-runtime.XXXXXX")
+mkdir -p "$BUILD_DIR/packages"
+work=$(mktemp -d "$BUILD_DIR/packages/system-runtime.XXXXXX")
 mkdir -p "$work/stage/usr/lib"
 
 sysroot="$LLVM_PREFIX/sysroots/mmix-unknown-linux"

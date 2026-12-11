@@ -8,8 +8,8 @@ target_environment
 
 # Follow the book: keep the compatibility commands without deprecation warnings.
 sed -i 's/echo/#echo/' "$work/src/src/egrep.sh"
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
-pcre2=$(realpath -e "$BUILD_DIR/lfs/pcre2/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
+pcre2=$(realpath -e "$BUILD_DIR/packages/pcre2/stage")
 export CPPFLAGS="-I$gettext/usr/include -I$pcre2/usr/include"
 export LDFLAGS="-L$gettext/usr/lib -L$pcre2/usr/lib"
 export PCRE_CFLAGS="-I$pcre2/usr/include" PCRE_LIBS="-L$pcre2/usr/lib -lpcre2-8"

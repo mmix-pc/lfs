@@ -6,9 +6,9 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package zstd
 target_environment cmake
 
-zlib=$(realpath -e "$BUILD_DIR/lfs/zlib/stage")
-xz=$(realpath -e "$BUILD_DIR/lfs/xz/stage")
-lz4=$(realpath -e "$BUILD_DIR/lfs/lz4/stage")
+zlib=$(realpath -e "$BUILD_DIR/packages/zlib/stage")
+xz=$(realpath -e "$BUILD_DIR/packages/xz/stage")
+lz4=$(realpath -e "$BUILD_DIR/packages/lz4/stage")
 # A nonempty custom type prevents upstream from forcing Release optimization.
 cmake -G Ninja -S "$work/src/build/cmake" -B . \
     -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=mmix \

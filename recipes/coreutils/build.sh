@@ -3,14 +3,14 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
 prepare_package coreutils
 (cd "$work/src" && autoreconf -fv && automake -af)
 target_environment
 
 for dependency in attr acl gmp libcap openssl gettext; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$dependency/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$dependency/stage")
     CPPFLAGS="${CPPFLAGS:-} -I$stage/usr/include"
     LDFLAGS+=" -L$stage/usr/lib"
 done
@@ -18,8 +18,8 @@ export CPPFLAGS LDFLAGS
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no
 configure_shared --enable-acl --with-openssl --enable-nls --disable-rpath \
-    --with-libgmp-prefix="$BUILD_DIR/lfs/gmp/stage/usr" \
-    --with-libintl-prefix="$BUILD_DIR/lfs/gettext/stage/usr"
+    --with-libgmp-prefix="$BUILD_DIR/packages/gmp/stage/usr" \
+    --with-libintl-prefix="$BUILD_DIR/packages/gettext/stage/usr"
 
 # Do not silently replace the selected dependency profile with reduced fallbacks.
 for feature in ENABLE_NLS HAVE_CAP HAVE_LIBGMP HAVE___FSETERR USE_ACL USE_XATTR \

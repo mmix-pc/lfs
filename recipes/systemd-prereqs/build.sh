@@ -9,11 +9,11 @@ target_environment meson
 target="$work/stage"
 mkdir -p "$target/usr"
 for provider in util-linux-bootstrap libxcrypt expat acl attr openssl pcre2 gettext zlib bzip2 xz lz4 zstd kmod; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
 
-host=$(realpath -e "$BUILD_DIR/lfs/host-systemd-tools/stage")
+host=$(realpath -e "$BUILD_DIR/packages/host-systemd-tools/stage")
 printf '%s\n' "$host/usr/bin" > "$work/host-bin"
 export PATH="$host/usr/bin:$PATH" PYTHONNOUSERSITE=1
 export PYTHONDONTWRITEBYTECODE=1

@@ -4,10 +4,10 @@ set -euo pipefail
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 source "$(dirname "$0")/sdk.sh"
 
-mkdir -p "$BUILD_DIR/lfs" "$BUILD_DIR/tools" "$BUILD_DIR/install"
-exec {lock}>"$BUILD_DIR/lfs/.llvm-native.lock"
+mkdir -p "$BUILD_DIR/packages" "$BUILD_DIR/tools" "$WORK_DIR/install"
+exec {lock}>"$BUILD_DIR/packages/.llvm-native.lock"
 flock --exclusive "$lock"
-source_dir="$BUILD_DIR/sources/llvm"
+source_dir="$WORK_DIR/sources/llvm"
 # shellcheck disable=SC2154 # paths.sh initializes project_root.
 revision=$(awk -F '\t' '$1 == "llvm" { print $4 }' "$project_root/manifests/tools.tsv")
 if [[ ! $revision =~ ^[0-9a-f]{40}$ || $(git -C "$source_dir" rev-parse HEAD) != "$revision" ||
@@ -17,7 +17,7 @@ if [[ ! $revision =~ ^[0-9a-f]{40}$ || $(git -C "$source_dir" rev-parse HEAD) !=
 fi
 
 native_work="$BUILD_DIR/tools/llvm-native"
-provider="$BUILD_DIR/install/llvm-native"
+provider="$WORK_DIR/install/llvm-native"
 mode=full
 if [[ -f $native_work/state/build.json ]]; then
     mode=incremental
@@ -36,7 +36,7 @@ fi
 # LLVM uses its upstream build policy independently of target package flags.
 python3 "$source_dir/llvm/utils/mmix/build-linux-native-tools.py" "${args[@]}"
 
-work=$(mktemp -d "$BUILD_DIR/lfs/llvm-tools-build.XXXXXX")
+work=$(mktemp -d "$BUILD_DIR/packages/llvm-tools-build.XXXXXX")
 mkdir -p "$work/stage/usr/bin" "$work/clang-input/usr/bin" "$work/clang-input/usr/lib/clang"
 for program in llvm-ar llvm-ranlib llvm-nm llvm-objcopy llvm-strip llvm-objdump \
     llvm-readobj llvm-readelf llvm-size llvm-strings llvm-cxxfilt llvm-symbolizer \

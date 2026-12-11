@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package flex
 target_environment
 
-gettext=$(realpath -e "$BUILD_DIR/lfs/gettext/stage")
+gettext=$(realpath -e "$BUILD_DIR/packages/gettext/stage")
 export CPPFLAGS="-I$gettext/usr/include" LDFLAGS="-L$gettext/usr/lib"
 # Use release-generated scanner sources when cross-compiling.
 configure_shared --disable-bootstrap --docdir=/usr/share/doc/flex-2.6.4 --enable-nls \

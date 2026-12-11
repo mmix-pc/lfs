@@ -8,7 +8,7 @@ unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBRARY_PATH CPATH C_INCLUDE_PATH CPLUS_I
 export CC=cc CXX=c++
 
 # DejaGNU installs scripts and data; only its manual generator runs on the host.
-makeinfo=$(realpath -e "$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo")
+makeinfo=$(realpath -e "$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo")
 cd "$work/obj"
 "$work/src/configure" --prefix=/usr
 "$makeinfo" --html --no-split -o doc/dejagnu.html "$work/src/doc/dejagnu.texi"

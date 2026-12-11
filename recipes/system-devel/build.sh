@@ -3,8 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
-mkdir -p "$BUILD_DIR/lfs"
-work=$(mktemp -d "$BUILD_DIR/lfs/system-devel.XXXXXX")
+mkdir -p "$BUILD_DIR/packages"
+work=$(mktemp -d "$BUILD_DIR/packages/system-devel.XXXXXX")
 sysroot="$LLVM_PREFIX/sysroots/mmix-unknown-linux"
 resource=$("$LLVM_PREFIX/bin/clang" -print-resource-dir)
 version=${resource##*/}
@@ -12,7 +12,7 @@ mkdir -p "$work/stage/usr/include" "$work/stage/usr/lib/clang/$version/lib"
 
 # Linux owns UAPI generation; select its exported headers, not an SDK snapshot.
 cp -a "$sysroot/usr/include/." "$work/stage/usr/include/"
-for directory in "$BUILD_DIR/lfs/uapi/usr/include/"*; do
+for directory in "$BUILD_DIR/packages/uapi/usr/include/"*; do
     name=${directory##*/}
     rm -rf -- "$work/stage/usr/include/$name"
     cp -a "$directory" "$work/stage/usr/include/"

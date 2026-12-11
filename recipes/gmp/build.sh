@@ -6,7 +6,7 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package gmp
 
 target_environment
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
 # Use the portable limb implementation with MMIX Clang.
 configure_shared --disable-assembly --enable-cxx --docdir=/usr/share/doc/gmp-6.3.0

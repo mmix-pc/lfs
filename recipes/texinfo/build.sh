@@ -10,11 +10,11 @@ target_environment
 touch -r "$work/src/tta/configure.ac" "$work/src/tta/m4/txi_perl_conf.m4"
 
 # Native Perl executes generators; the installed target Config supplies XS ABI.
-perl_stage=$(realpath -e "$BUILD_DIR/lfs/perl/stage")
+perl_stage=$(realpath -e "$BUILD_DIR/packages/perl/stage")
 target="$work/dependencies"
 mkdir -p "$target/usr/include" "$target/usr/lib"
 for provider in ncurses gettext libxcrypt; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include/." "$target/usr/include/"
     cp -a "$stage/usr/lib/." "$target/usr/lib/"
 done

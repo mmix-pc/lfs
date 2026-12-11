@@ -12,7 +12,7 @@ target_environment
 target="$work/development"
 mkdir -p "$target/usr"
 for provider in libffi mpdecimal sqlite expat openssl zlib bzip2 xz zstd readline ncurses gdbm util-linux; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$target/usr/"
 done
 

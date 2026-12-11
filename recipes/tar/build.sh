@@ -6,13 +6,13 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 prepare_package tar
 patch -d "$work/src" -p1 < "$(cached_archive tar tar-acl)"
 target_environment
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
 deps="$work/dependencies"
 mkdir -p "$deps/usr/include" "$deps/usr/lib"
 for provider in acl attr gettext; do
-    cp -a "$BUILD_DIR/lfs/$provider/stage/usr/include/." "$deps/usr/include/"
-    cp -a "$BUILD_DIR/lfs/$provider/stage/usr/lib/." "$deps/usr/lib/"
+    cp -a "$BUILD_DIR/packages/$provider/stage/usr/include/." "$deps/usr/include/"
+    cp -a "$BUILD_DIR/packages/$provider/stage/usr/lib/." "$deps/usr/lib/"
 done
 find "$deps/usr/lib" -name '*.la' -delete
 export CPPFLAGS="-I$deps/usr/include" LDFLAGS="-L$deps/usr/lib"

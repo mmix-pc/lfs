@@ -5,8 +5,8 @@ source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
 package=tzdata
 archive=$(cached_archive "$package")
-mkdir -p "$BUILD_DIR/lfs"
-work=$(mktemp -d "$BUILD_DIR/lfs/tzdata-build.XXXXXX")
+mkdir -p "$BUILD_DIR/packages"
+work=$(mktemp -d "$BUILD_DIR/packages/tzdata-build.XXXXXX")
 mkdir -p "$work/src" "$work/stage/usr/share/zoneinfo"/{posix,right}
 tar -xf "$archive" -C "$work/src"
 cd "$work/src"

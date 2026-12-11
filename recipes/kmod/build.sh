@@ -8,7 +8,7 @@ target_environment meson
 # Use a private snapshot of target development inputs for pkg-config.
 mkdir -p "$work/deps/usr"
 for provider in zlib xz zstd openssl; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include" "$stage/usr/lib" "$work/deps/usr/"
 done
 

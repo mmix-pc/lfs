@@ -4,13 +4,13 @@
 native_sdk() {
     local selected snapshot candidate
     selected=$(realpath -e "$LLVM_PREFIX") || return
-    if [[ $selected == "$BUILD_DIR/"* ]]; then
+    if [[ $selected == "$WORK_DIR/install/"* ]]; then
         printf '%s\n' "$selected"
         return
     fi
 
-    snapshot="$BUILD_DIR/install/llvm-native-sdk"
-    candidate=$(mktemp -d "$BUILD_DIR/install/.llvm-native-sdk.XXXXXX") || return
+    snapshot="$WORK_DIR/install/llvm-native-sdk"
+    candidate=$(mktemp -d "$WORK_DIR/install/.llvm-native-sdk.XXXXXX") || return
     if ! cp -a --reflink=auto "$selected/." "$candidate/"; then
         find "$candidate" -type d -exec chmod u+w {} +
         rm -rf -- "$candidate"

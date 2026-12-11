@@ -5,10 +5,10 @@ source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
 
 prepare_package mpc
 target_environment
-export MAKEINFO="$BUILD_DIR/lfs/host-texinfo/stage/usr/bin/makeinfo"
+export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
-gmp=$(realpath -e "$BUILD_DIR/lfs/gmp/stage")
-mpfr=$(realpath -e "$BUILD_DIR/lfs/mpfr/stage")
+gmp=$(realpath -e "$BUILD_DIR/packages/gmp/stage")
+mpfr=$(realpath -e "$BUILD_DIR/packages/mpfr/stage")
 export CPPFLAGS="-I$gmp/usr/include -I$mpfr/usr/include"
 export LDFLAGS="-L$gmp/usr/lib -L$mpfr/usr/lib -Wl,-rpath-link,$gmp/usr/lib"
 configure_shared --with-gmp="$gmp/usr" --with-mpfr="$mpfr/usr" \

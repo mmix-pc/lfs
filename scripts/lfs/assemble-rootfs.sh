@@ -3,8 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
 
-mkdir -p "$BUILD_DIR/lfs" "$IMAGE_BUILD_DIR"
-exec {package_reader}>"$BUILD_DIR/lfs/.package-lifecycle.lock"
+mkdir -p "$BUILD_DIR/packages" "$IMAGE_BUILD_DIR"
+exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
 flock --shared "$package_reader"
 exec {lock}<"$IMAGE_BUILD_DIR"
 flock --exclusive "$lock"

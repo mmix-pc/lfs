@@ -12,7 +12,7 @@ target_environment
 target="$work/dependencies"
 mkdir -p "$target/usr/include" "$target/usr/lib"
 for provider in util-linux-bootstrap libxcrypt gettext ncurses readline zlib systemd; do
-    stage=$(realpath -e "$BUILD_DIR/lfs/$provider/stage")
+    stage=$(realpath -e "$BUILD_DIR/packages/$provider/stage")
     cp -a "$stage/usr/include/." "$target/usr/include/"
     cp -a "$stage/usr/lib/." "$target/usr/lib/"
 done

@@ -3,11 +3,11 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
-mkdir -p "$BUILD_DIR/lfs"
-exec {lock}>"$BUILD_DIR/lfs/.llvm-native.lock"
+mkdir -p "$BUILD_DIR/packages"
+exec {lock}>"$BUILD_DIR/packages/.llvm-native.lock"
 flock --exclusive "$lock"
-provider=$(realpath -e "$BUILD_DIR/lfs/llvm-tools")
-work=$(mktemp -d "$BUILD_DIR/lfs/clang-build.XXXXXX")
+provider=$(realpath -e "$BUILD_DIR/packages/llvm-tools")
+work=$(mktemp -d "$BUILD_DIR/packages/clang-build.XXXXXX")
 mkdir -p "$work/stage/etc/clang"
 
 # LLVM tools own the shared incremental build and snapshot matching Clang inputs.

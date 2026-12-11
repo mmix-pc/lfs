@@ -7,7 +7,7 @@ prepare_package util-linux
 (cd "$work/src" && GTKDOCIZE=true autoreconf -fi)
 target_environment
 
-crypt=$(realpath -e "$BUILD_DIR/lfs/libxcrypt/stage")
+crypt=$(realpath -e "$BUILD_DIR/packages/libxcrypt/stage")
 export CPPFLAGS="-I$crypt/usr/include" LDFLAGS="-L$crypt/usr/lib"
 
 configure_shared --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
