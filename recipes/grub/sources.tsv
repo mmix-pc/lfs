@@ -1,4 +1,4 @@
 name	kind	version	url	algorithm	digest	revision
 # Git branch: mmix/grub-2.14; builds use the exact revision below.
-grub	git	2.14	https://github.com/mmix-pc/grub.git	-	-	b6b8fb279bc9dbbf00f36e12d913588cc54cb924
+grub	git	2.14	https://github.com/mmix-pc/grub.git	-	-	c9a7398aa73cbdfc7eb27d4eb07bc581e6ac6237
 grub-bootstrap	archive	2.14	https://ftpmirror.gnu.org/grub/grub-2.14.tar.xz	md5	383f9effad01c235d2535357ff717543	-
