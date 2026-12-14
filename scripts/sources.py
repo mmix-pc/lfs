@@ -8,7 +8,6 @@ from urllib.parse import urlsplit
 
 
 COLUMNS = ("name", "kind", "version", "url", "algorithm", "digest", "revision")
-TOOL_COLUMNS = ("name", "kind", "source", "revision")
 IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9+-]*")
 
 
@@ -44,8 +43,8 @@ def validate(row, location):
     return row
 
 
-def read_manifest(path, tools=False):
-    columns = TOOL_COLUMNS if tools else COLUMNS
+def read_manifest(path):
+    columns = COLUMNS
     result, seen = [], set()
     with path.open(newline="") as stream:
         reader = csv.reader(stream, delimiter="\t")
@@ -58,11 +57,6 @@ def read_manifest(path, tools=False):
             if len(fields) != len(columns):
                 raise ValueError(f"{location}: expected {len(columns)} tab-separated fields")
             row = dict(zip(columns, fields))
-            if tools:
-                if row["kind"] != "git":
-                    raise ValueError(f"{location}: tool manifest entries must pin Git sources")
-                row = dict(name=row["name"], kind="git", version="-", url=row["source"],
-                           algorithm="-", digest="-", revision=row["revision"])
             validate(row, location)
             if row["name"] in seen:
                 raise ValueError(f"{location}: duplicate source name: {row['name']}")
@@ -75,12 +69,9 @@ def read_manifest(path, tools=False):
 
 def all_sources(root):
     result, owners = [], {}
-    manifests = [(root / "manifests/tools.tsv", True)]
-    manifests.extend((p, False) for p in sorted((root / "recipes").glob("*/sources.tsv")))
-    for path, tools in manifests:
-        if not tools:
-            identifier(path.parent.name)
-        for row in read_manifest(path, tools):
+    for path in sorted((root / "recipes").glob("*/sources.tsv")):
+        identifier(path.parent.name)
+        for row in read_manifest(path):
             name = row["name"]
             if name in owners:
                 raise ValueError(f"duplicate source name {name}: {owners[name]} and {path}")

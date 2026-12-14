@@ -3,15 +3,10 @@
 Each package lives in `recipes/<name>/`. GNU Make discovers its `build.sh`
 and reads its `package.mk`; adding a package does not require editing the
 root Makefile. Source pins live in `recipes/<name>/sources.tsv` and adaptations
-in `recipes/<name>/patches/`. The upstream LFS baseline and host-tool pins remain
-in `manifests/`.
-
-Host-executed tools use the `host-` prefix, including `host-llvm` (the cross
-SDK) and `host-qemu`. Their build targets use the same names as their recipe
-directories. They do not provide production rootfs content. `make tools`
-aggregates these two host packages. Their build and installation paths remain
-unchanged, including the upstream SDK's incremental state. Target package
-builds consume the configured SDK without implicitly rebuilding it.
+in `recipes/<name>/patches/`. The upstream LFS baseline and replacement/exclusion records remain
+in `manifests/`. Host-executed tools use the `host-` prefix, including
+`host-llvm` (the cross SDK) and `host-qemu`. Their build targets use the same
+names as their recipe directories. They do not provide production rootfs content.
 
 ## Workspace layout
 
@@ -63,7 +58,7 @@ and `algorithm=-` / `digest=-`. Their version may be `-` when no release is
 selected. Git branches are not substituted for pinned commits. URLs identify
 the upstream HTTP(S) resource without query strings or fragments.
 
-Source names are unique across package manifests and `manifests/tools.tsv`.
+Source names are unique across all package manifests.
 An independent dependency owns its own pin. A helper used only by a recipe
 belongs to that recipe: Perl owns Perl-cross, and Systemd owns its separate
 manual archive. Native helpers reuse the target package pins for Gperf, Jinja2,
@@ -85,13 +80,18 @@ URL, with pinned refs and per-entry locks. No cache migration is needed.
 
 Linux uses the normal `make linux` package target and declares the independent
 `make linux-headers` target in its `package.mk`. It publishes a boot artifact
-rather than rootfs files, as described below. LLVM and QEMU retain the
-existing Git-only `name/kind/source/revision` format in `manifests/tools.tsv`.
+rather than rootfs files, as described below. The host SDK and QEMU use the
+same source manifest format in `recipes/host-llvm/` and `recipes/host-qemu/`.
+Their source names remain `llvm` and `qemu`, preserving the private checkout
+paths under `WORK_DIR/sources`. Build and installation paths also remain
+unchanged, including the upstream SDK's incremental state. `make tools`
+aggregates `make host-llvm` and `make host-qemu`. Target package builds consume
+the configured SDK; they do not implicitly rebuild it through a Make dependency.
 The LFS baseline, replacement map and exclusion list are reference records, not build-input
 fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 
 The target `llvm-tools` and `clang` recipes share the LLVM pin in
-`manifests/tools.tsv` with the host SDK. The upstream
+`recipes/host-llvm/sources.tsv` with the host SDK. The upstream
 `build-linux-native-tools.py` owns the persistent build in
 `BUILD_DIR/tools/llvm-native` and publishes to `WORK_DIR/install/llvm-native`.
 Subsequent invocations use incremental mode and discard the replaced installation.

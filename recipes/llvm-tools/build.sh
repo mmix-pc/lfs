@@ -9,7 +9,7 @@ exec {lock}>"$BUILD_DIR/packages/.llvm-native.lock"
 flock --exclusive "$lock"
 source_dir="$WORK_DIR/sources/llvm"
 # shellcheck disable=SC2154 # paths.sh initializes project_root.
-revision=$(awk -F '\t' '$1 == "llvm" { print $4 }' "$project_root/manifests/tools.tsv")
+revision=$(awk -F '\t' '$1 == "llvm" { print $7 }' "$project_root/recipes/host-llvm/sources.tsv")
 if [[ ! $revision =~ ^[0-9a-f]{40}$ || $(git -C "$source_dir" rev-parse HEAD) != "$revision" ||
       -n $(git -C "$source_dir" status --porcelain --untracked-files=no) ]]; then
     echo 'LLVM checkout must match the clean pinned revision; run make fetch.' >&2

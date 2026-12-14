@@ -1,3 +1,0 @@
-name	kind	source	revision
-llvm	git	https://github.com/mmix-pc/llvm-project.git	f3a468c084b8e86df6efc5bd570ace38f9e0ef8b
-qemu	git	https://github.com/mmix-pc/qemu.git	9015170663e43d90b9bccb4fca7316408fdc2957
