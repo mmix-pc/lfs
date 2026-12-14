@@ -398,8 +398,8 @@ snapshots its selected kernel into a content-addressed `/boot` filename and
 renders its GRUB menu in the same private generation. Generated entries are
 recorded as `@image` in the rootfs manifest and pass the same collision, link
 and ELF checks as package content. Packaging copies that exact kernel (using
-reflink when available) and GRUB core, generates all requested formats privately
-on the output filesystem, then atomically exchanges the complete directory. A failed build
+reflink when available), reads the GRUB core from the locked production tree,
+generates all requested formats privately on the output filesystem, then atomically exchanges the complete directory. A failed build
 preserves the previous set; the replaced directory is removed after success.
 The kernel is a regular file, not a link to mutable shared build output.
 
@@ -454,10 +454,9 @@ disk. It does not depend on partition order. Legacy fw_cfg handoffs without
 bootpath require exactly one disk.
 
 Image assembly also installs a regular `/boot/grub/core.elf` from the selected
-GRUB package. The external `grub.elf` is a snapshot of this file. New publications
-boot from disk through QEMU's default firmware; the external core is retained as
-a build artifact, not supplied by the launcher. Packaging also copies that same
-core into the ESP at `/MMIX/GRUB/CORE.ELF`, checks the FAT filesystem, and
+GRUB package. Packaging reads this file directly from the locked production
+tree and copies it into the ESP at `/MMIX/GRUB/CORE.ELF`; no standalone
+`grub.elf` is published. It checks the FAT filesystem and
 reads the installed file back to verify its contents. The pinned MMIX firmware
 can load this file directly from disk; the ESP is a native MMIX firmware boot
 partition and does not imply UEFI support. Kernel images, GRUB modules and the

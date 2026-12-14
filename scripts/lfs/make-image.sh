@@ -43,7 +43,6 @@ if [[ $BOOT_MODE == grub ]]; then
         [[ -s "$rootfs/$artifact" ]] || fail "missing GRUB boot content: $artifact; rebuild the image rootfs with GRUB selected"
     done
     cp --reflink=auto -- "$rootfs/boot/vmlinux" "$publication/vmlinux"
-    cp --reflink=auto -- "$rootfs/boot/grub/core.elf" "$publication/grub.elf"
 else
     # Snapshot only the published kernel, excluding concurrent Kbuild writes.
     [[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
@@ -75,7 +74,7 @@ for format in "${formats[@]}"; do
             filesystem_size=$(python3 "$project_root/scripts/lfs/disk_layout.py" \
                 filesystem-size "$disk_size" "$BOOT_MODE")
             boot_args=()
-            [[ $BOOT_MODE != grub ]] || boot_args+=("$publication/grub.elf")
+            [[ $BOOT_MODE != grub ]] || boot_args+=("$rootfs/boot/grub/core.elf")
             python3 "$project_root/scripts/lfs/make-ext4.py" \
                 "$rootfs" "$generation/manifest.tsv" "$publication/rootfs.ext4" \
                 "$filesystem_size"
