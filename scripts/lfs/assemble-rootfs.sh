@@ -22,7 +22,8 @@ if [[ $BOOT_MODE == grub ]]; then
     flock --shared "$kernel_lock"
     python3 "$project_root/scripts/lfs/prepare-image-boot.py" \
         "${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}" \
-        "${IMAGE_GRUB_CONFIG:-$project_root/images/$IMAGE/grub.cfg.in}" "$work/boot-input"
+        "${IMAGE_GRUB_CONFIG:-$project_root/images/$IMAGE/grub.cfg.in}" "$work/boot-input" "$IMAGE" \
+        "$BUILD_DIR/packages/grub/stage/usr/lib/grub/mmix-qemu_virt/core.elf"
     exec {kernel_lock}>&-
     options+=(--image-content "$work/boot-input")
 fi

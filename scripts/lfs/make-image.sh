@@ -39,11 +39,11 @@ read -r -a formats <<< "${IMAGE_FORMATS-ext4}"
 [[ ${#formats[@]} -gt 0 ]] || fail 'select at least one image format'
 if [[ $BOOT_MODE == grub ]]; then
     [[ " ${formats[*]} " == *' ext4 '* ]] || fail 'GRUB boot requires the ext4 image format'
-    for artifact in boot/vmlinux boot/grub/grub.cfg usr/lib/grub/mmix-qemu_virt/core.elf; do
+    for artifact in boot/vmlinux boot/grub/grub.cfg boot/grub/core.elf; do
         [[ -s "$rootfs/$artifact" ]] || fail "missing GRUB boot content: $artifact; rebuild the image rootfs with GRUB selected"
     done
     cp --reflink=auto -- "$rootfs/boot/vmlinux" "$publication/vmlinux"
-    cp --reflink=auto -- "$rootfs/usr/lib/grub/mmix-qemu_virt/core.elf" "$publication/grub.elf"
+    cp --reflink=auto -- "$rootfs/boot/grub/core.elf" "$publication/grub.elf"
     firmware="$QEMU_PREFIX/share/qemu/mmix-virt.bin"
     [[ -s "$firmware" ]] || fail "missing MMIX firmware: $firmware; run make qemu"
     cp --reflink=auto -- "$firmware" "$publication/firmware.bin"
@@ -58,7 +58,7 @@ else
     exec {kernel_lock}>&-
 fi
 chmod 0644 "$publication/"*
-printf '{"version": 1, "boot_mode": "%s"}\n' "$BOOT_MODE" > "$publication/boot.json"
+python3 "$project_root/scripts/lfs/disk_layout.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
 chmod 0644 "$publication/boot.json"
 
 declare -A selected=()
@@ -71,9 +71,15 @@ for format in "${formats[@]}"; do
                 "$rootfs" "$devices" "$publication/rootfs.cpio.gz"
             ;;
         ext4)
+            disk_size=${DISK_SIZE_MIB:-4096}
+            if [[ ! $disk_size =~ ^[1-9][0-9]{0,6}$ ]] || (( disk_size < 66 )); then
+                fail 'DISK_SIZE_MIB must be an integer of at least 66'
+            fi
             python3 "$project_root/scripts/lfs/make-ext4.py" \
                 "$rootfs" "$generation/manifest.tsv" "$publication/rootfs.ext4" \
-                "${DISK_SIZE_MIB:-4096}"
+                "$((disk_size - 2))"
+            python3 "$project_root/scripts/lfs/make-gpt.py" \
+                "$publication/rootfs.ext4" "$publication/disk.img" "$IMAGE" "$disk_size"
             ;;
         *) fail "unknown image format: $format" ;;
     esac

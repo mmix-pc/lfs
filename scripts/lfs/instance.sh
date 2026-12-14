@@ -23,19 +23,9 @@ case "$1" in
         mkdir -p "$OUT_DIR/.image-locks"
         exec {image_lock}>"$OUT_DIR/.image-locks/$IMAGE"
         flock --shared "$image_lock"
-        mode=direct
-        if [[ -f "$IMAGE_OUT_DIR/boot.json" ]]; then
-            mode=$(python3 - "$IMAGE_OUT_DIR/boot.json" <<'PYMODE'
-import json
-import sys
-m = json.load(open(sys.argv[1]))
-if m.get('version') != 1 or m.get('boot_mode') not in ('grub', 'direct'):
-    raise SystemExit('Unsupported image boot metadata')
-print(m['boot_mode'])
-PYMODE
-            )
-        fi
-        artifacts=(vmlinux rootfs.ext4)
+        boot_metadata=$(python3 "$project_root/scripts/lfs/disk_layout.py" image "$IMAGE_OUT_DIR/boot.json")
+        IFS=$'	' read -r mode disk_file root_device <<< "$boot_metadata"
+        artifacts=(vmlinux "$disk_file")
         [[ $mode != grub ]] || artifacts+=(grub.elf firmware.bin)
         for artifact in "${artifacts[@]}"; do
             [[ -f "$IMAGE_OUT_DIR/$artifact" && ! -L "$IMAGE_OUT_DIR/$artifact" ]] || \
@@ -44,7 +34,7 @@ PYMODE
         candidate=$(mktemp -d "$INSTANCE_DIR/.$INSTANCE-create.XXXXXX")
         trap 'rm -rf -- "$candidate"' EXIT
         cp --reflink=auto --sparse=always -- "$IMAGE_OUT_DIR/vmlinux" "$candidate/vmlinux"
-        cp --reflink=auto --sparse=always -- "$IMAGE_OUT_DIR/rootfs.ext4" "$candidate/base.raw"
+        cp --reflink=auto --sparse=always -- "$IMAGE_OUT_DIR/$disk_file" "$candidate/base.raw"
         if [[ $mode == grub ]]; then
             cp --reflink=auto -- "$IMAGE_OUT_DIR/grub.elf" "$candidate/grub.elf"
             cp --reflink=auto -- "$IMAGE_OUT_DIR/firmware.bin" "$candidate/firmware.bin"
@@ -57,7 +47,7 @@ PYMODE
             "$qemu_img" create -f qcow2 -F raw -b base.raw rootfs.qcow2
             "$qemu_img" check -f qcow2 rootfs.qcow2
         )
-        python3 - "$candidate" "$IMAGE" "$mode" <<'PY'
+        python3 - "$candidate" "$IMAGE" "$mode" "$root_device" <<'PY'
 import hashlib
 import json
 import sys
@@ -75,6 +65,8 @@ metadata = {
     'version': 2, 'boot_mode': sys.argv[3] + '-ext4', 'image': sys.argv[2],
     'kernel_sha256': digest('vmlinux'), 'base_sha256': digest('base.raw')
 }
+if sys.argv[4].startswith('PARTUUID='):
+    metadata.update(version=3, disk_layout='gpt-ext4', root_partuuid=sys.argv[4].removeprefix('PARTUUID='))
 if sys.argv[3] == 'grub':
     metadata.update(grub_sha256=digest('grub.elf'), firmware_sha256=digest('firmware.bin'))
 (p / 'instance.json').write_text(json.dumps(metadata, indent=2) + '\n')
@@ -84,17 +76,8 @@ PY
     run|remove)
         [[ -d "$instance" && -f "$instance/instance.json" && ! -L "$instance/instance.json" ]] || \
             fail 'missing managed instance'
-        mode=$(python3 - "$instance/instance.json" <<'PY'
-import json
-import sys
-with open(sys.argv[1]) as stream:
-    m = json.load(stream)
-if not (m.get('version') == 1 and m.get('boot_mode') == 'direct-ext4' or
-        m.get('version') == 2 and m.get('boot_mode') in ('direct-ext4', 'grub-ext4')):
-    raise SystemExit('Unsupported instance metadata')
-print(m['boot_mode'])
-PY
-        )
+        boot_metadata=$(python3 "$project_root/scripts/lfs/disk_layout.py" instance "$instance/instance.json")
+        IFS=$'	' read -r mode root_device <<< "$boot_metadata"
         if [[ $1 == remove ]]; then
             rm -rf -- "$instance"
             exit
@@ -142,7 +125,7 @@ if m.get("backing-filename") != "base.raw" or m.get("backing-filename-format") !
         else
             exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
                 -machine virt,elf-startup=platform,graphics=off -bios none \
-                -kernel vmlinux -append 'console=ttyS0,115200 root=/dev/vda rw rootwait'
+                -kernel vmlinux -append "console=ttyS0,115200 root=$root_device rw rootwait"
         fi
         ;;
     *) fail 'expected create, run or remove' ;;
