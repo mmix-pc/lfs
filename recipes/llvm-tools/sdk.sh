@@ -4,7 +4,7 @@
 native_sdk() {
     local selected snapshot candidate
     selected=$(realpath -e "$LLVM_PREFIX") || return
-    if [[ $selected == "$WORK_DIR/install/"* ]]; then
+    if [[ $selected == "$WORK_DIR/host/"* ]]; then
         printf '%s\n' "$selected"
         return
     fi

@@ -9,8 +9,8 @@ BUILD_DIR=$(realpath -ms -- "${BUILD_DIR:-$WORK_DIR/build}")
 OUT_DIR=$(realpath -ms -- "${OUT_DIR:-$WORK_DIR/out}")
 TMP_DIR=$(realpath -ms -- "${TMP_DIR:-$WORK_DIR/tmp}")
 DOWNLOADS_DIR=$(realpath -ms -- "${DOWNLOADS_DIR:-$WORK_DIR/downloads}")
-LLVM_PREFIX=$(realpath -ms -- "${LLVM_PREFIX:-$WORK_DIR/install/llvm}")
-QEMU_PREFIX=$(realpath -ms -- "${QEMU_PREFIX:-$WORK_DIR/install/qemu}")
+LLVM_PREFIX=$(realpath -ms -- "${LLVM_PREFIX:-$WORK_DIR/host/llvm}")
+QEMU_PREFIX=$(realpath -ms -- "${QEMU_PREFIX:-$WORK_DIR/host/qemu}")
 LINUX_SOURCE=$(realpath -ms -- "${LINUX_SOURCE:-$WORK_DIR/sources/linux}")
 
 mkdir -p "$TMP_DIR"

@@ -4,7 +4,7 @@ This project provides recipes for building a Linux From Scratch (LFS) root files
 
 ## Configuration
 
-Run GNU Make from the project root on a Linux host with a native C/C++ build environment. The default workspace is `work/`. It contains `build/` for intermediate files, `sources/` for private Git checkouts, `install/` for tools and SDKs, `out/` for published images, `downloads/` for cached inputs, `tmp/` for temporary files and `instances/` for writable guests.
+Run GNU Make from the project root on a Linux host with a native C/C++ build environment. The default workspace is `work/`. It contains `build/` for intermediate files, `sources/` for private Git checkouts, `host/` for host tools and cross SDKs, `out/` for published images, `downloads/` for cached inputs, `tmp/` for temporary files and `instances/` for writable guests.
 
 To change paths or use existing tools, copy the [configuration example](config/local.mk.example) to `config/local.mk`. For a read-only checkout, keep the configuration outside the repository, set `WORK_DIR` to a writable directory and pass `LOCAL_CONFIG=/path/to/local.mk` to Make. Set `WORK_DIR` through Make or the local configuration to relocate the workspace. `BUILD_DIR`, `OUT_DIR`, `TMP_DIR`, `DOWNLOADS_DIR` and `INSTANCE_DIR` remain independently overridable; builds can share `DOWNLOADS_DIR`. Source and installation directories derive from `WORK_DIR`; use `LINUX_SOURCE`, `LLVM_PREFIX` and `QEMU_PREFIX` to select external inputs.
 

@@ -17,16 +17,15 @@ these same defaults:
 | --- | --- |
 | `WORK_DIR/downloads` | Shared archives, Git caches and per-entry locks |
 | `WORK_DIR/sources` | Private LLVM, Linux and QEMU Git checkouts |
-| `WORK_DIR/build/tools` | Incremental SDK and host QEMU builds |
-| `WORK_DIR/build/packages` | Package builds, stages, selections and metadata |
+| `WORK_DIR/build/packages/<package>` | Host and target package builds, stages and metadata |
 | `WORK_DIR/build/images/<image>` | Production rootfs generations |
-| `WORK_DIR/install` | Installed SDKs, QEMU and managed LLVM tool providers |
+| `WORK_DIR/host` | Installed host tools and cross SDKs |
 | `WORK_DIR/out/<image>` | Published kernel and image formats |
 | `WORK_DIR/instances/<instance>` | Persistent guest snapshots and writable disks |
 | `WORK_DIR/tmp` | Temporary host files |
 
 `BUILD_DIR`, `OUT_DIR`, `DOWNLOADS_DIR`, `INSTANCE_DIR` and `TMP_DIR` override their
-respective locations. The `tools`, `packages` and `images` subdirectories follow
+respective locations. The `packages` and `images` subdirectories follow
 BUILD_DIR. Git checkouts and tool installations always derive from WORK_DIR;
 there are no SOURCES_DIR or INSTALL_DIR settings. External inputs remain
 selectable with LLVM_PREFIX, QEMU_PREFIX and LINUX_SOURCE.
@@ -42,6 +41,11 @@ rewritten or adopted automatically. They remain ignored for an explicit later
 migration. Configured build trees can contain absolute paths, so moving them is
 not sufficient to preserve incremental builds. Migration must handle those trees
 separately from relocatable installations, cached inputs and published images.
+
+The former `WORK_DIR/install` and `BUILD_DIR/tools` locations are not migrated
+or removed automatically. Initialize new build directories after this layout
+change: LLVM state, CMake and Meson caches record absolute paths. Old installed
+SDKs or QEMU remain selectable through explicit LLVM_PREFIX or QEMU_PREFIX.
 
 ## Sources
 
@@ -83,8 +87,10 @@ Linux uses the normal `make linux` package target and declares the independent
 rather than rootfs files, as described below. The host SDK and QEMU use the
 same source manifest format in `recipes/host-llvm/` and `recipes/host-qemu/`.
 Their source names remain `llvm` and `qemu`, preserving the private checkout
-paths under `WORK_DIR/sources`. Build and installation paths also remain
-unchanged, including the upstream SDK's incremental state. `make tools`
+paths under `WORK_DIR/sources`. Host SDK state lives in
+`BUILD_DIR/packages/host-llvm`, and QEMU builds in
+`BUILD_DIR/packages/host-qemu`. Their installations are `WORK_DIR/host/llvm`
+(a link to the managed SDK) and `WORK_DIR/host/qemu`. `make tools`
 aggregates `make host-llvm` and `make host-qemu`. Target package builds consume
 the configured SDK; they do not implicitly rebuild it through a Make dependency.
 The LFS baseline, replacement map and exclusion list are reference records, not build-input
@@ -97,7 +103,7 @@ The target `llvm-tools` and `clang` recipes share the LLVM pin in
 Subsequent invocations use incremental mode and discard the replaced installation.
 LLVM uses upstream Release/assertion settings independently of
 `TARGET_OPTIMIZATION` and `TARGET_DEBUG`. Neither recipe rebuilds or modifies the
-selected SDK. SDKs outside `WORK_DIR/install` are copied to the private
+selected SDK. SDKs outside `WORK_DIR/host` are copied to the private
 `WORK_DIR/install/llvm-native-sdk` before invoking the upstream driver, which
 requires a lock beside its SDK. This keeps external inputs read-only.
 

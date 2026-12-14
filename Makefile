@@ -16,8 +16,8 @@ OUT_DIR ?= $(WORK_DIR)/out
 TMP_DIR ?= $(WORK_DIR)/tmp
 DOWNLOADS_DIR ?= $(WORK_DIR)/downloads
 
-LLVM_PREFIX ?= $(WORK_DIR)/install/llvm
-QEMU_PREFIX ?= $(WORK_DIR)/install/qemu
+LLVM_PREFIX ?= $(WORK_DIR)/host/llvm
+QEMU_PREFIX ?= $(WORK_DIR)/host/qemu
 QEMU_MEMORY ?= 4G
 QEMU_CPUS ?= 4
 IMAGE ?= standard
