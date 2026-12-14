@@ -2,10 +2,9 @@
 import hashlib
 import json
 from pathlib import Path
-import sys
 import uuid
 
-from disk_layout import ESP_LOADER, image_uuid
+from .disk_layout import ESP_LOADER, image_uuid
 
 
 def root_argument(metadata):
@@ -104,24 +103,3 @@ def verify_backing(metadata):
     if (metadata.get('backing-filename') != 'base.raw'
             or metadata.get('backing-filename-format') != 'raw'):
         raise ValueError('Unexpected instance backing file')
-
-
-if __name__ == '__main__':
-    try:
-        command = sys.argv[1]
-        if command == 'image':
-            print(*read_image(Path(sys.argv[2])), sep='\t')
-        elif command == 'instance':
-            print(*read_instance(Path(sys.argv[2])), sep='\t')
-        elif command == 'metadata':
-            print(json.dumps(image_metadata(*sys.argv[2:]), indent=2))
-        elif command == 'create-instance':
-            create_instance(Path(sys.argv[2]), *sys.argv[3:])
-        elif command == 'verify-instance':
-            verify_instance(Path(sys.argv[2]))
-        elif command == 'verify-backing':
-            verify_backing(json.load(sys.stdin))
-        else:
-            raise ValueError('Unknown metadata command')
-    except (ValueError, OSError) as error:
-        raise SystemExit(str(error)) from error

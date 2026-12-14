@@ -1,5 +1,4 @@
 """Define the GPT image layout, capacity and stable identifiers."""
-import sys
 import uuid
 
 SECTOR_SIZE = 512
@@ -22,12 +21,3 @@ def filesystem_size(size, mode):
     if size < overhead + 64:
         raise ValueError(f'DISK_SIZE_MIB must be at least {overhead + 64} for {mode} boot')
     return size - overhead
-
-
-if __name__ == '__main__':
-    try:
-        if sys.argv[1] != 'filesystem-size':
-            raise ValueError('Unknown disk layout command')
-        print(filesystem_size(int(sys.argv[2]), sys.argv[3]))
-    except (ValueError, OSError) as error:
-        raise SystemExit(str(error)) from error

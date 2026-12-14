@@ -12,7 +12,7 @@ mkdir -p "$OUT_DIR/.image-locks"
 exec {publication_lock}>"$OUT_DIR/.image-locks/$IMAGE"
 flock --shared "$publication_lock"
 if [[ $BOOT_MODE == grub ]]; then
-    metadata=$(python3 "$project_root/scripts/tools/boot_metadata.py" image "$IMAGE_OUT_DIR/boot.json")
+    metadata=$(python3 "$project_root/scripts/tools/boot-metadata.py" image "$IMAGE_OUT_DIR/boot.json")
     IFS=$'\t' read -r image_mode disk_file _root_device _boot_method <<< "$metadata"
     [[ $image_mode == grub ]] || { echo 'Image was not built for GRUB' >&2; exit 1; }
     artifacts=("$disk_file")

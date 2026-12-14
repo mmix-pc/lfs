@@ -5,7 +5,8 @@ import subprocess
 import sys
 import tempfile
 
-from disk_layout import (image_uuid, filesystem_size, LINUX_FILESYSTEM,
+import _bootstrap
+from mmix_lfs.disk_layout import (image_uuid, filesystem_size, LINUX_FILESYSTEM,
                          EFI_SYSTEM_PARTITION, ESP_SIZE_MIB, ESP_LOADER,
                          PARTITION_START, SECTOR_SIZE)
 

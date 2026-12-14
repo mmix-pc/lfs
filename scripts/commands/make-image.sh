@@ -54,7 +54,7 @@ else
     release_build_lock kernel_lock
 fi
 chmod 0644 "$publication/"*
-python3 "$project_root/scripts/tools/boot_metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
+python3 "$project_root/scripts/tools/boot-metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
 chmod 0644 "$publication/boot.json"
 
 declare -A selected=()
@@ -71,7 +71,7 @@ for format in "${formats[@]}"; do
             if [[ ! $disk_size =~ ^[1-9][0-9]{0,6}$ ]]; then
                 fail 'DISK_SIZE_MIB must be a positive integer'
             fi
-            filesystem_size=$(python3 "$project_root/scripts/tools/disk_layout.py" \
+            filesystem_size=$(python3 "$project_root/scripts/tools/disk-layout.py" \
                 filesystem-size "$disk_size" "$BOOT_MODE")
             boot_args=()
             [[ $BOOT_MODE != grub ]] || boot_args+=("$rootfs/boot/grub/core.elf")

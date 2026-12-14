@@ -8,6 +8,23 @@ in `manifests/`. Host-executed tools use the `host-` prefix, including
 `host-llvm` (the cross SDK) and `host-qemu`. Their build targets use the same
 names as their recipe directories. They do not provide production rootfs content.
 
+## Build implementation layout
+
+`scripts/commands/` contains the workflows called by GNU Make: source fetching,
+rootfs assembly, image publication, QEMU launch and instance management.
+`scripts/lib/` contains sourced Bash helpers; `scripts/lib/python/mmix_lfs/`
+contains importable Python modules. `scripts/tools/` contains internal commands
+called by workflows and recipes, and `scripts/make/` contains shared Make rules.
+Package-specific helpers remain in `recipes/<name>/` and image definitions in
+`images/<name>/`.
+
+Python tools that use shared modules import `_bootstrap` from their own directory
+before importing `mmix_lfs`. This locates the project library relative to the
+tool, without installing it or exporting `PYTHONPATH` to package builds. Boot
+metadata and disk-layout commands have thin entry points in `scripts/tools/`;
+their reusable modules contain no command dispatch. Bash helpers retain their
+existing initialization and automatic package-lock behavior when sourced.
+
 ## Workspace layout
 
 `WORK_DIR` defaults to `$(CURDIR)/work`. Make and direct script invocations use
@@ -82,7 +99,7 @@ Lookups do not fall back to another package or the upstream baseline.
 then discovers all `recipes/*/sources.tsv` automatically. The shared archive
 cache remains keyed by digest and filename; Git caches remain keyed by upstream
 URL, with pinned refs and per-entry locks. No cache migration is needed.
-`python3 scripts/sources.py list` provides a validated, normalized view without fetching.
+`python3 scripts/tools/sources.py list` provides a validated, normalized view without fetching.
 
 Linux uses the normal `make linux` package target and declares the independent
 `make linux-headers` target in its `package.mk`. It publishes a boot artifact
@@ -141,7 +158,7 @@ The common package helper holds a per-package build lock and a shared lock on
 assembly takes the same shared lock. Different packages can build concurrently.
 One-off readers of package stages must also hold that shared lock.
 
-Package locks use `scripts/lfs/locks.sh` and live under
+Package locks use `scripts/lib/locks.sh` and live under
 `BUILD_DIR/packages/.package-locks/<package>`. The common package helper acquires
 the recipe's exclusive lock automatically, including when `build.sh` runs
 directly. Recipes using only `paths.sh` acquire their lock explicitly with
@@ -197,7 +214,7 @@ have no production selection and are not runtime dependencies.
 
 Recipes enable the common dependency environment with
 `PACKAGE_SYSROOT_<name> := yes` and call `target_environment` from
-`scripts/lfs/shared-package.sh`. Grep, Python, Util-linux and Systemd's
+`scripts/lib/shared-package.sh`. Grep, Python, Util-linux and Systemd's
 configuration recipe use this interface. Other recipes retain their existing
 build flags while they are migrated.
 

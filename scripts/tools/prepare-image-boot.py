@@ -5,7 +5,8 @@ from pathlib import Path
 import shutil
 import sys
 
-from disk_layout import image_uuid
+import _bootstrap
+from mmix_lfs.disk_layout import image_uuid
 
 kernel, template, output = map(Path, sys.argv[1:4])
 image = sys.argv[4]
