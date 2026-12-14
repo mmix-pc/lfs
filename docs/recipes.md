@@ -392,7 +392,7 @@ metadata and payload always come from the same generation. Development fixtures
 must use a separate build directory and generation, never the production tree.
 
 Each `$(OUT_DIR)/$(IMAGE)/` directory owns a complete kernel and image set.
-`IMAGE_FORMATS` selects `initramfs` (`rootfs.cpio.gz`), `ext4` (`rootfs.ext4`),
+`IMAGE_FORMATS` selects `initramfs` (`rootfs.cpio.gz`), `ext4` (`rootfs.ext4` and GPT `disk.img`),
 or both; the default is `ext4`. GRUB mode requires an ext4 image. Image assembly
 snapshots its selected kernel into a content-addressed `/boot` filename and
 renders its GRUB menu in the same private generation. Generated entries are
@@ -423,21 +423,43 @@ complete output set: requesting only `ext4` removes an older initramfs output,
 and requesting only `initramfs` with `BOOT_MODE=direct` removes an older disk output. Request both to
 retain both. Failed packaging preserves the previous complete set.
 
-The disk is an unpartitioned ext4 filesystem in `rootfs.ext4`. Its QEMU image
-format remains `raw`; the suffix identifies the contained filesystem. `DISK_SIZE_MIB` sets its capacity
-(default 4096, minimum 64); a filesystem that cannot contain the payload fails
-publication. Host `mke2fs`, `debugfs` and `e2fsck` populate and verify it without
-mounting or privileged operations. Production modes, links and device metadata
+`rootfs.ext4` remains a standalone filesystem image. `disk.img` wraps that
+filesystem in GPT with a protective MBR, primary and backup tables, and one
+Linux filesystem partition starting at 1 MiB. Both use QEMU's `raw` format;
+launchers attach `disk.img`, not the standalone filesystem. `DISK_SIZE_MIB`
+sets the total disk capacity (default 4096, minimum 66). The filesystem is two
+MiB smaller, leaving space at both ends for alignment and GPT metadata.
+Host `mke2fs`, `debugfs`, `e2fsck`, `sfdisk` and `dd` populate and verify these
+artifacts without mounting or privileged operations. A filesystem that cannot
+contain the payload fails publication. Production modes, links and device metadata
 are applied; UID/GID are normalized to 0:0, as for the initramfs. Guest tmpfiles
 rules establish runtime directories and the lfs user's home ownership. An empty
 machine-id is initialized separately by each instance. The ext4 lost+found
 directory is filesystem-generated content. The initial empty fstab is valid for
 the kernel-mounted read/write root and Systemd's API filesystem mounts.
 
+Disk and root-partition GUIDs are deterministic UUIDs derived from IMAGE and
+remain stable across publications of that image. An instance preserves its
+snapshot's GUIDs across restarts. Do not attach multiple copies of the same image
+to one guest: their PARTUUID identities would be ambiguous. The kernel includes
+GPT support. GRUB includes GPT parsing in its core and selects partition one
+before loading modules, avoiding a dependency on a module stored inside an
+unreadable partition.
+
+Image assembly also installs a regular `/boot/grub/core.elf` from the selected
+GRUB package. The external `grub.elf` is a snapshot of this file. Current firmware
+still requires that external payload through fw_cfg; reading the core from disk
+in firmware is deferred until the MMIX firmware gains that capability. GPT
+partition parsing in GRUB does not validate the future firmware implementation.
+
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
 recovery kernel, GRUB core, firmware and raw disk into `$(INSTANCE_DIR)/dev/`,
 creates `rootfs.qcow2` with a relative `base.raw` backing filename, and records
-artifact hashes and `grub-ext4` boot mode in version 2 `instance.json`.
+artifact hashes, the root partition UUID, `gpt-ext4` disk layout and `grub-ext4`
+boot mode in version 3 `instance.json`. Version 1 and 2 instances retain their
+whole-device ext4 layout and `/dev/vda` root argument; they are never converted
+in place. Image `boot.json` version 2 identifies `disk.img` and its root partition;
+version 1 publications remain readable for legacy instance creation.
 The snapshots are read-only
 regular files copied with reflink when supported. Creation is atomic, refuses an
 existing instance and does not implicitly build an image. Build cleanup must
@@ -447,7 +469,7 @@ Set INSTANCE_DIR outside WORK_DIR when guest data must outlive that workspace.
 `make run INSTANCE=dev` validates the snapshots and backing file, locks that
 instance exclusively, and starts its firmware and GRUB core. GRUB reads
 `/boot/grub/grub.cfg` and the selected kernel from the instance disk, with
-`root=/dev/vda rw rootwait` and no initramfs. Required block, filesystem and
+`root=PARTUUID=<uuid> rw rootwait` and no initramfs. Required block, filesystem and
 devtmpfs drivers are built into the kernel; `/sbin/init` selects Systemd. IMAGE
 is used at creation, not to refresh artifacts on later runs. With no INSTANCE,
 `make run` boots the published disk with QEMU's disposable snapshot layer;

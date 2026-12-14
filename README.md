@@ -28,9 +28,9 @@ The fetch step requires network access to populate a fresh cache. Package target
 
 Images are defined under [images/](images/). `IMAGE` defaults to `standard`; select another recipe with `make image IMAGE=<name>` or in `config/local.mk`. The same selection applies to `rootfs`, `rootfs-packages` and `run`.
 
-Run `make image` to build the selected packages and publish the ext4 root disk, GRUB core, firmware and recovery kernel together in `$(OUT_DIR)/$(IMAGE)/`. The standard image includes its kernel and GRUB configuration under `/boot`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.
+Run `make image` to build the selected packages and publish the GPT disk with its ext4 root filesystem, GRUB core, firmware and recovery kernel together in `$(OUT_DIR)/$(IMAGE)/`. The standard image includes its kernel and GRUB configuration under `/boot`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.
 
-Run `make run` to boot through GRUB. GRUB reads the kernel and command line from the disk; Systemd runs as PID 1. Writes during this disposable run are discarded when QEMU exits. The current GRUB port uses one CPU and requires at least 512 MiB RAM. Disk packaging requires host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`) without root privileges; `DISK_SIZE_MIB` defaults to 4096.
+Run `make run` to boot through GRUB. GRUB reads the kernel and command line from the disk; Systemd runs as PID 1. Writes during this disposable run are discarded when QEMU exits. The current GRUB port uses one CPU and requires at least 512 MiB RAM. GPT disk packaging requires host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`) and Util-linux (`sfdisk`), without root privileges; `DISK_SIZE_MIB` defaults to 4096.
 
 For persistent guest writes, create an independent instance:
 
