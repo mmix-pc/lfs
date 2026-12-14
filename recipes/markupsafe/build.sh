@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
 source "$(dirname "$0")/../../scripts/lib/python-package.sh"
+
+package_begin markupsafe
 
 prepare_package markupsafe
 target_environment

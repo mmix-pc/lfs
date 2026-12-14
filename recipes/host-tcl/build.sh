@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin host-tcl
 
 prepare_package host-tcl tcl tcl
 unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBRARY_PATH CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin xz
 
 prepare_package xz
 target_environment
@@ -14,7 +18,7 @@ cp -a "$BUILD_DIR/packages/gettext/stage/usr/lib" "$gettext/usr/"
 find "$gettext" -name '*.la' -delete
 export CPPFLAGS="-I$gettext/usr/include"
 export LDFLAGS="-L$gettext/usr/lib"
-configure_shared --docdir=/usr/share/doc/xz-5.8.3 --enable-nls \
+configure_autotools --docdir=/usr/share/doc/xz-5.8.3 --enable-nls \
     --disable-rpath --with-libintl-prefix="$gettext/usr"
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin coreutils
 
 export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
-prepare_package coreutils
+unpack_package coreutils
+i18n=$(cached_archive coreutils coreutils-i18n)
+patch -d "$work/src" -p1 < "$i18n"
+apply_package_patches coreutils "$work/src"
 (cd "$work/src" && autoreconf -fv && automake -af)
 target_environment
 
@@ -17,7 +24,7 @@ done
 export CPPFLAGS LDFLAGS
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no
-configure_shared --enable-acl --with-openssl --enable-nls --disable-rpath \
+configure_autotools --enable-acl --with-openssl --enable-nls --disable-rpath \
     --with-libgmp-prefix="$BUILD_DIR/packages/gmp/stage/usr" \
     --with-libintl-prefix="$BUILD_DIR/packages/gettext/stage/usr"
 

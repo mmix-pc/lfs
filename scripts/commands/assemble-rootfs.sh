@@ -4,6 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/../lib/paths.sh"
 source "$(dirname "$0")/../lib/locks.sh"
 
+image_begin
+
 mkdir -p "$BUILD_DIR/packages" "$IMAGE_BUILD_DIR"
 exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
 flock --shared "$package_reader"

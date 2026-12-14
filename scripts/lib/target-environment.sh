@@ -1,5 +1,8 @@
 # shellcheck shell=bash
-source "$(dirname "${BASH_SOURCE[0]}")/gnu-package.sh"
+# shellcheck disable=SC2154 # The initialized package context supplies inputs.
+# Requires package_begin and a prepared work directory. Sets compiler variables,
+# private sysroot paths and build flags, then changes to work/obj.
+source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
 target_environment() {
     target_build_options || return
@@ -26,11 +29,4 @@ target_environment() {
         export LDFLAGS="-Wl,-rpath-link,$work/sysroot/usr/lib -Wl,-rpath-link,$work/sysroot/lib"
     fi
     cd "$work/obj" || return 1
-}
-
-configure_shared() {
-    local guess
-    guess=$(find "$work/src" -name config.guess -print -quit)
-    "$work/src/configure" --build="$(sh "$guess")" --host=mmix-unknown-linux \
-        --prefix=/usr --disable-static "$@"
 }

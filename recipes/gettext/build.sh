@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin gettext
 
 prepare_package gettext
 
 target_environment
 # LLVM libc may return NULL for zero-size allocations.
 export ac_cv_func_malloc_0_nonnull=no
-configure_shared --disable-java --without-emacs --docdir=/usr/share/doc/gettext-1.0
+configure_autotools --disable-java --without-emacs --docdir=/usr/share/doc/gettext-1.0
 
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

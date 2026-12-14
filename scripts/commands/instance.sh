@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../lib/paths.sh"
 
+image_begin
+
 fail() {
     echo "instance: $*" >&2
     exit 1

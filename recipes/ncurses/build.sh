@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin ncurses
 
 prepare_package ncurses
 # Compile the pinned native tic for target terminfo installation.
@@ -19,7 +23,7 @@ mkdir "$work/host"
 target_environment
 # Expose the XSI wide-character declarations used by Ncurses.
 export CPPFLAGS=-D_XOPEN_SOURCE=700
-configure_shared --mandir=/usr/share/man --with-shared --without-debug \
+configure_autotools --mandir=/usr/share/man --with-shared --without-debug \
     --without-normal --with-cxx-shared --enable-widec --enable-pc-files \
     --with-pkg-config-libdir=/usr/lib/pkgconfig --without-ada \
     --with-build-cc=cc --disable-stripping

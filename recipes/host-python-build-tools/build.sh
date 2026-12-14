@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin host-python-build-tools
 
 unset PYTHONPATH PYTHONHOME _PYTHON_SYSCONFIGDATA_NAME _PYTHON_HOST_PLATFORM
 export PYTHONNOUSERSITE=1

@@ -22,8 +22,38 @@ Python tools that use shared modules import `_bootstrap` from their own director
 before importing `mmix_lfs`. This locates the project library relative to the
 tool, without installing it or exporting `PYTHONPATH` to package builds. Boot
 metadata and disk-layout commands have thin entry points in `scripts/tools/`;
-their reusable modules contain no command dispatch. Bash helpers retain their
-existing initialization and automatic package-lock behavior when sourced.
+their reusable modules contain no command dispatch. Loading Bash libraries only
+defines helpers; it does not change cwd or exported settings, create directories
+or acquire locks.
+
+Recipes load `scripts/lib/package.sh` and call `package_begin <recipe-name>`
+before using workspace paths or preparing sources. This resolves the workspace,
+changes to the project root and acquires the package and lifecycle reader locks.
+The recipe identity selects dependency metadata and locks; the source owner and
+published package name can differ. A second `package_begin` in the same shell
+is an error. Standalone host/kernel recipes use `workspace_begin` and their
+explicit package lock; image/instance workflows use `image_begin`, which also
+validates image and boot settings. Call initialization before changing directory
+so relative library paths remain valid. Relative directory overrides are resolved
+against the project root.
+
+| Library | Contract |
+| --- | --- |
+| `paths.sh` | `resolve_paths` sets path variables; `workspace_begin` also creates temporary storage, exports TMPDIR and changes cwd; `image_begin` adds image validation and paths. |
+| `package.sh` | Composes neutral helpers; `package_begin` sets `package_build_name` and owns package/lifecycle descriptors. |
+| `package-sources.sh` | `cached_archive` verifies and prints a cache path; `unpack_package` sets `package` and `work` and extracts sources; `prepare_package` also applies local patches. |
+| `package-storage.sh` | `publish_package` consumes `package` and `work/stage`, creates production metadata and publishes atomically; retirement protects active readers. |
+| `patches.sh` | Validates and applies the selected local patch series to a supplied source directory. |
+| `locks.sh` | Acquires named package or existing-directory locks and releases descriptors. |
+| `target-build.sh` | Translates TARGET_OPTIMIZATION/TARGET_DEBUG into flags and Meson/CMake options. |
+| `target-environment.sh` | Requires initialized package identity and `work`; prepares the declared private sysroot, exports target tool settings and changes to `work/obj`. |
+| `autotools.sh` | `configure_autotools` runs the existing shared-library Autoconf profile after target environment setup. |
+| `python-package.sh` | Selects the native wheel builder into `python`, creates `work/wheels`, and builds/installs offline into `work/stage`. |
+
+Recipes load target and build-system helpers only when used. Native helpers,
+SDK, kernel and target LLVM builds retain their own build policies. Upstream
+patches specific to a package are applied in that recipe: Coreutils calls
+`unpack_package`, applies its upstream i18n patch, then applies its local series.
 
 ## Workspace layout
 
@@ -160,8 +190,8 @@ One-off readers of package stages must also hold that shared lock.
 
 Package locks use `scripts/lib/locks.sh` and live under
 `BUILD_DIR/packages/.package-locks/<package>`. The common package helper acquires
-the recipe's exclusive lock automatically, including when `build.sh` runs
-directly. Recipes using only `paths.sh` acquire their lock explicitly with
+the recipe's exclusive lock through `package_begin`, including when `build.sh`
+runs directly. Recipes using only `paths.sh` acquire their lock explicitly with
 `package_lock descriptor name [shared|exclusive] [wait|nonblock]`. Defaults are
 exclusive access and waiting; the host SDK recipe fails immediately if busy.
 Linux and `linux-headers` use separate locks for their separate output trees.
@@ -214,7 +244,7 @@ have no production selection and are not runtime dependencies.
 
 Recipes enable the common dependency environment with
 `PACKAGE_SYSROOT_<name> := yes` and call `target_environment` from
-`scripts/lib/shared-package.sh`. Grep, Python, Util-linux and Systemd's
+`scripts/lib/target-environment.sh`. Grep, Python, Util-linux and Systemd's
 configuration recipe use this interface. Other recipes retain their existing
 build flags while they are migrated.
 

@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../lib/paths.sh"
 
+image_begin
+
 if [[ -n ${INSTANCE:-} ]]; then
     exec bash "$project_root/scripts/commands/instance.sh" run
 fi

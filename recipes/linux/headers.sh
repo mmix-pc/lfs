@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lib/paths.sh"
 source "$(dirname "$0")/../../scripts/lib/locks.sh"
+
+workspace_begin
 mkdir -p "$BUILD_DIR/packages"
 package_lock lock linux-headers
 

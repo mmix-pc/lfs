@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(dirname "$0")/../../scripts/lib/package.sh"
 source "$(dirname "$0")/../../scripts/lib/python-package.sh"
+
+package_begin meson
 
 prepare_package meson
 python_build_environment

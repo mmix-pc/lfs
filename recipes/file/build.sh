@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin file
 
 prepare_package file
 mkdir "$work/native"
@@ -25,7 +29,7 @@ export CPPFLAGS="-I$target/usr/include"
 export LDFLAGS="-L$target/usr/lib -Wl,-rpath-link,$target/usr/lib"
 export PKG_CONFIG_LIBDIR="$target/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$target"
 
-configure_shared --enable-static --enable-zlib --enable-bzlib --enable-xzlib --enable-zstdlib \
+configure_autotools --enable-static --enable-zlib --enable-bzlib --enable-xzlib --enable-zstdlib \
     --disable-lzlib --disable-libseccomp
 make -j "${JOBS:-4}" FILE_COMPILE="$work/native/src/file"
 make DESTDIR="$work/stage" FILE_COMPILE="$work/native/src/file" install

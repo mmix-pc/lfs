@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin gawk
 
 prepare_package gawk
 target_environment
@@ -21,7 +25,7 @@ gmp=$(realpath -e "$BUILD_DIR/packages/gmp/stage")
 export CPPFLAGS="$CPPFLAGS -I$mpfr/usr/include -I$gmp/usr/include"
 export LDFLAGS="$LDFLAGS -L$mpfr/usr/lib -L$gmp/usr/lib -Wl,-rpath-link,$gmp/usr/lib"
 
-configure_shared --enable-mpfr --enable-nls --disable-rpath --with-libintl-prefix="$gettext/usr"
+configure_autotools --enable-mpfr --enable-nls --disable-rpath --with-libintl-prefix="$gettext/usr"
 grep -q '^#define HAVE_MPFR 1' config.h
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

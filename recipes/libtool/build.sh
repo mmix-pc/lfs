@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin libtool
 
 prepare_package libtool
 target_environment
 export LD="$LLVM_PREFIX/bin/ld.lld"
 
-configure_shared --enable-cxx-stdlib
+configure_autotools --enable-cxx-stdlib
 
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

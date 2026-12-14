@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lib/paths.sh"
 source "$(dirname "$0")/../../scripts/lib/locks.sh"
+
+workspace_begin
 src=$LINUX_SOURCE
 prefix=$LLVM_PREFIX
 object_dir="$BUILD_DIR/packages/linux"

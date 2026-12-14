@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin man-pages
 
 prepare_package man-pages
 cd "$work/src"

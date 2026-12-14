@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin diffutils
 
 prepare_package diffutils
 target_environment
@@ -13,7 +17,7 @@ export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no gl_cv_func_calloc_0_nonnull=no
 # Gnulib requires nonnull zero-sized arrays; route through its realloc wrapper.
 export ac_cv_func_reallocarray=no
-configure_shared --enable-nls --disable-rpath --with-libintl-prefix="$gettext/usr" "$@"
+configure_autotools --enable-nls --disable-rpath --with-libintl-prefix="$gettext/usr" "$@"
 
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

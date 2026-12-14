@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin kbd
 
 prepare_package kbd
 target_environment
@@ -26,7 +30,7 @@ patch -d "$work/src" -p1 < "$backspace"
 sed -i '/RESIZECONS_PROGS=/s/yes/no/' "$work/src/configure"
 sed -i 's/resizecons.8 //' "$work/src/docs/man/man8/Makefile.in"
 # Upstream test executables are separate from the target production installation.
-configure_shared --disable-vlock --disable-tests --disable-rpath \
+configure_autotools --disable-vlock --disable-tests --disable-rpath \
     --with-libintl-prefix="$target/usr"
 
 for feature in HAVE_ZLIB HAVE_BZIP2 HAVE_LZMA HAVE_ZSTD; do

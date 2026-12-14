@@ -1,11 +1,8 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2154 # paths.sh and the recipe provide build paths and package.
 
-source "$(dirname "${BASH_SOURCE[0]}")/locks.sh"
-package_build_name=$(basename "$(dirname "$0")")
-package_lock package_writer "$package_build_name"
-exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
-flock --shared "$package_reader"
+# Functions consume BUILD_DIR, package/work and the lifecycle reader descriptor.
+# Publication selects production content before atomically replacing its link.
 
 collect_retired_packages() (
     # Use a fresh descriptor: closing our reader must not unlock child readers.
@@ -69,4 +66,20 @@ retire_package_build() {
     if ! collect_retired_packages; then
         echo 'package cleanup deferred; the published package is unchanged' >&2
     fi
+}
+
+publish_package() {
+    local program previous=
+    if [[ -L "$BUILD_DIR/packages/$package" ]]; then
+        previous=$(realpath -e -- "$BUILD_DIR/packages/$package") || previous=
+    fi
+    for program; do
+        test -x "$work/stage/usr/bin/$program"
+    done
+    (cd "$work/stage" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort) > "$work/inventory.txt"
+    python3 "$project_root/scripts/tools/rootfs-content.py" prepare \
+        --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
+    ln -s "${work##*/}" "$work/current"
+    mv -Tf "$work/current" "$BUILD_DIR/packages/$package"
+    retire_package_build "$previous"
 }

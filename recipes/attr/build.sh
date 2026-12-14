@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin attr
 
 prepare_package attr
 
@@ -15,7 +19,7 @@ cp -a "$BUILD_DIR/packages/gettext/stage/usr/lib/." "$deps/usr/lib/"
 find "$deps/usr/lib" -name '*.la' -delete
 export CPPFLAGS="-I$deps/usr/include" LDFLAGS="-L$deps/usr/lib"
 export PKG_CONFIG_LIBDIR="$deps/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$deps"
-configure_shared --sysconfdir=/etc --docdir=/usr/share/doc/attr-2.6.0 \
+configure_autotools --sysconfdir=/etc --docdir=/usr/share/doc/attr-2.6.0 \
     --enable-nls --disable-rpath --with-libintl-prefix="$deps/usr"
 
 make -j "${JOBS:-4}"

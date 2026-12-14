@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin pcre2
 
 prepare_package pcre2
 target_environment
@@ -19,7 +23,7 @@ export LDFLAGS="-L$target/usr/lib -Wl,-rpath-link,$target/usr/lib"
 export PKG_CONFIG_LIBDIR="$target/usr/lib/pkgconfig" PKG_CONFIG_SYSROOT_DIR="$target"
 
 # Upstream's architecture probe disables JIT on unsupported targets such as MMIX.
-configure_shared --docdir=/usr/share/doc/pcre2-10.47 --enable-unicode \
+configure_autotools --docdir=/usr/share/doc/pcre2-10.47 --enable-unicode \
     --enable-jit=auto --enable-pcre2-16 --enable-pcre2-32 \
     --enable-pcre2grep-libz --enable-pcre2grep-libbz2 --enable-pcre2test-libreadline
 

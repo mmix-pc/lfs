@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin texinfo
 
 prepare_package texinfo
 target_environment
@@ -54,7 +58,7 @@ export PERL_EXT_CC="$CC" PERL_EXT_CFLAGS="$CFLAGS"
 export PERL_EXT_LDFLAGS="$LDFLAGS"
 export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 export ac_cv_func_malloc_0_nonnull=no
-configure_shared --enable-perl-xs --disable-rpath --with-libintl-prefix="$target/usr"
+configure_autotools --enable-perl-xs --disable-rpath --with-libintl-prefix="$target/usr"
 # Build makedoc even when the native host has no terminal development library.
 make -C tools -j "${JOBS:-4}"
 make -C tools/info makedoc

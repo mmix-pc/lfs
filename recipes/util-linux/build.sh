@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin util-linux
 
 prepare_package util-linux
 # Reuse the release gtk-doc files; documentation regeneration is disabled.
 (cd "$work/src" && GTKDOCIZE=true autoreconf -fi)
 target_environment
 
-configure_shared --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
+configure_autotools --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
     --runstatedir=/run --docdir=/usr/share/doc/util-linux-2.42.2 \
     --disable-chfn-chsh --disable-login --disable-su --disable-setpriv \
     --disable-runuser --disable-pylibmount --disable-liblastlog2 --without-python \

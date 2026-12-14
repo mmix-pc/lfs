@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin host-systemd-tools
 prepare_package host-systemd-tools gperf gperf
 
 # The template generator uses the upstream Python modules and their pure-Python backend.
@@ -21,5 +23,6 @@ make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install
 PYTHONDONTWRITEBYTECODE=1 "$python" -I -c \
     'from jinja2 import Template; assert Template("{{ x|e }}").render(x="<") == "&lt;"'
+# shellcheck disable=SC2034 # publish_package consumes the publication identity.
 package=host-systemd-tools
 publish_package gperf

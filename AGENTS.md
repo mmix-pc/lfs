@@ -10,9 +10,11 @@ Keep external LLVM, Linux and QEMU inputs read-only. Use WORK_DIR as the default
 
 Preserve existing user work and concurrent edits. Discuss material changes to scope, stack, layout or dependencies before proceeding. Stage or commit only under explicit user instruction. Use Conventional Commits. Remote repository creation, pushing and deployment each require an explicit request and authorization.
 
-Use scripts/lib/locks.sh for package and shared build-directory locks. The common package helper acquires the recipe lock automatically; standalone recipes must acquire it explicitly. Keep project package locks separate from upstream locks, retain lock files after release and follow the acquisition order documented in docs/recipes.md.
+Use scripts/lib/locks.sh for package and shared build-directory locks. Recipes using the common package helpers must call package_begin with their recipe identity; standalone host and kernel recipes initialize their workspace and acquire their own locks explicitly. Keep project package locks separate from upstream locks, retain lock files after release and follow the acquisition order documented in docs/recipes.md.
 
 Keep Make-invoked workflows in scripts/commands/, sourced Bash helpers in scripts/lib/, importable Python modules in scripts/lib/python/mmix_lfs/, internal commands in scripts/tools/ and shared Make rules in scripts/make/. Python tools use the shared local _bootstrap module to locate project modules without exporting PYTHONPATH. Keep package-specific helpers in their recipes and image definitions in images/.
+
+Loading Bash libraries must not initialize the workspace, change cwd or exported settings, or acquire locks. Call workspace_begin, image_begin or package_begin explicitly before using initialized state. Keep source preparation and publication independent of target environment setup and build-system adapters. Package-specific upstream patches belong in their recipes, before local series where required.
 
 Network access to projects under https://github.com/mmix-pc/ does not require additional authorization. This exception does not authorize pushing, remote repository creation or deployment, and does not extend to other destinations or secondary downloads.
 

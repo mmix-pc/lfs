@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
 source "$(dirname "$0")/sdk.sh"
+
+package_begin llvm-tools
 
 source_dir="$WORK_DIR/sources/llvm"
 # shellcheck disable=SC2154 # paths.sh initializes project_root.

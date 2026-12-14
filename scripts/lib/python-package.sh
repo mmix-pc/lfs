@@ -1,5 +1,8 @@
 # shellcheck shell=bash
-source "$(dirname "${BASH_SOURCE[0]}")/shared-package.sh"
+# shellcheck disable=SC2154 # The initialized package context supplies inputs.
+# Requires package_begin and prepared work/src and work/stage directories.
+# python_build_environment selects the native interpreter and creates work/wheels;
+# build/install consume that interpreter and publish only into work/stage.
 
 python_build_environment() {
     python="$BUILD_DIR/packages/host-python-build-tools/stage/usr/bin/python3"

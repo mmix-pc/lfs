@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin shadow
 prepare_package shadow
 (cd "$work/src" && autoreconf -fv)
 target_environment
@@ -14,7 +18,7 @@ for dependency in libxcrypt attr acl gettext; do
     LDFLAGS+=" -L$stage/usr/lib"
 done
 export CPPFLAGS LDFLAGS
-configure_shared --exec-prefix=/usr --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
+configure_autotools --exec-prefix=/usr --bindir=/usr/bin --sbindir=/usr/sbin --libdir=/usr/lib \
     --libexecdir=/usr/libexec --sysconfdir=/etc --disable-logind \
     --without-libpam --without-libbsd --without-selinux --without-audit \
     --with-bcrypt --with-yescrypt --with-group-name-max-length=32 \

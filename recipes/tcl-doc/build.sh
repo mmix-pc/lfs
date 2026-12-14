@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin tcl-doc
 
 version=8.6.18
 test "$(awk -F '\t' '$1 == "tcl" { print $3 }' "$project_root/recipes/tcl/sources.tsv")" = "$version"

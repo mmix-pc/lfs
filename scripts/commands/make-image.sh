@@ -4,6 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/../lib/paths.sh"
 source "$(dirname "$0")/../lib/locks.sh"
 
+image_begin
+
 fail() {
     echo "image: $*" >&2
     exit 1

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+
+package_begin libcap
 prepare_package libcap
 
 target_environment
@@ -16,7 +19,7 @@ options=("CC=$CC" "AR=$AR" "RANLIB=$RANLIB" "OBJCOPY=$LLVM_PREFIX/bin/llvm-objco
 
 make -j "${JOBS:-4}" "${options[@]}"
 make "${options[@]}" DESTDIR="$work/stage" install
-# shellcheck disable=SC2154 # paths.sh initializes project_root through gnu-package.sh.
+# shellcheck disable=SC2154 # package_begin initializes project_root.
 install -D -m 0644 "$project_root/recipes/libcap/files/llvm-thread-sync.txt" \
     "$work/stage/usr/share/doc/libcap-2.78/llvm-thread-sync.txt"
 publish_package

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin gdbm
 
 prepare_package gdbm
 target_environment
@@ -16,7 +20,7 @@ done
 find "$deps/usr/lib" -name '*.la' -delete
 export CPPFLAGS="-I$deps/usr/include"
 export LDFLAGS="-L$deps/usr/lib -Wl,-rpath-link,$deps/usr/lib"
-configure_shared --enable-libgdbm-compat --enable-nls --disable-rpath \
+configure_autotools --enable-libgdbm-compat --enable-nls --disable-rpath \
     --with-libintl-prefix="$deps/usr"
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install

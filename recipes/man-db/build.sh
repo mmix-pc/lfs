@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+source "$(dirname "$0")/../../scripts/lib/target-environment.sh"
+source "$(dirname "$0")/../../scripts/lib/autotools.sh"
+
+package_begin man-db
 
 prepare_package man-db
 target_environment
@@ -24,7 +28,7 @@ export ac_cv_have_decl_clearerr_unlocked=no gl_cv_func_fflush_stdin=yes
 # The SDK returns NULL for zero-sized allocation requests.
 export ac_cv_func_malloc_0_nonnull=no ac_cv_func_calloc_0_nonnull=no
 export ac_cv_func_realloc_0_nonnull=no
-configure_shared --docdir=/usr/share/doc/man-db-2.13.1 --sysconfdir=/etc \
+configure_autotools --docdir=/usr/share/doc/man-db-2.13.1 --sysconfdir=/etc \
     --with-systemdsystemunitdir=/usr/lib/systemd/system \
     --with-systemdtmpfilesdir=/usr/lib/tmpfiles.d \
     --disable-setuid --enable-cache-owner=bin --with-browser=/usr/bin/lynx \

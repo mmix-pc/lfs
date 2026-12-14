@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin base-files
 mkdir -p "$BUILD_DIR/packages"
 work=$(mktemp -d "$BUILD_DIR/packages/base-files.XXXXXX")
 mkdir -p "$work/stage"/{etc,usr/lib/tmpfiles.d}
 
-# shellcheck disable=SC2154 # paths.sh initializes project_root through gnu-package.sh.
+# shellcheck disable=SC2154 # package_begin initializes project_root.
 for name in passwd group hostname shells; do
     install -m 0644 "$project_root/recipes/base-files/files/etc/$name" "$work/stage/etc/$name"
 done

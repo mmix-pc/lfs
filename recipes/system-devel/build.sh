@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin system-devel
 
 mkdir -p "$BUILD_DIR/packages"
 work=$(mktemp -d "$BUILD_DIR/packages/system-devel.XXXXXX")
@@ -27,5 +29,6 @@ for name in crt1.o Scrt1.o libc.a libc++.a libc++abi.a libc++experimental.a \
 done
 cp -a "$resource/lib/mmix-unknown-linux" "$work/stage/usr/lib/clang/$version/lib/"
 
+# shellcheck disable=SC2034 # publish_package consumes the publication identity.
 package=system-devel
 publish_package

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin systemd
 
 configured=$(realpath -e "$BUILD_DIR/packages/systemd-prereqs")
 # Use the native tools selected when Meson configured this tree.
@@ -20,5 +22,6 @@ meson install -C "$configured/obj" --no-rebuild --destdir "$work/stage"
 test -x "$work/stage/usr/lib/systemd/systemd"
 test -x "$work/stage/usr/lib/systemd/systemd-executor"
 test -x "$work/stage/usr/lib/systemd/systemd-logind"
+# shellcheck disable=SC2034 # publish_package consumes the publication identity.
 package=systemd
 publish_package systemctl

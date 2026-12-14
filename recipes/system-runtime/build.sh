@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/package.sh"
+
+package_begin system-runtime
 mkdir -p "$BUILD_DIR/packages"
 work=$(mktemp -d "$BUILD_DIR/packages/system-runtime.XXXXXX")
 mkdir -p "$work/stage/usr/lib"
