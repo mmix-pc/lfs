@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../paths.sh"
-source "$(dirname "$0")/locks.sh"
+source "$(dirname "$0")/../lib/paths.sh"
+source "$(dirname "$0")/../lib/locks.sh"
 
 fail() {
     echo "image: $*" >&2
@@ -54,7 +54,7 @@ else
     release_build_lock kernel_lock
 fi
 chmod 0644 "$publication/"*
-python3 "$project_root/scripts/lfs/boot_metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
+python3 "$project_root/scripts/tools/boot_metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
 chmod 0644 "$publication/boot.json"
 
 declare -A selected=()
@@ -63,7 +63,7 @@ for format in "${formats[@]}"; do
     selected[$format]=1
     case "$format" in
         initramfs)
-            bash "$project_root/scripts/lfs/make-initramfs.sh" \
+            bash "$project_root/scripts/tools/make-initramfs.sh" \
                 "$rootfs" "$devices" "$publication/rootfs.cpio.gz"
             ;;
         ext4)
@@ -71,14 +71,14 @@ for format in "${formats[@]}"; do
             if [[ ! $disk_size =~ ^[1-9][0-9]{0,6}$ ]]; then
                 fail 'DISK_SIZE_MIB must be a positive integer'
             fi
-            filesystem_size=$(python3 "$project_root/scripts/lfs/disk_layout.py" \
+            filesystem_size=$(python3 "$project_root/scripts/tools/disk_layout.py" \
                 filesystem-size "$disk_size" "$BOOT_MODE")
             boot_args=()
             [[ $BOOT_MODE != grub ]] || boot_args+=("$rootfs/boot/grub/core.elf")
-            python3 "$project_root/scripts/lfs/make-ext4.py" \
+            python3 "$project_root/scripts/tools/make-ext4.py" \
                 "$rootfs" "$generation/manifest.tsv" "$publication/rootfs.ext4" \
                 "$filesystem_size"
-            python3 "$project_root/scripts/lfs/make-gpt.py" \
+            python3 "$project_root/scripts/tools/make-gpt.py" \
                 "$publication/rootfs.ext4" "$publication/disk.img" "$IMAGE" "$disk_size" "${boot_args[@]}"
             ;;
         *) fail "unknown image format: $format" ;;

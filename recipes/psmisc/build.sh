@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 
 prepare_package psmisc
 # The patch includes generated Autotools files; do not regenerate with host versions.

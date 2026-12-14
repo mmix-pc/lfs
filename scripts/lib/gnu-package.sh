@@ -1,13 +1,13 @@
 # shellcheck shell=bash
 # Common build steps for GNU utilities with a private Autoconf build and stage.
-source "$(dirname "${BASH_SOURCE[0]}")/../paths.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/package-storage.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/patches.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/target-build.sh"
 
 cached_archive() {
     local owner=$1 name=${2:-$1} fields url algorithm checksum archive checksum_tool
-    fields=$(python3 "$project_root/scripts/sources.py" archive "$owner" "$name") || return
+    fields=$(python3 "$project_root/scripts/tools/sources.py" archive "$owner" "$name") || return
     IFS=$'\t' read -r url algorithm checksum <<< "$fields"
     case "$algorithm" in
         md5) checksum_tool=md5sum ;;
@@ -73,7 +73,7 @@ publish_package() {
         test -x "$work/stage/usr/bin/$program"
     done
     (cd "$work/stage" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort) > "$work/inventory.txt"
-    python3 "$project_root/scripts/lfs/rootfs-content.py" prepare \
+    python3 "$project_root/scripts/tools/rootfs-content.py" prepare \
         --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
     ln -s "${work##*/}" "$work/current"
     mv -Tf "$work/current" "$BUILD_DIR/packages/$package"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
 
 prepare_package grub grub-bootstrap
 mv "$work/src" "$work/bootstrap"

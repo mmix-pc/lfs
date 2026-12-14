@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/paths.sh"
-source "$(dirname "$0")/../../scripts/lfs/locks.sh"
+source "$(dirname "$0")/../../scripts/lib/paths.sh"
+source "$(dirname "$0")/../../scripts/lib/locks.sh"
 src=$LINUX_SOURCE
 prefix=$LLVM_PREFIX
 object_dir="$BUILD_DIR/packages/linux"

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 [[ $# == 3 ]] || { echo 'Expected rootfs, device metadata and output paths' >&2; exit 2; }
-source "$(dirname "$0")/../paths.sh"
+source "$(dirname "$0")/../lib/paths.sh"
 rootfs=$1
 devices=$2
 output=$3

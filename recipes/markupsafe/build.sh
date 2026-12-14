@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/python-package.sh"
+source "$(dirname "$0")/../../scripts/lib/python-package.sh"
 
 prepare_package markupsafe
 target_environment
@@ -31,7 +31,7 @@ unset PYTHONPATH _PYTHON_SYSCONFIGDATA_NAME _PYTHON_HOST_PLATFORM
 "$python" -m pip --isolated install --no-index --no-cache-dir --no-deps \
     --no-compile --platform linux_mmix --only-binary=:all: \
     --target "$work/stage/usr/lib/python3.14/site-packages" "$work/wheels/"*.whl
-"$python" "$project_root/scripts/lfs/finalize-python-package.py" "$work/stage"
+"$python" "$project_root/scripts/tools/finalize-python-package.py" "$work/stage"
 test -f "$work/stage/usr/lib/python3.14/site-packages/markupsafe/_speedups.cpython-314.so"
 
 publish_package

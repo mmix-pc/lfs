@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 prepare_package libxcrypt
 target_environment
 configure_shared --enable-hashes=strong,glibc --disable-obsolete-api --disable-failure-tokens

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../paths.sh"
+source "$(dirname "$0")/../lib/paths.sh"
 
 fail() {
     echo "instance: $*" >&2
@@ -23,7 +23,7 @@ case "$1" in
         mkdir -p "$OUT_DIR/.image-locks"
         exec {image_lock}>"$OUT_DIR/.image-locks/$IMAGE"
         flock --shared "$image_lock"
-        boot_metadata=$(python3 "$project_root/scripts/lfs/boot_metadata.py" image "$IMAGE_OUT_DIR/boot.json")
+        boot_metadata=$(python3 "$project_root/scripts/tools/boot_metadata.py" image "$IMAGE_OUT_DIR/boot.json")
         IFS=$'	' read -r mode disk_file root_device boot_method <<< "$boot_metadata"
         artifacts=(vmlinux "$disk_file")
         for artifact in "${artifacts[@]}"; do
@@ -41,14 +41,14 @@ case "$1" in
             "$qemu_img" create -f qcow2 -F raw -b base.raw rootfs.qcow2
             "$qemu_img" check -f qcow2 rootfs.qcow2
         )
-        python3 "$project_root/scripts/lfs/boot_metadata.py" create-instance \
+        python3 "$project_root/scripts/tools/boot_metadata.py" create-instance \
             "$candidate" "$IMAGE" "$mode" "$root_device" "$boot_method"
         mv -T --no-copy -- "$candidate" "$instance"
         ;;
     run|remove)
         [[ -d "$instance" && -f "$instance/instance.json" && ! -L "$instance/instance.json" ]] || \
             fail 'missing managed instance'
-        boot_metadata=$(python3 "$project_root/scripts/lfs/boot_metadata.py" instance "$instance/instance.json")
+        boot_metadata=$(python3 "$project_root/scripts/tools/boot_metadata.py" instance "$instance/instance.json")
         IFS=$'	' read -r mode root_device _boot_method <<< "$boot_metadata"
         if [[ $1 == remove ]]; then
             rm -rf -- "$instance"
@@ -58,10 +58,10 @@ case "$1" in
         for artifact in "${artifacts[@]}"; do
             [[ -f "$instance/$artifact" && ! -L "$instance/$artifact" ]] || fail "invalid instance artifact: $artifact"
         done
-        python3 "$project_root/scripts/lfs/boot_metadata.py" verify-instance "$instance"
+        python3 "$project_root/scripts/tools/boot_metadata.py" verify-instance "$instance"
         cd "$instance"
         "$qemu_img" info --output=json -f qcow2 rootfs.qcow2 | \
-            python3 "$project_root/scripts/lfs/boot_metadata.py" verify-backing
+            python3 "$project_root/scripts/tools/boot_metadata.py" verify-backing
         # Direct boot remains an explicit recovery path using the pinned kernel.
         common=(-m "${QEMU_MEMORY:-4G}" -smp "${QEMU_CPUS:-4}" -display none
             -chardev "stdio,id=console,signal=off" -serial chardev:console -monitor none

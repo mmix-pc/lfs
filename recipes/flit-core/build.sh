@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/python-package.sh"
+source "$(dirname "$0")/../../scripts/lib/python-package.sh"
 
 prepare_package flit-core
 python_build_environment

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 
 # These packages install scripts and data; their generators run on the host.
 command -v perl >/dev/null

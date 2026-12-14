@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
 
 package_lock lock llvm-tools shared
 provider=$(dirname "$(realpath -e "$BUILD_DIR/packages/llvm-tools/stage")")

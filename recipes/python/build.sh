@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 
 prepare_package python
 patch -d "$work/src" -p1 < "$(cached_archive python python-openssl4)"

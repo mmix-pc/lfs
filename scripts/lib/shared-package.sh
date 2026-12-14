@@ -15,7 +15,7 @@ target_environment() {
         meson|cmake) unset CFLAGS CXXFLAGS ;;
         *) echo 'Unknown target build system' >&2; return 1 ;;
     esac
-    python3 "$project_root/scripts/lfs/package-sysroot.py" \
+    python3 "$project_root/scripts/tools/package-sysroot.py" \
         --project "$project_root" --build "$BUILD_DIR" --work "$work" \
         --sdk "$LLVM_PREFIX" --package "$package_build_name" || return
     if [[ -d "$work/sysroot" ]]; then

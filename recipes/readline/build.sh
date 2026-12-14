@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 
 prepare_package readline
 # Apply the pinned book's install, search-path and input handling fixes.

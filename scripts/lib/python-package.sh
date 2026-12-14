@@ -18,5 +18,5 @@ build_python_wheel() {
 install_python_wheel() {
     "$python" -m pip --isolated install --no-index --no-cache-dir --no-deps \
         --ignore-installed --no-compile --root "$work/stage" --prefix /usr "$work/wheels/"*.whl
-    "$python" "$project_root/scripts/lfs/finalize-python-package.py" "$work/stage"
+    "$python" "$project_root/scripts/tools/finalize-python-package.py" "$work/stage"
 }

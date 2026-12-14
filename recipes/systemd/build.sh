@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
 
 configured=$(realpath -e "$BUILD_DIR/packages/systemd-prereqs")
 # Use the native tools selected when Meson configured this tree.

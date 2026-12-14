@@ -14,7 +14,7 @@ def metadata(project):
         env.pop(key, None)
     result = subprocess.run(
         ['make', '--no-print-directory', '-s', '-C', str(project),
-         '-f', 'scripts/package-deps.mk', '.package-dependencies'],
+         '-f', 'scripts/make/package-deps.mk', '.package-dependencies'],
         env=env, check=True, text=True, stdout=subprocess.PIPE)
     return {row[0]: row[1:] for row in
             (line.split('\t') for line in result.stdout.splitlines())}

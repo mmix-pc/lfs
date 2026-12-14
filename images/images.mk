@@ -34,24 +34,24 @@ IMAGE_KERNEL ?= $(BUILD_DIR)/packages/linux/boot/vmlinux
 export ROOTFS_PACKAGES IMAGE_KERNEL IMAGE_GRUB_CONFIG
 
 ifeq ($(BOOT_MODE),grub)
-rootfs: linux $(IMAGE_GRUB_CONFIG) scripts/lfs/prepare-image-boot.py
+rootfs: linux $(IMAGE_GRUB_CONFIG) scripts/tools/prepare-image-boot.py
 endif
 
 rootfs-packages:
 	@printf '%s\n' $(ROOTFS_PACKAGES)
 
 rootfs: $(ROOTFS_PACKAGES) $(ROOTFS_RULES)
-rootfs: images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/lfs/assemble-rootfs.sh scripts/lfs/rootfs-content.py scripts/lfs/check-rootfs-elf.py
-	bash scripts/lfs/assemble-rootfs.sh
+rootfs: images/$(IMAGE)/image.mk $(IMAGE_PACKAGES) scripts/commands/assemble-rootfs.sh scripts/tools/rootfs-content.py scripts/tools/check-rootfs-elf.py
+	bash scripts/commands/assemble-rootfs.sh
 
 image: rootfs linux
-	bash scripts/lfs/make-image.sh
+	bash scripts/commands/make-image.sh
 
 run:
-	bash scripts/lfs/run-qemu.sh
+	bash scripts/commands/run-qemu.sh
 
 instance-create:
-	bash scripts/lfs/instance.sh create
+	bash scripts/commands/instance.sh create
 
 instance-remove:
-	bash scripts/lfs/instance.sh remove
+	bash scripts/commands/instance.sh remove

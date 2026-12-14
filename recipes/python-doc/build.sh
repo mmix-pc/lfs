@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
 
 version=3.14.7
 test "$(awk -F '\t' '$1 == "python" { print $3 }' "$project_root/recipes/python/sources.tsv")" = "$version"

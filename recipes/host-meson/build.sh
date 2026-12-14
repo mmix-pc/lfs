@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/python-package.sh"
+source "$(dirname "$0")/../../scripts/lib/python-package.sh"
 
 prepare_package host-meson meson meson
 # Both installations use the same CPU definitions and source adaptations.

@@ -39,7 +39,7 @@ export BOOT_MODE QEMU_MEMORY QEMU_CPUS IMAGE IMAGE_FORMATS DISK_SIZE_MIB INSTANC
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
 PROJECT_TARGETS := help fetch tools rootfs rootfs-packages image run instance-create instance-remove
-include scripts/package-deps.mk
+include scripts/make/package-deps.mk
 
 TARGET_CONFLICTS := $(sort $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)) $(filter $(PACKAGE_TARGETS),$(PACKAGE_EXTRA_TARGETS)))
 EXTRA_TARGET_DUPLICATES := $(foreach target,$(sort $(PACKAGE_EXTRA_TARGETS)),$(if $(word 2,$(filter $(target),$(PACKAGE_EXTRA_TARGETS))),$(target)))
@@ -62,7 +62,7 @@ help:
 	@printf 'Package extra targets: %s\n' '$(PACKAGE_EXTRA_TARGETS)'
 
 fetch:
-	bash scripts/fetch.sh
+	bash scripts/commands/fetch.sh
 
 tools: host-llvm host-qemu
 

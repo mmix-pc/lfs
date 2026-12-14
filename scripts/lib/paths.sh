@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034 # Callers consume the resolved paths.
 # Shared by the executable build scripts. Resolve paths before any tool changes directory.
-project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$project_root" || return 1
 
 WORK_DIR=$(realpath -ms -- "${WORK_DIR:-$project_root/work}")

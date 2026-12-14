@@ -82,7 +82,7 @@ def all_sources(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="validate all pins and print normalized TSV rows")
     archive = commands.add_parser("archive", help="read an archive pin owned by one package")

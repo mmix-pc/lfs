@@ -2,9 +2,9 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-source "$(dirname "$0")/paths.sh"
+source "$(dirname "$0")/../lib/paths.sh"
 # Validate every pin before changing caches or private checkouts.
-sources=$(python3 "$project_root/scripts/sources.py" list)
+sources=$(python3 "$project_root/scripts/tools/sources.py" list)
 mkdir -p "$DOWNLOADS_DIR"/{archives,git,locks} "$WORK_DIR/sources"
 
 # The lock covers creation, object transfer and publication of the pinned ref.

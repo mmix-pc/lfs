@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/shared-package.sh"
+source "$(dirname "$0")/../../scripts/lib/shared-package.sh"
 
 command -v m4 >/dev/null || { echo 'M4 requires a native m4 on PATH' >&2; exit 1; }
 prepare_package m4

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
+source "$(dirname "$0")/../../scripts/lib/gnu-package.sh"
 source "$(dirname "$0")/sdk.sh"
 
 source_dir="$WORK_DIR/sources/llvm"
@@ -83,7 +83,7 @@ for program in ld.lld llvm-ar llvm-mc; do
     test -x "$work/stage/usr/bin/$program"
 done
 (cd "$work/stage" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort) > "$work/inventory.txt"
-python3 "$project_root/scripts/lfs/rootfs-content.py" prepare \
+python3 "$project_root/scripts/tools/rootfs-content.py" prepare \
     --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
 previous=
 if [[ -L $package_dir/stage ]]; then

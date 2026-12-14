@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../paths.sh"
-source "$(dirname "$0")/locks.sh"
+source "$(dirname "$0")/../lib/paths.sh"
+source "$(dirname "$0")/../lib/locks.sh"
 
 mkdir -p "$BUILD_DIR/packages" "$IMAGE_BUILD_DIR"
 exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
@@ -20,14 +20,14 @@ if [[ -n "${ROOTFS_INFO_INDEX_TOOL:-}" ]]; then
 fi
 if [[ $BOOT_MODE == grub ]]; then
     package_lock kernel_lock linux shared
-    python3 "$project_root/scripts/lfs/prepare-image-boot.py" \
+    python3 "$project_root/scripts/tools/prepare-image-boot.py" \
         "${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}" \
         "${IMAGE_GRUB_CONFIG:-$project_root/images/$IMAGE/grub.cfg.in}" "$work/boot-input" "$IMAGE" \
         "$BUILD_DIR/packages/grub/stage/usr/lib/grub/mmix-qemu_virt/core.elf"
     release_build_lock kernel_lock
     options+=(--image-content "$work/boot-input")
 fi
-python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \
+python3 "$project_root/scripts/tools/rootfs-content.py" assemble \
     --build "$BUILD_DIR" \
     --recipes "$project_root/recipes" --output "$work" "${options[@]}" "${packages[@]}"
 
@@ -40,7 +40,7 @@ rootfs="$work/tree"
 [[ -x "$rootfs/init" && "$rootfs/init" -ef "$rootfs/usr/lib/systemd/systemd" ]] || {
     echo 'rootfs: unresolved systemd init' >&2; exit 1;
 }
-python3 "$project_root/scripts/lfs/check-rootfs-elf.py" "$rootfs" "$LLVM_PREFIX/bin/llvm-readelf"
+python3 "$project_root/scripts/tools/check-rootfs-elf.py" "$rootfs" "$LLVM_PREFIX/bin/llvm-readelf"
 
 ln -s "${work##*/}/tree" "$work/current"
 if [[ -e "$IMAGE_BUILD_DIR/rootfs" || -L "$IMAGE_BUILD_DIR/rootfs" ]]; then
