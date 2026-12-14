@@ -398,8 +398,8 @@ snapshots its selected kernel into a content-addressed `/boot` filename and
 renders its GRUB menu in the same private generation. Generated entries are
 recorded as `@image` in the rootfs manifest and pass the same collision, link
 and ELF checks as package content. Packaging copies that exact kernel (using
-reflink when available), GRUB core and QEMU firmware, generates all requested formats privately on the output
-filesystem, then atomically exchanges the complete directory. A failed build
+reflink when available) and GRUB core, generates all requested formats privately
+on the output filesystem, then atomically exchanges the complete directory. A failed build
 preserves the previous set; the replaced directory is removed after success.
 The kernel is a regular file, not a link to mutable shared build output.
 
@@ -455,7 +455,7 @@ bootpath require exactly one disk.
 
 Image assembly also installs a regular `/boot/grub/core.elf` from the selected
 GRUB package. The external `grub.elf` is a snapshot of this file. New publications
-boot from disk through the captured firmware; the external core is retained as
+boot from disk through QEMU's default firmware; the external core is retained as
 a build artifact, not supplied by the launcher. Packaging also copies that same
 core into the ESP at `/MMIX/GRUB/CORE.ELF`, checks the FAT filesystem, and
 reads the installed file back to verify its contents. The pinned MMIX firmware
@@ -468,11 +468,19 @@ assembled privately and published atomically with the rest of the image;
 packaging never installs boot records onto a host disk.
 
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
-recovery kernel, firmware and raw disk into `$(INSTANCE_DIR)/dev/`, creates
+recovery kernel and raw disk into `$(INSTANCE_DIR)/dev/`, creates
 `rootfs.qcow2` with a relative `base.raw` backing filename, and records artifact
 hashes, the root partition UUID, `gpt-ext4` disk layout, `grub-ext4` boot mode
 and `firmware-disk` boot method in version 4 `instance.json`. The GRUB core is
 inside the disk; new disk-boot instances do not copy an external grub.elf.
+
+Firmware belongs to the QEMU installation selected by `QEMU_PREFIX`. GRUB
+launches omit `-bios`, allowing QEMU to find its default `mmix-virt.bin`.
+Image publication and instance creation do not copy or hash firmware. Updating
+that QEMU installation can therefore change the firmware used by existing
+images and instances. Any previously copied `firmware.bin` or recorded firmware
+hash is unused and is not automatically removed. Direct recovery boot retains
+`-bios none`.
 
 Image `boot.json` version 3 explicitly records the boot method and ESP identity.
 Only version 3 image metadata and version 4 instance metadata are accepted.

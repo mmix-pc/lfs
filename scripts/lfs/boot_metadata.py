@@ -89,16 +89,12 @@ def create_instance(path, image, mode, root_device, boot_method):
         'base_sha256': digest(path / 'base.raw')
     }
     root_argument(metadata)
-    if mode == 'grub':
-        metadata['firmware_sha256'] = digest(path / 'firmware.bin')
     (path / 'instance.json').write_text(json.dumps(metadata, indent=2) + '\n')
 
 
-def verify_instance(path, boot_mode):
+def verify_instance(path):
     metadata = json.loads((path / 'instance.json').read_text())
     artifacts = [('vmlinux', 'kernel_sha256'), ('base.raw', 'base_sha256')]
-    if metadata['boot_mode'] == 'grub-ext4' and boot_mode == 'grub':
-        artifacts.append(('firmware.bin', 'firmware_sha256'))
     for name, key in artifacts:
         if digest(path / name) != metadata.get(key):
             raise ValueError(f'Instance snapshot changed: {name}')
@@ -122,7 +118,7 @@ if __name__ == '__main__':
         elif command == 'create-instance':
             create_instance(Path(sys.argv[2]), *sys.argv[3:])
         elif command == 'verify-instance':
-            verify_instance(Path(sys.argv[2]), sys.argv[3])
+            verify_instance(Path(sys.argv[2]))
         elif command == 'verify-backing':
             verify_backing(json.load(sys.stdin))
         else:

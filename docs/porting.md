@@ -6,7 +6,7 @@ The [replacement map](../manifests/lfs-replacements.tsv) assigns the Binutils, G
 
 The fetch script uses the [package-local source manifests](../recipes/) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
 
-The default boot path uses the QEMU MMIX firmware to load a GRUB ELF core from the disk ESP. GRUB reads the kernel and command line from the GPT ext4 root partition over virtio-mmio/virtio-blk; Systemd starts through /sbin/init. Image assembly snapshots its selected kernel and renders its own GRUB menu under /boot; the standard template lives in images/standard/grub.cfg.in. Firmware, GRUB and the recovery kernel are snapshotted per publication and instance. Direct kernel boot remains an explicit recovery mode; existing direct-boot instances keep their recorded boot mode.
+The default boot path uses the QEMU MMIX firmware to load a GRUB ELF core from the disk ESP. GRUB reads the kernel and command line from the GPT ext4 root partition over virtio-mmio/virtio-blk; Systemd starts through /sbin/init. Image assembly snapshots its selected kernel and renders its own GRUB menu under /boot; the standard template lives in images/standard/grub.cfg.in. GRUB and the recovery kernel are snapshotted per publication and instance; firmware is supplied by the selected QEMU installation. Direct kernel boot remains an explicit recovery mode; existing direct-boot instances keep their recorded boot mode.
 
 GRUB is built from the pinned MMIX Git fork on mmix/grub-2.14 with verified 2.14 release bootstrap inputs. Native build tools are excluded from production staging. The port runs GRUB on CPU 0 and releases secondary CPUs to Linux with their firmware register stacks and the final device tree. Disk-root boots with one, two and four CPUs have been verified. It requires at least 512 MiB RAM and boots Linux without an initrd; it does not implement grub-install or grub-mkimage platform backends.
 
@@ -21,8 +21,8 @@ whole-device boot have passed local validation. The pinned firmware also support
 loading /MMIX/GRUB/CORE.ELF from a FAT32 ESP. Disk-only startup to the systemd
 login prompt and probe-based reboot/poweroff have passed local validation.
 GRUB disk images include a FAT32 ESP containing the matching core. Public
-launchers boot new images and instances through firmware disk discovery; older
-metadata retains fw_cfg startup. Direct kernel recovery remains explicit.
+launchers boot images and instances through the selected QEMU installation's
+default firmware and disk discovery. Direct kernel recovery remains explicit.
 Firmware and GRUB can recover from a damaged primary GPT using a valid backup.
 The standard GRUB configuration adds the Linux gpt parameter to enable the
 independent kernel recovery path. Damaged-primary startup, reboot and poweroff

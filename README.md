@@ -28,9 +28,9 @@ The fetch step requires network access to populate a fresh cache. Package target
 
 Images are defined under [images/](images/). `IMAGE` defaults to `standard`; select another recipe with `make image IMAGE=<name>` or in `config/local.mk`. The same selection applies to `rootfs`, `rootfs-packages` and `run`.
 
-Run `make image` to build the selected packages and publish the GPT disk with its ext4 root filesystem, GRUB core, firmware and recovery kernel together in `$(OUT_DIR)/$(IMAGE)/`. The standard image includes its kernel and GRUB configuration under `/boot`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.
+Run `make image` to build the selected packages and publish the GPT disk with its ext4 root filesystem, GRUB core and recovery kernel together in `$(OUT_DIR)/$(IMAGE)/`. The standard image includes its kernel and GRUB configuration under `/boot`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.
 
-Run `make run` to boot from disk through the MMIX firmware and GRUB. GRUB reads the kernel and command line from the disk; Systemd runs as PID 1. Writes during this disposable run are discarded when QEMU exits. The current GRUB port uses one CPU and requires at least 512 MiB RAM. GPT disk packaging requires host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`), Util-linux (`sfdisk`), Dosfstools (`mkfs.fat`, `fsck.fat`) and Mtools (`mmd`, `mcopy`), without root privileges; `DISK_SIZE_MIB` defaults to 4096.
+Run `make run` to boot from disk through the selected QEMU installation's default MMIX firmware and GRUB. GRUB reads the kernel and command line from the disk; Systemd runs as PID 1. Writes during this disposable run are discarded when QEMU exits. The default is four virtual CPUs (`QEMU_CPUS=4`); GRUB requires at least 512 MiB RAM. GPT disk packaging requires host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`), Util-linux (`sfdisk`), Dosfstools (`mkfs.fat`, `fsck.fat`) and Mtools (`mmd`, `mcopy`), without root privileges; `DISK_SIZE_MIB` defaults to 4096.
 
 For persistent guest writes, create an independent instance:
 
@@ -42,7 +42,7 @@ make run INSTANCE=dev
 Direct kernel boot remains available for recovery. Build both formats with `make image IMAGE_FORMATS="ext4 initramfs"`, then use `make run BOOT_MODE=direct` for initramfs boot, or `make run INSTANCE=dev BOOT_MODE=direct` to boot the instance disk with its original external kernel.
 
 Instances live under `INSTANCE_DIR` (default `$(WORK_DIR)/instances`). Their
-firmware, GRUB core, recovery kernel and base disk are pinned at creation; guest writes persist in a qcow2
+GRUB core, recovery kernel and base disk are pinned at creation; guest writes persist in a qcow2
 layer. Rebuilding an image does not update existing instances. Run
 `systemctl poweroff` as root in the guest to shut down and exit QEMU.
 `make instance-remove INSTANCE=dev`

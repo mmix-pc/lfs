@@ -15,7 +15,7 @@ if [[ $BOOT_MODE == grub ]]; then
     metadata=$(python3 "$project_root/scripts/lfs/boot_metadata.py" image "$IMAGE_OUT_DIR/boot.json")
     IFS=$'\t' read -r image_mode disk_file _root_device _boot_method <<< "$metadata"
     [[ $image_mode == grub ]] || { echo 'Image was not built for GRUB' >&2; exit 1; }
-    artifacts=(firmware.bin "$disk_file")
+    artifacts=("$disk_file")
 else
     artifacts=(vmlinux rootfs.cpio.gz)
 fi
@@ -32,7 +32,7 @@ common=(-m "${QEMU_MEMORY:-4G}" -smp "${QEMU_CPUS:-4}" -display none
     -chardev "stdio,id=console,signal=off" -serial chardev:console -monitor none)
 if [[ $BOOT_MODE == grub ]]; then
     exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
-        -machine virt,graphics=off -bios firmware.bin \
+        -machine virt,graphics=off \
         -drive "if=none,id=root,file=$disk_file,format=raw,snapshot=on" \
         -device virtio-blk-device,drive=root,bootindex=0
 else

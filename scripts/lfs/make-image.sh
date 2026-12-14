@@ -44,9 +44,6 @@ if [[ $BOOT_MODE == grub ]]; then
     done
     cp --reflink=auto -- "$rootfs/boot/vmlinux" "$publication/vmlinux"
     cp --reflink=auto -- "$rootfs/boot/grub/core.elf" "$publication/grub.elf"
-    firmware="$QEMU_PREFIX/share/qemu/mmix-virt.bin"
-    [[ -s "$firmware" ]] || fail "missing MMIX firmware: $firmware; run make qemu"
-    cp --reflink=auto -- "$firmware" "$publication/firmware.bin"
 else
     # Snapshot only the published kernel, excluding concurrent Kbuild writes.
     [[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
