@@ -22,6 +22,8 @@
 
 # Guest memory; the GRUB port requires at least 512 MiB.
 # QEMU_MEMORY := 4G
+# Virtual CPUs; keep within the guest kernel CONFIG_NR_CPUS limit.
+# QEMU_CPUS := 4
 
 # Target userspace packages: optimization 0/1/2/3/s and debug information yes/no.
 # TARGET_OPTIMIZATION := 2

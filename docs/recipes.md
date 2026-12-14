@@ -522,5 +522,16 @@ kernels remain confined to that instance's overlay; image rebuilds do not
 replace them. For guest kernel installation, atomic menu activation, serial
 rollback and direct-kernel recovery, see [Updating an instance kernel](kernel-updates.md).
 The workflow retains a known-good entry and matching modules; it does not
-provide automatic whole-system upgrades. The current GRUB port requires one
-CPU and at least 512 MiB RAM.
+provide automatic whole-system upgrades. The current GRUB port requires at
+least 512 MiB RAM.
+
+QEMU launch resources are configurable with `QEMU_MEMORY` (default `4G`) and
+`QEMU_CPUS` (default `4`) through Make arguments or `config/local.mk`. For example,
+`make run INSTANCE=dev QEMU_CPUS=2` requests two virtual CPUs. These settings
+apply to image and instance launches, including explicit direct recovery boot;
+they do not change the image or instance snapshots. The guest kernel's
+`CONFIG_NR_CPUS` must accommodate the requested CPU count. GRUB executes on
+CPU 0 and hands all CPUs to Linux. Firmware-to-GRUB-to-Linux boot has been
+validated with one, two and four CPUs. Existing instances retain their captured
+GRUB; instances created before SMP support require `QEMU_CPUS=1` until their
+boot artifacts are updated or the instances are recreated.

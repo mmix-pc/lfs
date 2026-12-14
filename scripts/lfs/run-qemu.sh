@@ -28,11 +28,11 @@ done
 
 # Relative filenames also support configured paths containing QEMU delimiters.
 cd "$IMAGE_OUT_DIR"
-common=(-m "${QEMU_MEMORY:-4G}" -display none
+common=(-m "${QEMU_MEMORY:-4G}" -smp "${QEMU_CPUS:-4}" -display none
     -chardev "stdio,id=console,signal=off" -serial chardev:console -monitor none)
 if [[ $BOOT_MODE == grub ]]; then
     exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
-        -machine virt,graphics=off -smp 1 -bios firmware.bin \
+        -machine virt,graphics=off -bios firmware.bin \
         -drive "if=none,id=root,file=$disk_file,format=raw,snapshot=on" \
         -device virtio-blk-device,drive=root,bootindex=0
 else

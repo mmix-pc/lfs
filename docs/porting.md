@@ -8,7 +8,7 @@ The fetch script uses the [package-local source manifests](../recipes/) and [hos
 
 The default boot path uses the QEMU MMIX firmware to load a GRUB ELF core from the disk ESP. GRUB reads the kernel and command line from the GPT ext4 root partition over virtio-mmio/virtio-blk; Systemd starts through /sbin/init. Image assembly snapshots its selected kernel and renders its own GRUB menu under /boot; the standard template lives in images/standard/grub.cfg.in. Firmware, GRUB and the recovery kernel are snapshotted per publication and instance. Direct kernel boot remains an explicit recovery mode; existing direct-boot instances keep their recorded boot mode.
 
-GRUB is built from the pinned MMIX Git fork on mmix/grub-2.14 with verified 2.14 release bootstrap inputs. Native build tools are excluded from production staging. The current port supports one CPU, at least 512 MiB RAM and disk-root Linux without an initrd; it does not implement grub-install or grub-mkimage platform backends.
+GRUB is built from the pinned MMIX Git fork on mmix/grub-2.14 with verified 2.14 release bootstrap inputs. Native build tools are excluded from production staging. The port runs GRUB on CPU 0 and releases secondary CPUs to Linux with their firmware register stacks and the final device tree. Disk-root boots with one, two and four CPUs have been verified. It requires at least 512 MiB RAM and boots Linux without an initrd; it does not implement grub-install or grub-mkimage platform backends.
 
 The MMIX GRUB core includes the GPT partition parser and initializes it before
 loading filesystem modules. It uses the firmware bootpath to select a disk and

@@ -71,13 +71,13 @@ case "$1" in
         "$qemu_img" info --output=json -f qcow2 rootfs.qcow2 | \
             python3 "$project_root/scripts/lfs/boot_metadata.py" verify-backing
         # Direct boot remains an explicit recovery path using the pinned kernel.
-        common=(-m "${QEMU_MEMORY:-4G}" -display none
+        common=(-m "${QEMU_MEMORY:-4G}" -smp "${QEMU_CPUS:-4}" -display none
             -chardev "stdio,id=console,signal=off" -serial chardev:console -monitor none
             -drive "if=none,id=root,file=rootfs.qcow2,format=qcow2"
             -device "virtio-blk-device,drive=root,bootindex=0")
         if [[ $mode == grub-ext4 && $BOOT_MODE == grub ]]; then
             exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
-                -machine virt,graphics=off -smp 1 -bios firmware.bin
+                -machine virt,graphics=off -bios firmware.bin
         else
             exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
                 -machine virt,elf-startup=platform,graphics=off -bios none \
