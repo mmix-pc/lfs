@@ -1,4 +1,7 @@
 IMAGE_NAMES := $(sort $(patsubst images/%/image.mk,%,$(wildcard images/*/image.mk)))
+
+# Package-only commands do not consume or validate image configuration.
+ifneq ($(filter rootfs rootfs-packages image run instance-create instance-remove,$(MAKECMDGOALS)),)
 ifneq ($(words $(IMAGE)),1)
 $(error Select exactly one IMAGE)
 endif
@@ -55,3 +58,5 @@ instance-create:
 
 instance-remove:
 	bash scripts/commands/instance.sh remove
+
+endif

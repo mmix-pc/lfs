@@ -35,7 +35,7 @@ is an error. Standalone host/kernel recipes use `workspace_begin` and their
 explicit package lock; image/instance workflows use `image_begin`, which also
 validates image and boot settings. Call initialization before changing directory
 so relative library paths remain valid. Relative directory overrides are resolved
-against the project root.
+against the project root. Package-only Make commands do not load image settings.
 
 | Library | Contract |
 | --- | --- |
