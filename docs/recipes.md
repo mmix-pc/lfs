@@ -6,6 +6,13 @@ root Makefile. Source pins live in `recipes/<name>/sources.tsv` and adaptations
 in `recipes/<name>/patches/`. The upstream LFS baseline and host-tool pins remain
 in `manifests/`.
 
+Host-executed tools use the `host-` prefix, including `host-llvm` (the cross
+SDK) and `host-qemu`. Their build targets use the same names as their recipe
+directories. They do not provide production rootfs content. `make tools`
+aggregates these two host packages. Their build and installation paths remain
+unchanged, including the upstream SDK's incremental state. Target package
+builds consume the configured SDK without implicitly rebuilding it.
+
 ## Workspace layout
 
 `WORK_DIR` defaults to `$(CURDIR)/work`. Make and direct script invocations use

@@ -24,6 +24,8 @@ make tools
 make linux
 ```
 
+`make tools` builds the host packages `host-llvm` and `host-qemu`; each can also be built separately. These tools run on the host and are not included in the target rootfs.
+
 The fetch step requires network access to populate a fresh cache. Package targets can then use the cached sources and the MMIX toolchain.
 
 Images are defined under [images/](images/). `IMAGE` defaults to `standard`; select another recipe with `make image IMAGE=<name>` or in `config/local.mk`. The same selection applies to `rootfs`, `rootfs-packages` and `run`.

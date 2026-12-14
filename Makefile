@@ -38,7 +38,7 @@ export LLVM_PREFIX QEMU_PREFIX LINUX_SOURCE JOBS ROOT_PASSWORD_HASH_FILE
 export BOOT_MODE QEMU_MEMORY QEMU_CPUS IMAGE IMAGE_FORMATS DISK_SIZE_MIB INSTANCE_DIR INSTANCE
 export TARGET_OPTIMIZATION TARGET_DEBUG USER_PASSWORD_HASH_FILE
 
-PROJECT_TARGETS := help fetch tools llvm qemu rootfs rootfs-packages image run instance-create instance-remove
+PROJECT_TARGETS := help fetch tools rootfs rootfs-packages image run instance-create instance-remove
 include scripts/package-deps.mk
 
 TARGET_CONFLICTS := $(sort $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)) $(filter $(PACKAGE_TARGETS),$(PACKAGE_EXTRA_TARGETS)))
@@ -64,13 +64,7 @@ help:
 fetch:
 	bash scripts/fetch.sh
 
-tools: llvm qemu
-
-llvm:
-	bash scripts/tools/build-llvm.sh
-
-qemu:
-	bash scripts/tools/build-qemu.sh
+tools: host-llvm host-qemu
 
 include images/images.mk
 

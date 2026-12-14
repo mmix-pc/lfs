@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "$0")/../paths.sh"
+source "$(dirname "$0")/../../scripts/paths.sh"
 mkdir -p "$BUILD_DIR/tools/qemu"
 cd "$BUILD_DIR/tools/qemu"
 
