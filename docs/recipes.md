@@ -519,5 +519,8 @@ external kernel for recovery. Without INSTANCE, direct mode requires the
 published initramfs. Version 1 `direct-ext4` instances remain supported and are
 never automatically migrated. Guest edits to GRUB configuration or installed
 kernels remain confined to that instance's overlay; image rebuilds do not
-replace them. Automated guest kernel installation and menu update tooling are
-not provided. The current GRUB port requires one CPU and at least 512 MiB RAM.
+replace them. For guest kernel installation, atomic menu activation, serial
+rollback and direct-kernel recovery, see [Updating an instance kernel](kernel-updates.md).
+The workflow retains a known-good entry and matching modules; it does not
+provide automatic whole-system upgrades. The current GRUB port requires one
+CPU and at least 512 MiB RAM.
