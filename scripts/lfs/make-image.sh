@@ -58,7 +58,7 @@ else
     exec {kernel_lock}>&-
 fi
 chmod 0644 "$publication/"*
-python3 "$project_root/scripts/lfs/disk_layout.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
+python3 "$project_root/scripts/lfs/boot_metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"
 chmod 0644 "$publication/boot.json"
 
 declare -A selected=()

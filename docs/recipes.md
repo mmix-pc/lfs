@@ -475,12 +475,13 @@ and `firmware-disk` boot method in version 4 `instance.json`. The GRUB core is
 inside the disk; new disk-boot instances do not copy an external grub.elf.
 
 Image `boot.json` version 3 explicitly records the boot method and ESP identity.
-Version 1 and 2 images remain readable, and their GRUB instances retain the
-external fw_cfg core. Version 1 and 2 instances retain whole-device ext4 and
-`/dev/vda`; version 3 instances retain GPT and their existing boot method.
-Neither old publications nor existing instances are silently migrated, even if
-an old disk already contains an ESP. Invalid new boot metadata is rejected;
-a failed firmware disk boot never falls back to an external core or kernel.
+Only version 3 image metadata and version 4 instance metadata are accepted.
+Direct-boot GPT instances also use version 4, with `boot_method=direct`.
+Older or missing image metadata requires rebuilding the image; older instances
+must be recreated after preserving any guest data. Existing publications and
+instances are never automatically migrated or deleted. Explicit direct boot
+remains available for recovery with current metadata. A failed firmware disk
+boot never falls back to an external core or kernel.
 
 The snapshots are read-only regular files copied with reflink when supported.
 Creation is atomic, refuses an existing instance and does not implicitly build an image. Build cleanup must
@@ -516,8 +517,7 @@ retain their creation-time recovery kernel and base; a rebuilt image does not
 update an existing instance.
 `make run INSTANCE=dev BOOT_MODE=direct` bypasses GRUB and uses the pinned
 external kernel for recovery. Without INSTANCE, direct mode requires the
-published initramfs. Version 1 `direct-ext4` instances remain supported and are
-never automatically migrated. Guest edits to GRUB configuration or installed
+published initramfs. Guest edits to GRUB configuration or installed
 kernels remain confined to that instance's overlay; image rebuilds do not
 replace them. For guest kernel installation, atomic menu activation, serial
 rollback and direct-kernel recovery, see [Updating an instance kernel](kernel-updates.md).
