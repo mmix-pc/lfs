@@ -32,8 +32,11 @@ the selected image recipe.
 
 Image publication snapshots the core and QEMU firmware alongside the disk.
 The firmware loads `grub.elf` through `fw_cfg`; GRUB loads the Linux kernel
-and command line from disk. New instances pin these boot artifacts and use
-an independent writable overlay. `BOOT_MODE=direct` selects recovery with
+and command line from disk. The core includes GPT parsing before module loading
+and selects `(hd0,gpt1)` for the single-partition image, falling back to `(hd0)`
+for legacy whole-device filesystems. This does not implement firmware disk boot.
+New instances pin these boot artifacts and use an independent writable overlay.
+`BOOT_MODE=direct` selects recovery with
 the creation-time external kernel. No PC boot sector or UEFI installation is
 performed. The current port supports one CPU, at least 512 MiB RAM, modern
 virtio-mmio and disk-root Linux without an initrd. MMIX `grub-install` and
