@@ -46,6 +46,8 @@ The former `WORK_DIR/install` and `BUILD_DIR/tools` locations are not migrated
 or removed automatically. Initialize new build directories after this layout
 change: LLVM state, CMake and Meson caches record absolute paths. Old installed
 SDKs or QEMU remain selectable through explicit LLVM_PREFIX or QEMU_PREFIX.
+A legacy llvm-tools publication symlink must be preserved elsewhere before
+rebuilding into its new persistent package directory.
 
 ## Sources
 
@@ -99,12 +101,18 @@ fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 The target `llvm-tools` and `clang` recipes share the LLVM pin in
 `recipes/host-llvm/sources.tsv` with the host SDK. The upstream
 `build-linux-native-tools.py` owns the persistent build in
-`BUILD_DIR/tools/llvm-native` and publishes to `WORK_DIR/install/llvm-native`.
-Subsequent invocations use incremental mode and discard the replaced installation.
+`BUILD_DIR/packages/llvm-tools/build` and publishes its target installation to
+`BUILD_DIR/packages/llvm-tools/provider`. Subsequent invocations use incremental
+mode and discard the replaced provider installation. The package selects its
+production stage into a separate generation under `llvm-tools/`; an atomic
+`stage` link publishes that generation. Production metadata and matching Clang
+inputs refer through the same link, while consumers pin the selected generation.
+Superseded generations are retired through the shared package reader lock;
+`build/`, `provider/` and `sdk/` remain stable across publications.
 LLVM uses upstream Release/assertion settings independently of
 `TARGET_OPTIMIZATION` and `TARGET_DEBUG`. Neither recipe rebuilds or modifies the
 selected SDK. SDKs outside `WORK_DIR/host` are copied to the private
-`WORK_DIR/install/llvm-native-sdk` before invoking the upstream driver, which
+`BUILD_DIR/packages/llvm-tools/sdk` before invoking the upstream driver, which
 requires a lock beside its SDK. This keeps external inputs read-only.
 
 `llvm-tools` stages the selected binary utilities and snapshots matching Clang

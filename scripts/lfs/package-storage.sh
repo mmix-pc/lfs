@@ -17,14 +17,20 @@ collect_retired_packages() (
         [[ -f "$entry" && ! -L "$entry" ]] || continue
         IFS= read -r -d '' retired < "$entry" || continue
         # The queue contains exact superseded paths, never directory patterns.
-        [[ ${retired%/*} == "$root" && ${retired##*/} != .* ]] || continue
+        [[ $retired == "$root/"* && $retired != "$root/".* ]] || continue
+        parent=${retired%/*}
+        if [[ $parent != "$root" ]]; then
+            # Persistent package roots retire only their publication generations.
+            [[ ${parent%/*} == "$root" && ${retired##*/} == generation.* ]] || continue
+        fi
         if [[ ! -e "$retired" && ! -L "$retired" ]]; then
             rm -- "$entry"
             continue
         fi
         [[ -d "$retired" && ! -L "$retired" ]] || continue
+        [[ $(realpath -e -- "$retired") == "$retired" ]] || continue
         referenced=false
-        for publication in "$root/"*; do
+        for publication in "$root/"* "$root/"*/stage; do
             [[ -L "$publication" ]] || continue
             target=$(realpath -m -- "$publication") || return 1
             if [[ "$target" == "$retired" || "$target" == "$retired/"* ]]; then

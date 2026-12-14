@@ -4,8 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 source "$(dirname "$0")/sdk.sh"
 
-mkdir -p "$BUILD_DIR/packages" "$BUILD_DIR/tools" "$WORK_DIR/install"
-exec {lock}>"$BUILD_DIR/packages/.llvm-native.lock"
+mkdir -p "$BUILD_DIR/packages"
+exec {lock}>"$BUILD_DIR/packages/.llvm-tools.lock"
 flock --exclusive "$lock"
 source_dir="$WORK_DIR/sources/llvm"
 # shellcheck disable=SC2154 # paths.sh initializes project_root.
@@ -16,8 +16,19 @@ if [[ ! $revision =~ ^[0-9a-f]{40}$ || $(git -C "$source_dir" rev-parse HEAD) !=
     exit 1
 fi
 
-native_work="$BUILD_DIR/tools/llvm-native"
-provider="$WORK_DIR/install/llvm-native"
+package_dir="$BUILD_DIR/packages/llvm-tools"
+# Old publication symlinks must not redirect persistent incremental state.
+if [[ -L $package_dir ]]; then
+    echo 'Legacy llvm-tools publication: preserve it separately before rebuilding.' >&2
+    exit 1
+fi
+mkdir -p "$package_dir"
+if [[ -e $package_dir/stage && ! -L $package_dir/stage ]]; then
+    echo 'Legacy llvm-tools stage: preserve it separately before rebuilding.' >&2
+    exit 1
+fi
+native_work="$package_dir/build"
+provider="$package_dir/provider"
 mode=full
 if [[ -f $native_work/state/build.json ]]; then
     mode=incremental
@@ -27,7 +38,7 @@ jobs=${JOBS:-4}
 if (( jobs > 4 )); then
     jobs=4
 fi
-sdk=$(native_sdk)
+sdk=$(native_sdk "$package_dir")
 args=(--sdk "$sdk" --build-dir "$native_work"
     --prefix "$provider" --mode "$mode" --jobs "$jobs")
 if [[ -e $provider ]]; then
@@ -36,7 +47,7 @@ fi
 # LLVM uses its upstream build policy independently of target package flags.
 python3 "$source_dir/llvm/utils/mmix/build-linux-native-tools.py" "${args[@]}"
 
-work=$(mktemp -d "$BUILD_DIR/packages/llvm-tools-build.XXXXXX")
+work=$(mktemp -d "$package_dir/generation.XXXXXX")
 mkdir -p "$work/stage/usr/bin" "$work/clang-input/usr/bin" "$work/clang-input/usr/lib/clang"
 for program in llvm-ar llvm-ranlib llvm-nm llvm-objcopy llvm-strip llvm-objdump \
     llvm-readobj llvm-readelf llvm-size llvm-strings llvm-cxxfilt llvm-symbolizer \
@@ -70,4 +81,23 @@ cp "$provider/usr/share/mmix/linux-native-tools.json" "$work/native-tools.json"
 printf '%s\n' "$revision" > "$work/source-revision"
 
 package=llvm-tools
-publish_package ld.lld llvm-ar llvm-mc
+# Keep incremental state stable while publishing the complete selected stage.
+for program in ld.lld llvm-ar llvm-mc; do
+    test -x "$work/stage/usr/bin/$program"
+done
+(cd "$work/stage" && find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort) > "$work/inventory.txt"
+python3 "$project_root/scripts/lfs/rootfs-content.py" prepare \
+    --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
+previous=
+if [[ -L $package_dir/stage ]]; then
+    previous=$(dirname "$(realpath -e "$package_dir/stage")")
+fi
+for content in rootfs rootfs-manifest.tsv rootfs-selection.json inventory.txt \
+    clang-input native-tools.json source-revision; do
+    if [[ ! -L $package_dir/$content ]]; then
+        ln -s "stage/../$content" "$package_dir/$content"
+    fi
+done
+ln -s "${work##*/}/stage" "$work/publication"
+mv -Tf "$work/publication" "$package_dir/stage"
+retire_package_build "$previous"

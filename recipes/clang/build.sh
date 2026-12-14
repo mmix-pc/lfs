@@ -4,9 +4,9 @@ set -euo pipefail
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
 mkdir -p "$BUILD_DIR/packages"
-exec {lock}>"$BUILD_DIR/packages/.llvm-native.lock"
+exec {lock}>"$BUILD_DIR/packages/.llvm-tools.lock"
 flock --exclusive "$lock"
-provider=$(realpath -e "$BUILD_DIR/packages/llvm-tools")
+provider=$(dirname "$(realpath -e "$BUILD_DIR/packages/llvm-tools/stage")")
 work=$(mktemp -d "$BUILD_DIR/packages/clang-build.XXXXXX")
 mkdir -p "$work/stage/etc/clang"
 
