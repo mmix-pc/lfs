@@ -1,2 +1,2 @@
 name	kind	version	url	algorithm	digest	revision
-llvm	git	-	https://github.com/mmix-pc/llvm-project.git	-	-	f3a468c084b8e86df6efc5bd570ace38f9e0ef8b
+llvm	git	-	https://github.com/mmix-pc/llvm-project.git	-	-	16fe387056da26df1f96e5a2bd23449afbe850ec
