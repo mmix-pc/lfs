@@ -41,9 +41,20 @@ def read_image(path):
     if mode not in ('grub', 'direct'):
         raise ValueError('Unsupported image boot mode')
     if metadata.get('version') == 1:
-        return mode, 'rootfs.ext4', '/dev/vda'
+        return mode, 'rootfs.ext4', '/dev/vda', 'fw-cfg' if mode == 'grub' else 'direct'
     if metadata.get('version') == 2 and metadata.get('disk_file') == 'disk.img':
-        return mode, 'disk.img', root_argument(metadata)
+        return mode, 'disk.img', root_argument(metadata), 'fw-cfg' if mode == 'grub' else 'direct'
+    if metadata.get('version') == 3 and metadata.get('disk_file') == 'disk.img':
+        method = metadata.get('boot_method')
+        if method != ('firmware-disk' if mode == 'grub' else 'direct'):
+            raise ValueError('Invalid image boot method')
+        if mode == 'grub':
+            esp = metadata.get('esp', {})
+            if (esp.get('partition') != 1 or esp.get('filesystem') != 'fat32'
+                    or esp.get('loader') != ESP_LOADER
+                    or str(uuid.UUID(esp.get('partuuid', ''))) != esp.get('partuuid')):
+                raise ValueError('Invalid ESP metadata')
+        return mode, 'disk.img', root_argument(metadata), method
     raise ValueError('Unsupported image boot metadata')
 
 
@@ -52,9 +63,14 @@ def read_instance(path):
     mode, version = metadata.get('boot_mode'), metadata.get('version')
     if (version == 1 and mode == 'direct-ext4'
             or version == 2 and mode in ('direct-ext4', 'grub-ext4')):
-        return mode, '/dev/vda'
+        return mode, '/dev/vda', 'fw-cfg' if mode == 'grub-ext4' else 'direct'
     if version == 3 and mode in ('direct-ext4', 'grub-ext4'):
-        return mode, root_argument(metadata)
+        return mode, root_argument(metadata), 'fw-cfg' if mode == 'grub-ext4' else 'direct'
+    if version == 4 and mode in ('direct-ext4', 'grub-ext4'):
+        method = metadata.get('boot_method')
+        if method != ('firmware-disk' if mode == 'grub-ext4' else 'direct'):
+            raise ValueError('Invalid instance boot method')
+        return mode, root_argument(metadata), method
     raise ValueError('Unsupported instance metadata')
 
 
@@ -71,7 +87,8 @@ if __name__ == '__main__':
             image, mode = sys.argv[2:]
             if mode not in ('grub', 'direct'):
                 raise ValueError('Unsupported image boot mode')
-            metadata = {'version': 2, 'boot_mode': mode, 'disk_layout': 'gpt-ext4',
+            metadata = {'version': 3, 'boot_mode': mode, 'disk_layout': 'gpt-ext4',
+                        'boot_method': 'firmware-disk' if mode == 'grub' else 'direct',
                         'disk_file': 'disk.img', 'root_partuuid': image_uuid(image, 'root')}
             if mode == 'grub':
                 metadata['esp'] = {'partition': 1, 'filesystem': 'fat32',

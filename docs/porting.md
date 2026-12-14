@@ -6,19 +6,23 @@ The [replacement map](../manifests/lfs-replacements.tsv) assigns the Binutils, G
 
 The fetch script uses the [package-local source manifests](../recipes/) and [host tool pins](../manifests/tools.tsv). For the MMIX cross-toolchain, Clang supplies the compiler role of GCC, LLVM tools and LLD supply the required Binutils roles, and LLVM libc supplies the target C library. The two Glibc patches apply to the upstream Glibc source. The pinned Linux fork supplies MMIX kernel support and its matching UAPI headers. The pinned QEMU fork provides the MMIX host emulator as an additional project input.
 
-The default boot path uses the QEMU MMIX firmware to load a GRUB ELF core. GRUB reads the kernel and command line from the GPT ext4 root partition over virtio-mmio/virtio-blk; Systemd starts through /sbin/init. Image assembly snapshots its selected kernel and renders its own GRUB menu under /boot; the standard template lives in images/standard/grub.cfg.in. Firmware, GRUB and the recovery kernel are snapshotted per publication and instance. Direct kernel boot remains an explicit recovery mode; existing direct-boot instances keep their recorded boot mode.
+The default boot path uses the QEMU MMIX firmware to load a GRUB ELF core from the disk ESP. GRUB reads the kernel and command line from the GPT ext4 root partition over virtio-mmio/virtio-blk; Systemd starts through /sbin/init. Image assembly snapshots its selected kernel and renders its own GRUB menu under /boot; the standard template lives in images/standard/grub.cfg.in. Firmware, GRUB and the recovery kernel are snapshotted per publication and instance. Direct kernel boot remains an explicit recovery mode; existing direct-boot instances keep their recorded boot mode.
 
 GRUB is built from the pinned MMIX Git fork on mmix/grub-2.14 with verified 2.14 release bootstrap inputs. Native build tools are excluded from production staging. The current port supports one CPU, at least 512 MiB RAM and disk-root Linux without an initrd; it does not implement grub-install or grub-mkimage platform backends.
 
 The MMIX GRUB core includes the GPT partition parser and initializes it before
-loading filesystem modules. It selects the first GPT partition when present and
-retains the whole-device fallback only for verified unpartitioned filesystems. Image-owned boot content
+loading filesystem modules. It uses the firmware bootpath to select a disk and
+locates a unique /boot/grub/grub.cfg without assuming a partition number.
+Legacy fw_cfg handoffs require one disk; verified whole-device filesystems
+remain supported. Image-owned boot content
 uses a PARTUUID root argument; Linux GPT support is built in. GPT startup to the
 systemd login prompt, probe-based reboot/persistence/recovery and legacy
 whole-device boot have passed local validation. The pinned firmware also supports
 loading /MMIX/GRUB/CORE.ELF from a FAT32 ESP. Disk-only startup to the systemd
 login prompt and probe-based reboot/poweroff have passed local validation.
-Production images and launchers still use fw_cfg pending ESP integration.
+GRUB disk images include a FAT32 ESP containing the matching core. Public
+launchers boot new images and instances through firmware disk discovery; older
+metadata retains fw_cfg startup. Direct kernel recovery remains explicit.
 Firmware and GRUB can recover from a damaged primary GPT using a valid backup.
 The standard GRUB configuration adds the Linux gpt parameter to enable the
 independent kernel recovery path. Damaged-primary startup, reboot and poweroff

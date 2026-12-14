@@ -13,9 +13,14 @@ exec {publication_lock}>"$OUT_DIR/.image-locks/$IMAGE"
 flock --shared "$publication_lock"
 if [[ $BOOT_MODE == grub ]]; then
     metadata=$(python3 "$project_root/scripts/lfs/disk_layout.py" image "$IMAGE_OUT_DIR/boot.json")
-    IFS=$'\t' read -r image_mode disk_file _root_device <<< "$metadata"
+    IFS=$'\t' read -r image_mode disk_file _root_device boot_method <<< "$metadata"
     [[ $image_mode == grub ]] || { echo 'Image was not built for GRUB' >&2; exit 1; }
-    artifacts=(grub.elf firmware.bin "$disk_file")
+    artifacts=(firmware.bin "$disk_file")
+    boot_args=()
+    if [[ $boot_method == fw-cfg ]]; then
+        artifacts+=(grub.elf)
+        boot_args=(-fw_cfg "name=opt/mmix/kernel,file=grub.elf")
+    fi
 else
     artifacts=(vmlinux rootfs.cpio.gz)
 fi
@@ -33,9 +38,9 @@ common=(-m "${QEMU_MEMORY:-4G}" -display none
 if [[ $BOOT_MODE == grub ]]; then
     exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
         -machine virt,graphics=off -smp 1 -bios firmware.bin \
-        -fw_cfg name=opt/mmix/kernel,file=grub.elf \
+        "${boot_args[@]}" \
         -drive "if=none,id=root,file=$disk_file,format=raw,snapshot=on" \
-        -device virtio-blk-device,drive=root
+        -device virtio-blk-device,drive=root,bootindex=0
 else
     exec "$QEMU_PREFIX/bin/qemu-system-mmix" "${common[@]}" \
         -machine virt,elf-startup=platform,graphics=off -bios none \

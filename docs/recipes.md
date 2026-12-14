@@ -454,35 +454,43 @@ disk. It does not depend on partition order. Legacy fw_cfg handoffs without
 bootpath require exactly one disk.
 
 Image assembly also installs a regular `/boot/grub/core.elf` from the selected
-GRUB package. The external `grub.elf` is a snapshot of this file. Current launchers
-still supply that external payload through fw_cfg. Packaging also copies that same core into the ESP at `/MMIX/GRUB/CORE.ELF`, checks the FAT filesystem, and
+GRUB package. The external `grub.elf` is a snapshot of this file. New publications
+boot from disk through the captured firmware; the external core is retained as
+a build artifact, not supplied by the launcher. Packaging also copies that same
+core into the ESP at `/MMIX/GRUB/CORE.ELF`, checks the FAT filesystem, and
 reads the installed file back to verify its contents. The pinned MMIX firmware
 can load this file directly from disk; the ESP is a native MMIX firmware boot
 partition and does not imply UEFI support. Kernel images, GRUB modules and the
 menu remain on ext4. The ESP is not automatically mounted inside the guest.
-Switching public launchers and instance boot modes to firmware disk boot remains
-separate work. The ESP is
+Launchers select the root disk with bootindex=0 and supply no external GRUB,
+kernel, initramfs or kernel command line for firmware disk boot. The ESP is
 assembled privately and published atomically with the rest of the image;
 packaging never installs boot records onto a host disk.
 
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
-recovery kernel, GRUB core, firmware and raw disk into `$(INSTANCE_DIR)/dev/`,
-creates `rootfs.qcow2` with a relative `base.raw` backing filename, and records
-artifact hashes, the root partition UUID, `gpt-ext4` disk layout and `grub-ext4`
-boot mode in version 3 `instance.json`. Version 1 and 2 instances retain their
-whole-device ext4 layout and `/dev/vda` root argument; they are never converted
-in place. Image `boot.json` version 2 identifies `disk.img` and its root partition;
-version 1 publications remain readable for legacy instance creation.
-The snapshots are read-only
-regular files copied with reflink when supported. Creation is atomic, refuses an
-existing instance and does not implicitly build an image. Build cleanup must
+recovery kernel, firmware and raw disk into `$(INSTANCE_DIR)/dev/`, creates
+`rootfs.qcow2` with a relative `base.raw` backing filename, and records artifact
+hashes, the root partition UUID, `gpt-ext4` disk layout, `grub-ext4` boot mode
+and `firmware-disk` boot method in version 4 `instance.json`. The GRUB core is
+inside the disk; new disk-boot instances do not copy an external grub.elf.
+
+Image `boot.json` version 3 explicitly records the boot method and ESP identity.
+Version 1 and 2 images remain readable, and their GRUB instances retain the
+external fw_cfg core. Version 1 and 2 instances retain whole-device ext4 and
+`/dev/vda`; version 3 instances retain GPT and their existing boot method.
+Neither old publications nor existing instances are silently migrated, even if
+an old disk already contains an ESP. Invalid new boot metadata is rejected;
+a failed firmware disk boot never falls back to an external core or kernel.
+
+The snapshots are read-only regular files copied with reflink when supported.
+Creation is atomic, refuses an existing instance and does not implicitly build an image. Build cleanup must
 not delete INSTANCE_DIR. It defaults to `$(WORK_DIR)/instances`, outside BUILD_DIR.
 Set INSTANCE_DIR outside WORK_DIR when guest data must outlive that workspace.
 
 `make run INSTANCE=dev` validates the snapshots and backing file, locks that
-instance exclusively, and starts its firmware and GRUB core. GRUB reads
+instance exclusively, and starts its captured boot chain. GRUB reads
 `/boot/grub/grub.cfg` and the selected kernel from the instance disk, with
-`root=PARTUUID=<uuid> rw rootwait` and no initramfs. Required block, filesystem and
+`root=PARTUUID=<uuid> rw rootwait gpt` and no initramfs. Required block, filesystem and
 devtmpfs drivers are built into the kernel; `/sbin/init` selects Systemd. IMAGE
 is used at creation, not to refresh artifacts on later runs. With no INSTANCE,
 `make run` boots the published disk with QEMU's disposable snapshot layer;

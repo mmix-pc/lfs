@@ -31,10 +31,14 @@ The package supplies reusable GRUB binaries; kernel and menu policy belong to
 the selected image recipe.
 
 Image publication snapshots the core and QEMU firmware alongside the disk.
-The firmware loads `grub.elf` through `fw_cfg`; GRUB loads the Linux kernel
+The firmware loads the core from the disk ESP; GRUB loads the Linux kernel
 and command line from disk. The core includes GPT parsing before module loading
-and selects `(hd0,gpt1)` for the single-partition image, falling back to `(hd0)`
-for legacy whole-device filesystems. This does not implement firmware disk boot.
+and discovers a unique `/boot/grub/grub.cfg` on the firmware-selected disk,
+independent of disk numbering or partition order. Legacy fw_cfg handoffs require
+a single disk and retain verified whole-device filesystem support. Image packaging
+also installs the core in a FAT32 ESP at `/MMIX/GRUB/CORE.ELF` for the MMIX firmware disk-boot
+contract. New images and instances use firmware disk boot; legacy metadata
+retains the external fw_cfg payload.
 New instances pin these boot artifacts and use an independent writable overlay.
 `BOOT_MODE=direct` selects recovery with
 the creation-time external kernel. No PC boot sector or UEFI installation is
