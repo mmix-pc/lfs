@@ -72,14 +72,18 @@ for format in "${formats[@]}"; do
             ;;
         ext4)
             disk_size=${DISK_SIZE_MIB:-4096}
-            if [[ ! $disk_size =~ ^[1-9][0-9]{0,6}$ ]] || (( disk_size < 66 )); then
-                fail 'DISK_SIZE_MIB must be an integer of at least 66'
+            if [[ ! $disk_size =~ ^[1-9][0-9]{0,6}$ ]]; then
+                fail 'DISK_SIZE_MIB must be a positive integer'
             fi
+            filesystem_size=$(python3 "$project_root/scripts/lfs/disk_layout.py" \
+                filesystem-size "$disk_size" "$BOOT_MODE")
+            boot_args=()
+            [[ $BOOT_MODE != grub ]] || boot_args+=("$publication/grub.elf")
             python3 "$project_root/scripts/lfs/make-ext4.py" \
                 "$rootfs" "$generation/manifest.tsv" "$publication/rootfs.ext4" \
-                "$((disk_size - 2))"
+                "$filesystem_size"
             python3 "$project_root/scripts/lfs/make-gpt.py" \
-                "$publication/rootfs.ext4" "$publication/disk.img" "$IMAGE" "$disk_size"
+                "$publication/rootfs.ext4" "$publication/disk.img" "$IMAGE" "$disk_size" "${boot_args[@]}"
             ;;
         *) fail "unknown image format: $format" ;;
     esac

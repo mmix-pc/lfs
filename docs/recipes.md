@@ -424,13 +424,17 @@ and requesting only `initramfs` with `BOOT_MODE=direct` removes an older disk ou
 retain both. Failed packaging preserves the previous complete set.
 
 `rootfs.ext4` remains a standalone filesystem image. `disk.img` wraps that
-filesystem in GPT with a protective MBR, primary and backup tables, and one
-Linux filesystem partition starting at 1 MiB. Both use QEMU's `raw` format;
-launchers attach `disk.img`, not the standalone filesystem. `DISK_SIZE_MIB`
-sets the total disk capacity (default 4096, minimum 66). The filesystem is two
-MiB smaller, leaving space at both ends for alignment and GPT metadata.
-Host `mke2fs`, `debugfs`, `e2fsck`, `sfdisk` and `dd` populate and verify these
-artifacts without mounting or privileged operations. A filesystem that cannot
+filesystem in GPT with a protective MBR and primary and backup tables. GRUB
+images place a 64 MiB FAT32 EFI System Partition (ESP) at 1 MiB as partition 1,
+followed by the ext4 root filesystem at 65 MiB as partition 2. Both use QEMU's
+`raw` format; launchers attach `disk.img`, not the standalone filesystem. `DISK_SIZE_MIB`
+sets the total disk capacity (default 4096, minimum 130 for GRUB). The root
+filesystem is 66 MiB smaller, reserving 64 MiB for the ESP and two MiB for
+alignment and GPT metadata. Direct-boot ext4 images omit the ESP and retain the
+66 MiB minimum and two MiB overhead.
+Host E2fsprogs (`mke2fs`, `debugfs`, `e2fsck`), Util-linux (`sfdisk`), Dosfstools
+(`mkfs.fat`, `fsck.fat`), Mtools (`mmd`, `mcopy`) and `dd` populate and verify
+these artifacts without mounting or privileged operations. A filesystem that cannot
 contain the payload fails publication. Production modes, links and device metadata
 are applied; UID/GID are normalized to 0:0, as for the initramfs. Guest tmpfiles
 rules establish runtime directories and the lfs user's home ownership. An empty
@@ -438,22 +442,28 @@ machine-id is initialized separately by each instance. The ext4 lost+found
 directory is filesystem-generated content. The initial empty fstab is valid for
 the kernel-mounted read/write root and Systemd's API filesystem mounts.
 
-Disk and root-partition GUIDs are deterministic UUIDs derived from IMAGE and
+Disk, root-partition and ESP GUIDs are deterministic UUIDs derived from IMAGE and
 remain stable across publications of that image. An instance preserves its
 snapshot's GUIDs across restarts. Do not attach multiple copies of the same image
 to one guest: their PARTUUID identities would be ambiguous. The kernel includes
 GPT support. The standard GRUB menu adds `gpt` so Linux can discover the root
 partition from a valid backup when the primary GPT is damaged; this does not
-repair the disk. GRUB includes GPT parsing in its core and selects partition one
-before loading modules, avoiding a dependency on a module stored inside an
-unreadable partition.
+repair the disk. GRUB includes GPT and ext4 support in its core, maps the
+firmware bootpath to its disk, and requires a unique /boot/grub/grub.cfg on that
+disk. It does not depend on partition order. Legacy fw_cfg handoffs without
+bootpath require exactly one disk.
 
 Image assembly also installs a regular `/boot/grub/core.elf` from the selected
 GRUB package. The external `grub.elf` is a snapshot of this file. Current launchers
-still supply that external payload through fw_cfg. The pinned firmware supports
-loading `/MMIX/GRUB/CORE.ELF` from a FAT32 ESP, but production images do not yet
-include that partition; enabling firmware disk boot requires separate image and
-launcher integration.
+still supply that external payload through fw_cfg. Packaging also copies that same core into the ESP at `/MMIX/GRUB/CORE.ELF`, checks the FAT filesystem, and
+reads the installed file back to verify its contents. The pinned MMIX firmware
+can load this file directly from disk; the ESP is a native MMIX firmware boot
+partition and does not imply UEFI support. Kernel images, GRUB modules and the
+menu remain on ext4. The ESP is not automatically mounted inside the guest.
+Switching public launchers and instance boot modes to firmware disk boot remains
+separate work. The ESP is
+assembled privately and published atomically with the rest of the image;
+packaging never installs boot records onto a host disk.
 
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
 recovery kernel, GRUB core, firmware and raw disk into `$(INSTANCE_DIR)/dev/`,
