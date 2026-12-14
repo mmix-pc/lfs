@@ -2,6 +2,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
+source "$(dirname "$0")/locks.sh"
 
 fail() {
     echo "image: $*" >&2
@@ -46,12 +47,11 @@ if [[ $BOOT_MODE == grub ]]; then
 else
     # Snapshot only the published kernel, excluding concurrent Kbuild writes.
     [[ -d "$BUILD_DIR/packages" ]] || fail 'missing kernel build; run make linux'
-    exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
-    flock --shared "$kernel_lock"
+    package_lock kernel_lock linux shared
     kernel="${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}"
     [[ -s "$kernel" ]] || fail 'missing published kernel; run make linux'
     cp --reflink=auto -- "$kernel" "$publication/vmlinux"
-    exec {kernel_lock}>&-
+    release_build_lock kernel_lock
 fi
 chmod 0644 "$publication/"*
 python3 "$project_root/scripts/lfs/boot_metadata.py" metadata "$IMAGE" "$BOOT_MODE" > "$publication/boot.json"

@@ -10,6 +10,8 @@ Keep external LLVM, Linux and QEMU inputs read-only. Use WORK_DIR as the default
 
 Preserve existing user work and concurrent edits. Discuss material changes to scope, stack, layout or dependencies before proceeding. Stage or commit only under explicit user instruction. Use Conventional Commits. Remote repository creation, pushing and deployment each require an explicit request and authorization.
 
+Use scripts/lfs/locks.sh for package and shared build-directory locks. The common package helper acquires the recipe lock automatically; standalone recipes must acquire it explicitly. Keep project package locks separate from upstream locks, retain lock files after release and follow the acquisition order documented in docs/recipes.md.
+
 Network access to projects under https://github.com/mmix-pc/ does not require additional authorization. This exception does not authorize pushing, remote repository creation or deployment, and does not extend to other destinations or secondary downloads.
 
 Official LFS documentation, package source archives and patches may be downloaded without additional authorization. Use the official documentation and the source/patch URLs listed for the selected LFS baseline, including redirects needed to retrieve those materials. Verify pinned checksums for source archives and patches before publishing them to the shared cache. This exception does not cover unlisted dependencies or unrelated secondary downloads.

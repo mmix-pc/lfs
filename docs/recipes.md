@@ -116,7 +116,8 @@ selected SDK. SDKs outside `WORK_DIR/host` are copied to the private
 requires a lock beside its SDK. This keeps external inputs read-only.
 
 `llvm-tools` stages the selected binary utilities and snapshots matching Clang
-inputs under a shared build lock. `clang` publishes those inputs into its own
+inputs under its exclusive package lock. `clang` reads those inputs under a
+shared `llvm-tools` package lock and publishes them into its own
 stage. These snapshots remain independent of later upstream publications. The
 upstream installation and its ownership manifest are build inputs, not a rootfs.
 
@@ -139,6 +140,30 @@ The common package helper holds a per-package build lock and a shared lock on
 `BUILD_DIR/packages/.package-lifecycle.lock` while reading dependencies. Rootfs
 assembly takes the same shared lock. Different packages can build concurrently.
 One-off readers of package stages must also hold that shared lock.
+
+Package locks use `scripts/lfs/locks.sh` and live under
+`BUILD_DIR/packages/.package-locks/<package>`. The common package helper acquires
+the recipe's exclusive lock automatically, including when `build.sh` runs
+directly. Recipes using only `paths.sh` acquire their lock explicitly with
+`package_lock descriptor name [shared|exclusive] [wait|nonblock]`. Defaults are
+exclusive access and waiting; the host SDK recipe fails immediately if busy.
+Linux and `linux-headers` use separate locks for their separate output trees.
+Image kernel readers use the same `linux` lock in shared mode.
+
+Use `directory_lock descriptor path` for an existing shared build directory,
+as Systemd does for its pinned configured tree. `release_build_lock descriptor`
+closes an early-release descriptor; otherwise process exit releases it.
+Descriptors are inherited by children. Lock files remain in place after use;
+unlinking a lock could let two processes lock different inodes for one resource.
+Upstream SDK locks remain upstream-owned and separate from package locks.
+
+Acquire the recipe's own package lock before its lifecycle reader lock, then
+any additional resource lock. Cross-package locks follow the dependency
+direction (currently Clang to LLVM tools); a provider must not lock its consumers.
+Do not acquire the same package lock twice or upgrade a shared lock in place.
+Cleanup's lifecycle-exclusive attempt remains nonblocking. Download, image,
+instance and lifecycle locks retain their separate scopes. Stop old build and
+image-reader processes before adopting a changed lock namespace.
 
 After successful publication, `publish_package` queues only the exact directory
 replaced by the package link. It closes its shared-lock descriptor and attempts

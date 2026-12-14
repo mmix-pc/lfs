@@ -8,8 +8,7 @@ configured=$(realpath -e "$BUILD_DIR/packages/systemd-prereqs")
 IFS= read -r host_bin < "$configured/host-bin"
 export PATH="$host_bin:$PATH"
 
-exec {lock}<"$configured"
-flock --exclusive "$lock"
+directory_lock lock "$configured"
 ninja -C "$configured/obj" -j "${JOBS:-4}" \
     systemd systemctl systemd-executor systemd-journald udevadm systemd-tmpfiles
 

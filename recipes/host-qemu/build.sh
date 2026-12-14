@@ -2,9 +2,9 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/paths.sh"
+source "$(dirname "$0")/../../scripts/lfs/locks.sh"
 mkdir -p "$BUILD_DIR/packages/host-qemu"
-exec {lock}>"$BUILD_DIR/packages/.host-qemu.lock"
-flock --exclusive "$lock"
+package_lock lock host-qemu
 cd "$BUILD_DIR/packages/host-qemu"
 
 "$WORK_DIR/sources/qemu/configure" --target-list=mmix-softmmu \

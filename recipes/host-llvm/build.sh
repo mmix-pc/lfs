@@ -2,6 +2,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/paths.sh"
+source "$(dirname "$0")/../../scripts/lfs/locks.sh"
 prefix="$WORK_DIR/host/llvm"
 
 if [[ $LLVM_PREFIX != "$prefix" ]]; then
@@ -18,11 +19,7 @@ builder="$WORK_DIR/sources/llvm/llvm/utils/mmix/build-linux-toolchain.py"
 work="$BUILD_DIR/packages/host-llvm"
 managed="$WORK_DIR/host/llvm-managed"
 mkdir -p "$BUILD_DIR/packages" "$WORK_DIR/host"
-exec {lock}>"$BUILD_DIR/packages/.host-llvm.lock"
-flock --exclusive --nonblock "$lock" || {
-    echo "Another SDK update is using $BUILD_DIR" >&2
-    exit 1
-}
+package_lock lock host-llvm exclusive nonblock
 
 mode=full
 if [[ -f $work/state/build.json ]]; then

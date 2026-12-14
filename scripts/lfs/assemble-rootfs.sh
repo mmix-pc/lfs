@@ -2,6 +2,7 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../paths.sh"
+source "$(dirname "$0")/locks.sh"
 
 mkdir -p "$BUILD_DIR/packages" "$IMAGE_BUILD_DIR"
 exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
@@ -18,13 +19,12 @@ if [[ -n "${ROOTFS_INFO_INDEX_TOOL:-}" ]]; then
     options+=(--info-index-tool "$ROOTFS_INFO_INDEX_TOOL")
 fi
 if [[ $BOOT_MODE == grub ]]; then
-    exec {kernel_lock}>"$BUILD_DIR/packages/.linux-build.lock"
-    flock --shared "$kernel_lock"
+    package_lock kernel_lock linux shared
     python3 "$project_root/scripts/lfs/prepare-image-boot.py" \
         "${IMAGE_KERNEL:-$BUILD_DIR/packages/linux/boot/vmlinux}" \
         "${IMAGE_GRUB_CONFIG:-$project_root/images/$IMAGE/grub.cfg.in}" "$work/boot-input" "$IMAGE" \
         "$BUILD_DIR/packages/grub/stage/usr/lib/grub/mmix-qemu_virt/core.elf"
-    exec {kernel_lock}>&-
+    release_build_lock kernel_lock
     options+=(--image-content "$work/boot-input")
 fi
 python3 "$project_root/scripts/lfs/rootfs-content.py" assemble \

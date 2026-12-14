@@ -4,9 +4,6 @@ set -euo pipefail
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 source "$(dirname "$0")/sdk.sh"
 
-mkdir -p "$BUILD_DIR/packages"
-exec {lock}>"$BUILD_DIR/packages/.llvm-tools.lock"
-flock --exclusive "$lock"
 source_dir="$WORK_DIR/sources/llvm"
 # shellcheck disable=SC2154 # paths.sh initializes project_root.
 revision=$(awk -F '\t' '$1 == "llvm" { print $7 }' "$project_root/recipes/host-llvm/sources.tsv")

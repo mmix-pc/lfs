@@ -2,9 +2,9 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/paths.sh"
+source "$(dirname "$0")/../../scripts/lfs/locks.sh"
 mkdir -p "$BUILD_DIR/packages"
-exec {lock}>"$BUILD_DIR/packages/.linux-headers.lock"
-flock --exclusive "$lock"
+package_lock lock linux-headers
 
 # Export UAPI headers without building a kernel or requiring the target SDK.
 make -C "$LINUX_SOURCE" ARCH=mmix O="$BUILD_DIR/packages/linux-headers" \

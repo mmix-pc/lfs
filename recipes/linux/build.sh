@@ -2,12 +2,12 @@
 set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/paths.sh"
+source "$(dirname "$0")/../../scripts/lfs/locks.sh"
 src=$LINUX_SOURCE
 prefix=$LLVM_PREFIX
 object_dir="$BUILD_DIR/packages/linux"
 mkdir -p "$BUILD_DIR/packages"
-exec {lock}>"$BUILD_DIR/packages/.linux-build.lock"
-flock --exclusive "$lock"
+package_lock lock linux
 
 # Host compiler drivers locate ld.lld through PATH during an LLVM build.
 export PATH="$PATH:$prefix/bin"

@@ -3,9 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lfs/gnu-package.sh"
 
-mkdir -p "$BUILD_DIR/packages"
-exec {lock}>"$BUILD_DIR/packages/.llvm-tools.lock"
-flock --exclusive "$lock"
+package_lock lock llvm-tools shared
 provider=$(dirname "$(realpath -e "$BUILD_DIR/packages/llvm-tools/stage")")
 work=$(mktemp -d "$BUILD_DIR/packages/clang-build.XXXXXX")
 mkdir -p "$work/stage/etc/clang"

@@ -1,10 +1,9 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2154 # paths.sh and the recipe provide build paths and package.
 
-mkdir -p "$BUILD_DIR/packages/.package-locks"
+source "$(dirname "${BASH_SOURCE[0]}")/locks.sh"
 package_build_name=$(basename "$(dirname "$0")")
-exec {package_writer}>"$BUILD_DIR/packages/.package-locks/$package_build_name"
-flock --exclusive "$package_writer"
+package_lock package_writer "$package_build_name"
 exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"
 flock --shared "$package_reader"
 
