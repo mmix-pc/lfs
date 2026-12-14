@@ -442,15 +442,18 @@ Disk and root-partition GUIDs are deterministic UUIDs derived from IMAGE and
 remain stable across publications of that image. An instance preserves its
 snapshot's GUIDs across restarts. Do not attach multiple copies of the same image
 to one guest: their PARTUUID identities would be ambiguous. The kernel includes
-GPT support. GRUB includes GPT parsing in its core and selects partition one
+GPT support. The standard GRUB menu adds `gpt` so Linux can discover the root
+partition from a valid backup when the primary GPT is damaged; this does not
+repair the disk. GRUB includes GPT parsing in its core and selects partition one
 before loading modules, avoiding a dependency on a module stored inside an
 unreadable partition.
 
 Image assembly also installs a regular `/boot/grub/core.elf` from the selected
-GRUB package. The external `grub.elf` is a snapshot of this file. Current firmware
-still requires that external payload through fw_cfg; reading the core from disk
-in firmware is deferred until the MMIX firmware gains that capability. GPT
-partition parsing in GRUB does not validate the future firmware implementation.
+GRUB package. The external `grub.elf` is a snapshot of this file. Current launchers
+still supply that external payload through fw_cfg. The pinned firmware supports
+loading `/MMIX/GRUB/CORE.ELF` from a FAT32 ESP, but production images do not yet
+include that partition; enabling firmware disk boot requires separate image and
+launcher integration.
 
 `make instance-create INSTANCE=dev IMAGE=standard` snapshots the published
 recovery kernel, GRUB core, firmware and raw disk into `$(INSTANCE_DIR)/dev/`,

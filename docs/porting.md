@@ -12,12 +12,17 @@ GRUB is built from the pinned MMIX Git fork on mmix/grub-2.14 with verified 2.14
 
 The MMIX GRUB core includes the GPT partition parser and initializes it before
 loading filesystem modules. It selects the first GPT partition when present and
-retains the whole-device fallback for existing images. Image-owned boot content
+retains the whole-device fallback only for verified unpartitioned filesystems. Image-owned boot content
 uses a PARTUUID root argument; Linux GPT support is built in. GPT startup to the
 systemd login prompt, probe-based reboot/persistence/recovery and legacy
-whole-device boot have passed local validation. The firmware still
-loads the core through fw_cfg, so disk-resident firmware bootloader discovery
-remains a separate upstream capability.
+whole-device boot have passed local validation. The pinned firmware also supports
+loading /MMIX/GRUB/CORE.ELF from a FAT32 ESP. Disk-only startup to the systemd
+login prompt and probe-based reboot/poweroff have passed local validation.
+Production images and launchers still use fw_cfg pending ESP integration.
+Firmware and GRUB can recover from a damaged primary GPT using a valid backup.
+The standard GRUB configuration adds the Linux gpt parameter to enable the
+independent kernel recovery path. Damaged-primary startup, reboot and poweroff
+have passed probe validation; none of these stages repairs the partition table.
 
 | Component | MMIX selection | Status |
 | --- | --- | --- |
