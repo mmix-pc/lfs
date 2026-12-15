@@ -146,6 +146,13 @@ the configured SDK; they do not implicitly rebuild it through a Make dependency.
 The LFS baseline, replacement map and exclusion list are reference records, not build-input
 fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 
+QEMU declares `host-python-build-tools` as a native dependency and explicitly
+uses its Python interpreter. Upstream creates its own build venv, inheriting
+Setuptools and Wheel from that retained helper generation. Its bundled
+wheels supply the remaining required Python tooling with downloads disabled;
+the recipe does not require a manually prepared Python environment. Pip caches
+stay under `TMP_DIR`.
+
 The target `llvm-tools` and `clang` recipes share the LLVM pin in
 `recipes/host-llvm/sources.tsv` with the host SDK. The upstream
 `build-linux-native-tools.py` owns the persistent build in
