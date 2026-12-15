@@ -1,2 +1,2 @@
 name	kind	version	url	algorithm	digest	revision
-qemu	git	-	https://github.com/mmix-pc/qemu.git	-	-	9015170663e43d90b9bccb4fca7316408fdc2957
+qemu	git	-	https://github.com/mmix-pc/qemu.git	-	-	fdd56604edbf3a14ac9c3e43042f6aa58fb0a30f
