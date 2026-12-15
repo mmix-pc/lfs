@@ -3,6 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lib/paths.sh"
 source "$(dirname "$0")/../../scripts/lib/locks.sh"
+source "$(dirname "$0")/../../scripts/lib/package-storage.sh"
 
 workspace_begin
 src=$LINUX_SOURCE
@@ -10,6 +11,7 @@ prefix=$LLVM_PREFIX
 object_dir="$BUILD_DIR/packages/linux"
 mkdir -p "$BUILD_DIR/packages"
 package_lock lock linux
+package_build_begin linux "$object_dir/.built" "$object_dir/boot" "$object_dir/boot/vmlinux"
 
 # Host compiler drivers locate ld.lld through PATH during an LLVM build.
 export PATH="$PATH:$prefix/bin"
@@ -92,3 +94,4 @@ publication=$(mktemp "$object_dir/boot/.vmlinux.XXXXXX")
 install -m 0644 "$object_dir/vmlinux" "$publication"
 mv -fT -- "$publication" "$object_dir/boot/vmlinux"
 publication=
+package_build_complete

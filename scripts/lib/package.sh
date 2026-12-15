@@ -14,6 +14,10 @@ package_begin() {
     fi
     workspace_begin || return
     package_lock package_writer "$1" || return
+    package_build_begin "$1" "$BUILD_DIR/packages/$1/stage/../.built" \
+        "$BUILD_DIR/packages/$1/stage" "$BUILD_DIR/packages/$1/rootfs" \
+        "$BUILD_DIR/packages/$1/rootfs-manifest.tsv" \
+        "$BUILD_DIR/packages/$1/rootfs-selection.json" || return
     if ! exec {package_reader}>"$BUILD_DIR/packages/.package-lifecycle.lock"; then
         release_build_lock package_writer
         return 1

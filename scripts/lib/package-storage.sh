@@ -4,6 +4,29 @@
 # Functions consume BUILD_DIR, package/work and the lifecycle reader descriptor.
 # Publication selects production content before atomically replacing its link.
 
+# Call with the package's exclusive lock held. This is a completion marker,
+# not an input cache: changes to source, configuration or dependencies are manual.
+package_build_begin() {
+    local name=$1 marker=$2 directory=$3 artifact complete=true
+    shift 3
+    package_build_marker=$marker
+    [[ -f $marker && -d $directory ]] || complete=false
+    for artifact; do
+        [[ -e $artifact ]] || complete=false
+    done
+    if [[ ${PACKAGE_REBUILD:-} != "$name" && $complete == true ]]; then
+        printf 'Skipping %s: already built.\n' "$name"
+        exit 0
+    fi
+    # A failed forced rebuild must not leave a reusable success marker.
+    rm -f -- "$marker"
+}
+
+package_build_complete() {
+    # Completion checks hold the same lock, so an empty marker needs no rename.
+    : > "${package_build_marker:?Package build was not initialized}"
+}
+
 collect_retired_packages() (
     # Use a fresh descriptor: closing our reader must not unlock child readers.
     exec {collector}>"$BUILD_DIR/packages/.package-lifecycle.lock"
@@ -81,5 +104,6 @@ publish_package() {
         --package "$package" --rules "$project_root/recipes/$package/rootfs.list" --work "$work"
     ln -s "${work##*/}" "$work/current"
     mv -Tf "$work/current" "$BUILD_DIR/packages/$package"
+    package_build_complete
     retire_package_build "$previous"
 }

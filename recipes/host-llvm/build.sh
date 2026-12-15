@@ -3,6 +3,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/../../scripts/lib/paths.sh"
 source "$(dirname "$0")/../../scripts/lib/locks.sh"
+source "$(dirname "$0")/../../scripts/lib/package-storage.sh"
 
 workspace_begin
 prefix="$WORK_DIR/host/llvm"
@@ -22,6 +23,9 @@ work="$BUILD_DIR/packages/host-llvm"
 managed="$WORK_DIR/host/llvm-managed"
 mkdir -p "$BUILD_DIR/packages" "$WORK_DIR/host"
 package_lock lock host-llvm exclusive nonblock
+package_build_begin host-llvm "$work/.built" "$prefix" \
+    "$prefix/bin/clang" "$prefix/bin/ld.lld" \
+    "$prefix/sysroots/mmix-unknown-linux/usr/lib/libc.a"
 
 mode=full
 if [[ -f $work/state/build.json ]]; then
@@ -43,6 +47,7 @@ python3 "$builder" "${args[@]}"
 
 # Publish the default path only after upstream validation and installation pass.
 if [[ -L $prefix && $(readlink "$prefix") == llvm-managed ]]; then
+    package_build_complete
     exit 0
 fi
 publication=$(mktemp -d "$WORK_DIR/host/.llvm-link.XXXXXX")
@@ -54,3 +59,4 @@ else
     mv -Tf "$publication/llvm" "$prefix"
     rmdir "$publication"
 fi
+package_build_complete

@@ -31,7 +31,8 @@ before using workspace paths or preparing sources. This resolves the workspace,
 changes to the project root and acquires the package and lifecycle reader locks.
 The recipe identity selects dependency metadata and locks; the source owner and
 published package name can differ. A second `package_begin` in the same shell
-is an error. Standalone host/kernel recipes use `workspace_begin` and their
+is an error. It exits successfully when a completed publication can be reused.
+Standalone host/kernel recipes use `workspace_begin` and their
 explicit package lock; image/instance workflows use `image_begin`, which also
 validates image and boot settings. Call initialization before changing directory
 so relative library paths remain valid. Relative directory overrides are resolved
@@ -40,7 +41,7 @@ against the project root. Package-only Make commands do not load image settings.
 | Library | Contract |
 | --- | --- |
 | `paths.sh` | `resolve_paths` sets path variables; `workspace_begin` also creates temporary storage, exports TMPDIR and changes cwd; `image_begin` adds image validation and paths. |
-| `package.sh` | Composes neutral helpers; `package_begin` sets `package_build_name` and owns package/lifecycle descriptors. |
+| `package.sh` | Composes neutral helpers; `package_begin` checks completion under the package lock and initializes build/lifecycle state when work is needed. |
 | `package-sources.sh` | `cached_archive` verifies and prints a cache path; `unpack_package` sets `package` and `work` and extracts sources; `prepare_package` also applies local patches. |
 | `package-storage.sh` | `publish_package` consumes `package` and `work/stage`, creates production metadata and publishes atomically; retirement protects active readers. |
 | `patches.sh` | Validates and applies the selected local patch series to a supplied source directory. |
@@ -176,6 +177,26 @@ resource headers. The virtual `development` package groups the compiler,
 linker/tools, development files and existing build utilities.
 
 ## Build and runtime dependencies
+
+### Completed builds
+
+The common package entry skips recipes with a `.built` marker, a stage directory
+and publication metadata. There is no input fingerprint or timestamp-based
+invalidation: source, SDK, configuration and dependency changes require an
+explicit rebuild. Existing unmarked builds are not adopted automatically.
+
+Markers live beside `stage/` in published generations, outside target filesystem
+content. SDK, QEMU and Linux keep theirs in persistent build directories and
+check installed tools or the published kernel. External LLVM SDKs remain
+read-only inputs and are validated on each invocation.
+
+`package_build_begin` checks and invalidates the marker under the package lock;
+`package_build_complete` writes it after successful publication. The common
+publication helper and special SDK/kernel/LLVM-tool publication paths use the
+same functions. Failed rebuilds leave no reusable marker, so normal invocations
+retry. Direct recipe invocations perform the same completion check.
+
+### Dependency declarations
 
 `build.sh` follows the package's upstream build system. Recipes producing rootfs
 content install the complete upstream result into a private `stage/`, use the

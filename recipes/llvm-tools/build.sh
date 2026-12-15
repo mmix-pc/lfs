@@ -99,4 +99,5 @@ for content in rootfs rootfs-manifest.tsv rootfs-selection.json inventory.txt \
 done
 ln -s "${work##*/}/stage" "$work/publication"
 mv -Tf "$work/publication" "$package_dir/stage"
+package_build_complete
 retire_package_build "$previous"
