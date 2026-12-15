@@ -31,7 +31,7 @@ export MAKEINFO="$BUILD_DIR/packages/host-texinfo/stage/usr/bin/makeinfo"
 
 make -j "${JOBS:-4}"
 make DESTDIR="$work/stage" install
-rm -- "$work/stage/usr/lib/"{libcom_err,libe2p,libext2fs,libss}.a
+rm -f -- "$work/stage/usr/lib/"{libcom_err,libe2p,libext2fs,libss}.a
 gzip -d "$work/stage/usr/share/info/libext2fs.info.gz"
 "$MAKEINFO" -o "$work/stage/usr/share/info/com_err.info" "$work/src/lib/et/com_err.texinfo"
 
