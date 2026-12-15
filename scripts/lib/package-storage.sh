@@ -15,7 +15,7 @@ package_build_begin() {
         [[ -e $artifact ]] || complete=false
     done
     if [[ ${PACKAGE_REBUILD:-} != "$name" && $complete == true ]]; then
-        printf 'Skipping %s: already built.\n' "$name"
+        printf 'Skipping %s: already built (use make %s-rebuild to rebuild).\n' "$name" "$name"
         exit 0
     fi
     # A failed forced rebuild must not leave a reusable success marker.

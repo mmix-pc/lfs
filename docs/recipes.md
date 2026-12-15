@@ -178,23 +178,42 @@ linker/tools, development files and existing build utilities.
 
 ## Build and runtime dependencies
 
-### Completed builds
+### Completed builds and explicit rebuilds
 
-The common package entry skips recipes with a `.built` marker, a stage directory
-and publication metadata. There is no input fingerprint or timestamp-based
-invalidation: source, SDK, configuration and dependency changes require an
-explicit rebuild. Existing unmarked builds are not adopted automatically.
+Every discovered recipe automatically has `<package>` and `<package>-rebuild`
+targets. The normal target checks its declared dependencies, then skips the
+recipe when its `.built` marker, stage directory and publication metadata exist.
+`make e2fsprogs-rebuild` runs that recipe again while checking its dependencies
+normally. Normal and rebuild goals for the same package share one Make node,
+including parallel invocations; neither force state nor a second execution is
+propagated to dependencies. Select additional `-rebuild` goals explicitly when
+dependent packages also need rebuilding. Auxiliary commands such as
+`linux-headers` are not package recipes and do not acquire automatic rebuild
+aliases or completion markers.
 
-Markers live beside `stage/` in published generations, outside target filesystem
-content. SDK, QEMU and Linux keep theirs in persistent build directories and
-check installed tools or the published kernel. External LLVM SDKs remain
-read-only inputs and are validated on each invocation.
+There is no input fingerprint or timestamp-based invalidation. Source pins,
+patches, recipe scripts, SDKs, build configuration (including local password
+hashes), selection rules and dependency changes require explicit rebuilds of
+affected packages. For example, `make base-files-rebuild image` refreshes local
+account settings and then packages the image. Checks detect missing publication
+directories and metadata, not edits or deletion of individual staged files.
+Existing outputs without markers are built once before they can be skipped.
 
-`package_build_begin` checks and invalidates the marker under the package lock;
-`package_build_complete` writes it after successful publication. The common
-publication helper and special SDK/kernel/LLVM-tool publication paths use the
-same functions. Failed rebuilds leave no reusable marker, so normal invocations
-retry. Direct recipe invocations perform the same completion check.
+The marker lives beside `stage/` in the published generation, outside target
+filesystem content. SDK, QEMU and Linux keep theirs in their persistent package
+build directory and check their installed tools or published kernel as well.
+External LLVM SDKs remain read-only inputs and are validated on each invocation.
+`-rebuild` reruns the recipe; it does not delete upstream incremental build state.
+
+`package_build_begin` checks and invalidates the marker under the exclusive
+package lock; `package_build_complete` writes it only after successful publication.
+The common `publish_package` does this automatically. Special SDK, kernel and
+LLVM-tool publication paths call the same functions explicitly. A failed rebuild
+leaves no reusable success marker, so a subsequent normal invocation retries.
+Generation-based recipes retain their previous publication until a new one is
+successfully published. Concurrent normal invocations wait
+and reuse the completed result; the SDK retains its existing nonblocking lock.
+Direct `bash recipes/<package>/build.sh` calls perform the same completion check.
 
 ### Dependency declarations
 

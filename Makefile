@@ -42,6 +42,7 @@ PROJECT_TARGETS := help fetch tools rootfs rootfs-packages image run instance-cr
 include scripts/make/package-deps.mk
 
 TARGET_CONFLICTS := $(sort $(filter $(PROJECT_TARGETS),$(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)) $(filter $(PACKAGE_TARGETS),$(PACKAGE_EXTRA_TARGETS)))
+TARGET_CONFLICTS += $(filter $(PROJECT_TARGETS) $(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS),$(PACKAGE_REBUILD_TARGETS))
 EXTRA_TARGET_DUPLICATES := $(foreach target,$(sort $(PACKAGE_EXTRA_TARGETS)),$(if $(word 2,$(filter $(target),$(PACKAGE_EXTRA_TARGETS))),$(target)))
 
 ifneq ($(TARGET_CONFLICTS),)
@@ -53,12 +54,13 @@ $(error Package extra targets declared more than once: $(strip $(EXTRA_TARGET_DU
 endif
 
 PACKAGE_EXTRA_TARGETS := $(sort $(PACKAGE_EXTRA_TARGETS))
-.PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS) $(PACKAGE_EXTRA_TARGETS)
+.PHONY: $(PROJECT_TARGETS) $(PACKAGE_TARGETS) $(PACKAGE_REBUILD_TARGETS) $(PACKAGE_EXTRA_TARGETS)
 
 help:
 	@printf 'Images: %s (selected: %s)\n' '$(IMAGE_NAMES)' '$(IMAGE)'
 	@printf 'Project targets: %s\n' '$(PROJECT_TARGETS)'
 	@printf 'Package targets: %s\n' '$(PACKAGE_TARGETS)'
+	@printf 'Rebuild one package: make <package>-rebuild\n'
 	@printf 'Package extra targets: %s\n' '$(PACKAGE_EXTRA_TARGETS)'
 
 fetch:
@@ -70,5 +72,5 @@ include images/images.mk
 
 ifneq ($(PACKAGE_TARGETS),)
 $(PACKAGE_TARGETS): %: recipes/%/build.sh
-	bash "recipes/$@/build.sh"
+	PACKAGE_REBUILD="$(if $(filter $@-rebuild,$(MAKECMDGOALS)),$@)" bash "recipes/$@/build.sh"
 endif

@@ -28,6 +28,11 @@ make linux
 
 The fetch step requires network access to populate a fresh cache. Package targets can then use the cached sources and the MMIX toolchain.
 
+Package targets skip completed builds. Use `make <package>-rebuild` to rerun one
+package; its dependencies are checked normally. Changes to sources, patches,
+SDKs, configuration or dependencies do not automatically invalidate completed
+builds: explicitly rebuild each affected package before regenerating an image.
+
 Images are defined under [images/](images/). `IMAGE` defaults to `standard`; select another recipe with `make image IMAGE=<name>` or in `config/local.mk`. The same selection applies to `rootfs`, `rootfs-packages` and `run`.
 
 Run `make image` to build the selected packages and publish the GPT disk, ext4 filesystem image and recovery kernel together in `$(OUT_DIR)/$(IMAGE)/`. The standard image includes its kernel and GRUB configuration under `/boot`. Use `make rootfs` when you only need the staged tree in `$(BUILD_DIR)/images/$(IMAGE)/rootfs/`.

@@ -16,7 +16,7 @@ Keep Make-invoked workflows in scripts/commands/, sourced Bash helpers in script
 
 Loading Bash libraries must not initialize the workspace, change cwd or exported settings, or acquire locks. Call workspace_begin, image_begin or package_begin explicitly before using initialized state. Keep source preparation and publication independent of target environment setup and build-system adapters. Package-specific upstream patches belong in their recipes, before local series where required.
 
-Use the common package completion helpers under the package lock. Reuse only publications with a .built marker and required outputs; invalidate the marker before rebuilding and write it after successful publication. Keep markers outside staged rootfs content. Source, SDK, configuration and dependency changes require explicit rebuilds; do not infer input fingerprints or adopt unmarked builds.
+Use the common package completion helpers under the package lock. Reuse only publications with a .built marker and required outputs; invalidate the marker before rebuilding and write it after successful publication. Keep markers outside staged rootfs content. Public <package>-rebuild targets are generated automatically and force only the selected package. Source, SDK, configuration and dependency changes require explicit rebuilds; do not infer input fingerprints or adopt unmarked builds.
 
 Network access to projects under https://github.com/mmix-pc/ does not require additional authorization. This exception does not authorize pushing, remote repository creation or deployment, and does not extend to other destinations or secondary downloads.
 
