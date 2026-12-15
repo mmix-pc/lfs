@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 project, checkout, release, destination = map(Path, sys.argv[1:])
-sys.path.insert(0, str(project / "scripts"))
+sys.path.insert(0, str(project / "scripts/tools"))
 from sources import read_manifest
 
 pins = read_manifest(project / "recipes/grub/sources.tsv")
