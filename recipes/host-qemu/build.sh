@@ -25,7 +25,8 @@ export PIP_CACHE_DIR="$TMP_DIR/pip-cache"
 cd "$BUILD_DIR/packages/host-qemu"
 
 "$WORK_DIR/sources/qemu/configure" --target-list=mmix-softmmu \
-    --prefix="$WORK_DIR/host/qemu" --python="$python" --disable-download -Dfdt=internal
+    --prefix="$WORK_DIR/host/qemu" --python="$python" --disable-download \
+    --enable-gtk --enable-vte -Dfdt=internal
 
 ninja -j "${JOBS:-4}"
 ninja install

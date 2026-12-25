@@ -146,6 +146,10 @@ the configured SDK; they do not implicitly rebuild it through a Make dependency.
 The LFS baseline, replacement map and exclusion list are reference records, not build-input
 fallbacks; differences such as MMIX Git forks and extra helpers are explicit.
 
+The QEMU build requires host development files for GTK 3 and VTE.
+Use `pkg-config --modversion gtk+-3.0 vte-2.91` to check both dependencies.
+The default launcher still uses the serial console on standard input and output.
+
 QEMU declares `host-python-build-tools` as a native dependency and explicitly
 uses its Python interpreter. Upstream creates its own build venv, inheriting
 Setuptools and Wheel from that retained helper generation. Its bundled
