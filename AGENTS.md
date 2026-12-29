@@ -23,3 +23,7 @@ Network access to projects under https://github.com/mmix-pc/ does not require ad
 Official LFS documentation, package source archives and patches may be downloaded without additional authorization. Use the official documentation and the source/patch URLs listed for the selected LFS baseline, including redirects needed to retrieve those materials. Verify pinned checksums for source archives and patches before publishing them to the shared cache. This exception does not cover unlisted dependencies or unrelated secondary downloads.
 
 For other network access, obtain specific authorization. Describe the commands or requests, destinations, expected primary and secondary downloads, and effects on disk or execution. Wait for approval and obtain additional authorization for newly discovered destinations or downloads beyond its scope. Continue independent local work while approval is pending.
+
+## Local instructions
+
+If `scratch/AGENTS.md` exists, read and follow its additional instructions for this checkout. If it is absent, proceed without it.
