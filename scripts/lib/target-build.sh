@@ -2,7 +2,7 @@
 
 # Translate the target package policy into each upstream build system's options.
 target_build_options() {
-    local optimization=${TARGET_OPTIMIZATION-2} debug=${TARGET_DEBUG-no} meson_debug
+    local optimization=${TARGET_OPTIMIZATION-3} debug=${TARGET_DEBUG-no} meson_debug
 
     case "$optimization" in
         0|1|2|3|s) ;;

@@ -26,7 +26,7 @@
 # QEMU_CPUS := 4
 
 # Target userspace packages: optimization 0/1/2/3/s and debug information yes/no.
-# TARGET_OPTIMIZATION := 2
+# TARGET_OPTIMIZATION := 3
 # TARGET_DEBUG := no
 
 # A writable WORK_DIR is sufficient for a read-only project tree.
